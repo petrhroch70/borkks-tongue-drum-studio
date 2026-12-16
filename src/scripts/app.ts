@@ -1,0 +1,962 @@
+/**
+ * Zapojení DOM na znovupoužitelné moduly v src/lib (audio, pitch, player, storage).
+ * Žádná herní logika tu není – jen vykreslení a události.
+ */
+import { SHAMANN_15_TONGUES, TONGUE_BY_TOKEN, handFor, type Hand } from '../lib/drumConfig';
+import { ensureAudio, getAudioContext, playDrumNote, playMetronomeClick, type Timbre } from '../lib/audio';
+import { MicPitchListener } from '../lib/pitch';
+import { Player, type StepInfo } from '../lib/player';
+import { KEYS, getBool, getItem, getMastered, setBool, setItem, setMastered } from '../lib/storage';
+import { SKIN_IDS, type SkinId } from '../lib/config';
+import { CATEGORY_LABELS } from '../lib/categories';
+import { formatTime, typo } from '../lib/typo';
+import type { Song } from '../lib/songs';
+
+type Mode = 'conductor' | 'mic' | 'unison' | 'travel';
+type Tab = 'trainer' | 'catalog' | 'textbook';
+type LabelMode = 'numbers' | 'notes' | 'both';
+
+interface AppData {
+  songs: Song[];
+  warmups: Record<string, Song>;
+  initialSlug: string | null;
+  base: string;
+}
+
+const MODE_INFO: Record<Mode, string> = {
+  conductor: 'Vizuální dirigent (výchozí): po 4dobém odpočtu ukazuje tóny a L/P paličku pro reálný buben bez syntezátoru.',
+  mic: 'Naslouchá mikrofonem skutečnému bubnu (E3–E5, 440 Hz) a posouvá skladbu po zahrání správného jazyku.',
+  unison: 'Přehrává realistický kovový syntezátor pro poslech melodie nebo společné hraní v unisonu.',
+  travel: 'Záložní režim na cesty bez bubnu: klepáním přímo na jazyky na displeji hraješ krok za krokem.'
+};
+
+const TAB_HASH: Record<Tab, string> = { trainer: '', catalog: '#katalog', textbook: '#ucebnice' };
+
+function init(): void {
+  const dataEl = document.getElementById('app-data');
+  if (!dataEl || !dataEl.textContent) return;
+  let data: AppData;
+  try {
+    data = JSON.parse(dataEl.textContent) as AppData;
+  } catch {
+    return;
+  }
+
+  // ---------- pomocníci ----------
+  const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
+    const e = document.getElementById(id);
+    if (!e) throw new Error(`Chybí prvek #${id}`);
+    return e as T;
+  };
+  const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document): T[] =>
+    Array.from(root.querySelectorAll<T>(sel));
+
+  const songs = data.songs;
+  const songsBySlug = new Map<string, Song>(songs.map((s) => [s.slug, s]));
+  const isWarmup = (s: Song) => s.slug.startsWith('warmup-');
+  const base = data.base || '/';
+  const songPath = (slug: string) => `${base}skladba/${slug}/`;
+
+  // ---------- stav ----------
+  const storedSkin = getItem(KEYS.skin, 'gaming');
+  const storedTimbre = getItem(KEYS.timbre, 'mallet');
+  const storedLabel = getItem(KEYS.label, 'numbers');
+  const storedMode = getItem(KEYS.mode, 'conductor');
+  const storedSpeed = Number(getItem(KEYS.speed, '1'));
+
+  const state = {
+    tab: 'trainer' as Tab,
+    skin: ((SKIN_IDS as readonly string[]).includes(storedSkin) ? storedSkin : 'gaming') as SkinId,
+    timbre: (storedTimbre === 'finger' ? 'finger' : 'mallet') as Timbre,
+    labelMode: (['numbers', 'notes', 'both'].includes(storedLabel) ? storedLabel : 'numbers') as LabelMode,
+    mirrored: getBool(KEYS.mirror, false),
+    loop: getBool(KEYS.loop, true),
+    metronome: getBool(KEYS.metronome, false),
+    cat: 'all',
+    diff: 'all',
+    mode: (['conductor', 'mic', 'unison', 'travel'].includes(storedMode) ? storedMode : 'conductor') as Mode,
+    speed: [0.5, 0.75, 1].includes(storedSpeed) ? storedSpeed : 1,
+    song: songs[0],
+    shownIdx: -1,
+    urlPath: location.pathname,
+    beatRaf: null as number | null
+  };
+
+  const isStepMode = () => state.mode === 'mic' || state.mode === 'travel';
+  const hand = (token: string): Hand => handFor(token, state.mirrored);
+
+  // ---------- přehrávač ----------
+  const player = new Player({
+    onCountIn(n) {
+      const mask = $('countin-mask');
+      if (n === null) {
+        mask.classList.add('hidden');
+        setCue(null);
+        return;
+      }
+      if (n === 4) {
+        const first = player.notes[player.idx];
+        if (first) {
+          updateSequenceUI(player.idx);
+          setCue(first.note);
+        }
+      }
+      mask.classList.remove('hidden');
+      $('countin-digit').textContent = String(n);
+      playMetronomeClick(n === 4);
+    },
+    onStep: handleStep,
+    onFinish() {
+      stopBeatBar();
+      setCue(null);
+      state.shownIdx = -1;
+      updateSequenceUI(-1);
+      $('stage-msg').textContent = 'Hotovo! Klepni na Spustit pro další opakování.';
+    },
+    onStateChange: updatePlayButton
+  });
+  player.loop = state.loop;
+  player.speed = state.speed;
+
+  // ---------- mikrofon ----------
+  const tongueList = SHAMANN_15_TONGUES.map((t) => ({ token: t.token, czNote: t.czNote, freq: t.freq }));
+  let lastHitAt = 0;
+  const mic = new MicPitchListener({
+    getContext: getAudioContext,
+    tongues: tongueList,
+    getExpected: () => (state.mode === 'mic' ? player.expected?.note : undefined),
+    onLevel(level) {
+      const pct = Math.round(Math.min(1, level) * 100);
+      $('mic-bar-fill').style.width = `${pct}%`;
+      $('mic-meter').setAttribute('aria-valuenow', String(pct));
+    },
+    onHeard(match) {
+      const status = $('mic-status');
+      status.textContent = '🎙️ Slyším tón: ';
+      const b = document.createElement('b');
+      b.textContent = `${match.tongue.token} (${match.tongue.czNote})`;
+      status.appendChild(b);
+    },
+    onHit(match) {
+      flashTongue(match.tongue.token, 260);
+      if (state.mode !== 'mic' || state.tab !== 'trainer') return;
+      const expected = player.expected;
+      const now = performance.now();
+      if (expected && match.tongue.token === expected.note && now - lastHitAt > 320) {
+        lastHitAt = now;
+        advanceStepMode();
+      }
+    }
+  });
+
+  function updateMicButton(): void {
+    $('btn-mic-toggle').textContent = mic.active ? 'Vypnout mikrofon' : 'Zapnout mikrofon';
+  }
+
+  function stopMic(message?: string): void {
+    const was = mic.active;
+    mic.stop();
+    updateMicButton();
+    $('mic-bar-fill').style.width = '0%';
+    if (message) $('mic-status').textContent = message;
+    else if (was) $('mic-status').textContent = '🎙️ Mikrofon vypnut';
+  }
+
+  async function startMic(): Promise<void> {
+    if (mic.active) return;
+    const status = $('mic-status');
+    status.textContent = '🎙️ Čekám na povolení mikrofonu…';
+    ensureAudio();
+    const result = await mic.start();
+    updateMicButton();
+    switch (result) {
+      case 'ok':
+        status.textContent = '🎙️ Naslouchám bubnu – udeř paličkou na zvýrazněný jazýček…';
+        break;
+      case 'unsupported':
+        status.textContent =
+          '⚠️ Mikrofon není v tomto prohlížeči dostupný (potřebuje https) – použij tlačítko „Další tón“ nebo mezerník.';
+        break;
+      case 'denied':
+        status.textContent = '⚠️ Přístup k mikrofonu nebyl povolen – postupuj tlačítkem „Další tón“ nebo mezerníkem.';
+        break;
+      default:
+        status.textContent = '⚠️ Zvukový engine prohlížeče se nepodařilo spustit – použij tlačítko „Další tón“.';
+    }
+    // uživatel mezitím mohl opustit režim
+    if (mic.active && (state.mode !== 'mic' || state.tab !== 'trainer')) stopMic();
+  }
+
+  // ---------- skiny ----------
+  function applySkin(id: SkinId): void {
+    state.skin = id;
+    setItem(KEYS.skin, id);
+    document.documentElement.setAttribute('data-skin', id);
+    $$('.skin-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.skinBtn === id)));
+  }
+
+  // ---------- bubnu ----------
+  const findNode = (token: string): SVGGElement | null =>
+    document.querySelector<SVGGElement>(`.tongue-node[data-token="${CSS.escape(token)}"]`);
+
+  function spawnRipple(node: SVGGElement): void {
+    const layer = document.getElementById('ripple-layer');
+    if (!layer) return;
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('cx', node.getAttribute('data-cx') || '250');
+    c.setAttribute('cy', node.getAttribute('data-cy') || '250');
+    c.setAttribute('r', '14');
+    c.setAttribute('class', 'ripple-ring');
+    layer.appendChild(c);
+    window.setTimeout(() => c.remove(), 620);
+  }
+
+  const activeTimers = new WeakMap<Element, number>();
+  function flashTongue(token: string, ms = 420): void {
+    const el = findNode(token);
+    if (!el) return;
+    const prev = activeTimers.get(el);
+    if (prev !== undefined) window.clearTimeout(prev);
+    el.classList.add('is-active');
+    spawnRipple(el);
+    activeTimers.set(
+      el,
+      window.setTimeout(() => el.classList.remove('is-active'), ms)
+    );
+  }
+
+  function setCue(token: string | null): void {
+    $$('.tongue-node.is-cue').forEach((n) => n.classList.remove('is-cue'));
+    if (token) findNode(token)?.classList.add('is-cue');
+  }
+
+  function hitTongueSynth(token: string, ms = 420): void {
+    const spec = (TONGUE_BY_TOKEN as Record<string, (typeof SHAMANN_15_TONGUES)[number] | undefined>)[token];
+    if (!spec) return;
+    playDrumNote(spec.freq, state.timbre);
+    flashTongue(token, ms);
+  }
+
+  function renderLabels(): void {
+    $$<SVGGElement>('.tongue-node').forEach((node) => {
+      const spec = (TONGUE_BY_TOKEN as Record<string, (typeof SHAMANN_15_TONGUES)[number] | undefined>)[
+        node.getAttribute('data-token') || ''
+      ];
+      if (!spec) return;
+      const main = node.querySelector('.t-main');
+      const sub = node.querySelector('.t-sub');
+      if (!main || !sub) return;
+      if (state.labelMode === 'numbers') {
+        main.textContent = spec.token;
+        sub.textContent = '';
+      } else if (state.labelMode === 'notes') {
+        main.textContent = spec.czNote;
+        sub.textContent = '';
+      } else {
+        main.textContent = spec.token;
+        sub.textContent = spec.czNote;
+      }
+    });
+    $$('.label-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.label === state.labelMode)));
+  }
+
+  function renderTimbre(): void {
+    $$('.timbre-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.timbre === state.timbre)));
+  }
+
+  function renderMirror(): void {
+    const btn = $('btn-mirror');
+    btn.classList.toggle('is-on', state.mirrored);
+    btn.setAttribute('aria-pressed', String(state.mirrored));
+
+    $$<SVGGElement>('#outer-tongues .tongue-node').forEach((node) => {
+      const orig = Number(node.getAttribute('data-angle') || '0');
+      const ang = state.mirrored ? -orig : orig;
+      const rad = ((ang - 90) * Math.PI) / 180;
+      const r = 152;
+      const cx = (250 + r * Math.cos(rad)).toFixed(1);
+      const cy = (250 + r * Math.sin(rad)).toFixed(1);
+      node.setAttribute('data-cx', cx);
+      node.setAttribute('data-cy', cy);
+      node.setAttribute('transform', `translate(${cx}, ${cy})`);
+      node.querySelector('.tongue-rotator')?.setAttribute('transform', `rotate(${ang})`);
+    });
+
+    rebuildNoteStrip();
+    updateSequenceUI(player.busy || isStepMode() ? state.shownIdx : -1);
+  }
+
+  // ---------- HUD a notový pás ----------
+  function renderHandPill(el: HTMLElement, h: Hand): void {
+    el.classList.remove('hp-l', 'hp-p', 'hp-s');
+    if (h === 'L') {
+      el.classList.add('hp-l');
+      el.textContent = 'L palička';
+    } else if (h === 'P') {
+      el.classList.add('hp-p');
+      el.textContent = 'P palička';
+    } else {
+      el.classList.add('hp-s');
+      el.textContent = 'Střed';
+    }
+  }
+
+  function czOf(token: string): string {
+    const spec = (TONGUE_BY_TOKEN as Record<string, (typeof SHAMANN_15_TONGUES)[number] | undefined>)[token];
+    return spec ? spec.czNote : '';
+  }
+
+  function scrollStrip(strip: HTMLElement, chip: HTMLElement): void {
+    // Posouvá výhradně pás (scrollLeft) – nikdy ne celou stránku.
+    if (strip.scrollWidth <= strip.clientWidth) return;
+    const s = strip.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    const target = strip.scrollLeft + (c.left - s.left) - strip.clientWidth / 2 + c.width / 2;
+    strip.scrollLeft = Math.max(0, target);
+  }
+
+  function updateSequenceUI(activeIdx: number): void {
+    const notes = state.song.notes;
+    const total = notes.length;
+    state.shownIdx = activeIdx;
+
+    $('step-counter').textContent = `${activeIdx >= 0 ? Math.min(activeIdx + 1, total) : 0} / ${total}`;
+
+    const cur = activeIdx >= 0 && activeIdx < total ? notes[activeIdx] : notes[0];
+    const nxt =
+      activeIdx >= 0 && activeIdx + 1 < total ? notes[activeIdx + 1] : activeIdx < 0 && notes[1] ? notes[1] : null;
+
+    if (cur) {
+      $('hud-now').textContent = cur.note;
+      $('hud-now-sub').textContent = czOf(cur.note);
+      renderHandPill($('hud-hand'), hand(cur.note));
+    }
+    if (nxt) {
+      $('hud-next').textContent = nxt.note;
+      $('hud-next-sub').textContent = czOf(nxt.note);
+      renderHandPill($('hud-next-hand'), hand(nxt.note));
+    } else {
+      $('hud-next').textContent = state.loop ? notes[0].note : 'Konec';
+      $('hud-next-sub').textContent = state.loop ? 'Smyčka' : '';
+      if (state.loop) renderHandPill($('hud-next-hand'), hand(notes[0].note));
+    }
+
+    const strip = $('note-strip');
+    strip.querySelectorAll<HTMLElement>('.note-chip').forEach((chip, i) => {
+      const isCur = i === activeIdx;
+      chip.classList.toggle('is-current', isCur);
+      chip.classList.toggle('is-done', activeIdx >= 0 && i < activeIdx);
+      if (isCur) {
+        chip.setAttribute('aria-current', 'true');
+        scrollStrip(strip, chip);
+      } else {
+        chip.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function rebuildNoteStrip(): void {
+    const strip = $('note-strip');
+    strip.replaceChildren();
+    state.song.notes.forEach((n, idx) => {
+      const h = hand(n.note);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'note-chip';
+      chip.setAttribute('aria-label', `Tón ${n.note}, ${h === 'Střed' ? 'střed' : `${h} palička`}`);
+
+      const hs = document.createElement('span');
+      hs.className = `chip-h ${h === 'L' ? 'h-l' : h === 'P' ? 'h-p' : 'h-s'}`;
+      hs.textContent = h;
+      const ns = document.createElement('span');
+      ns.className = 'chip-n';
+      ns.textContent = n.note;
+      const ds = document.createElement('span');
+      ds.className = 'chip-d';
+      ds.textContent = `${String(n.duration).replace('.', ',')} d`;
+      chip.append(hs, ns, ds);
+
+      chip.addEventListener('click', () => {
+        hitTongueSynth(n.note, 420);
+        if (isStepMode()) {
+          enterStepMode(idx);
+        } else {
+          player.idx = idx;
+          updateSequenceUI(idx);
+        }
+      });
+      strip.appendChild(chip);
+    });
+  }
+
+  // ---------- přehrávání ----------
+  function stopBeatBar(): void {
+    if (state.beatRaf !== null) {
+      cancelAnimationFrame(state.beatRaf);
+      state.beatRaf = null;
+    }
+    $('beat-fill').style.width = '0%';
+  }
+
+  function animateBeatBar(durationMs: number): void {
+    if (state.beatRaf !== null) cancelAnimationFrame(state.beatRaf);
+    const fill = $('beat-fill');
+    const start = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / Math.max(1, durationMs));
+      fill.style.width = `${Math.round((1 - p) * 100)}%`;
+      state.beatRaf = p < 1 && player.playing ? requestAnimationFrame(step) : null;
+    };
+    fill.style.width = '100%';
+    state.beatRaf = requestAnimationFrame(step);
+  }
+
+  function handleStep(info: StepInfo): void {
+    updateSequenceUI(info.idx);
+    animateBeatBar(info.durationMs);
+    const h = hand(info.note);
+    $('stage-msg').textContent = `Udeř ${info.note} (${h === 'Střed' ? 'střed bubnu' : `${h} palička`})`;
+    if (state.mode === 'unison') {
+      hitTongueSynth(info.note, Math.min(650, info.durationMs * 0.85));
+    } else {
+      if (state.metronome) playMetronomeClick(info.accent);
+      flashTongue(info.note, Math.min(720, info.durationMs * 0.88));
+    }
+  }
+
+  function updatePlayButton(): void {
+    $('btn-play').textContent = player.busy ? '❚❚ Pauza' : '▶ Spustit';
+  }
+
+  function stopPlayback(): void {
+    player.stop();
+    stopBeatBar();
+    $('countin-mask').classList.add('hidden');
+    setCue(null);
+    updatePlayButton();
+  }
+
+  const READY_MSG = 'Postav displej vedle bubnu, vezmi paličky a stiskni Spustit.';
+
+  function stepMessage(prefix: string, token: string): string {
+    const h = hand(token);
+    return `${prefix} ${token} (${h === 'Střed' ? 'střed' : `${h} palička`})`;
+  }
+
+  function enterStepMode(start: number): void {
+    stopPlayback();
+    player.enterStep(start);
+    const item = player.expected;
+    if (!item) return;
+    updateSequenceUI(player.idx);
+    setCue(item.note);
+    $('stage-msg').textContent =
+      state.mode === 'mic'
+        ? stepMessage('Zahraj na reálném bubnu tón', item.note)
+        : `Klepni na jazyk ${item.note} na displeji (cvičení na cesty)`;
+  }
+
+  function advanceStepMode(): void {
+    if (!isStepMode()) return;
+    const res = player.advanceStep();
+    if (res.status === 'done') {
+      setCue(null);
+      updateSequenceUI(state.song.notes.length);
+      $('stage-msg').textContent = 'Skvělá práce! Celá skladba je odehraná.';
+      return;
+    }
+    const next = player.expected;
+    if (!next) return;
+    updateSequenceUI(player.idx);
+    setCue(next.note);
+    $('stage-msg').textContent =
+      state.mode === 'mic'
+        ? stepMessage('Další tón na bubnu:', next.note)
+        : `Další jazyk na displeji: ${next.note}`;
+  }
+
+  // ---------- režimy ----------
+  function updateModeUI(): void {
+    $$('.mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === state.mode)));
+    $('mode-info').textContent = typo(MODE_INFO[state.mode]);
+    $('mic-box').classList.toggle('hidden', state.mode !== 'mic');
+    if (state.mode !== 'mic' && mic.active) stopMic();
+  }
+
+  function setMode(mode: Mode, persist = true): void {
+    stopPlayback();
+    state.mode = mode;
+    if (persist) setItem(KEYS.mode, mode);
+    updateModeUI();
+    if (isStepMode()) {
+      enterStepMode(player.idx < state.song.notes.length ? player.idx : 0);
+    } else {
+      setCue(null);
+      $('stage-msg').textContent = READY_MSG;
+    }
+  }
+
+  function updateLoopUI(): void {
+    const btn = $('btn-loop');
+    btn.classList.toggle('is-on', state.loop);
+    btn.setAttribute('aria-pressed', String(state.loop));
+    btn.textContent = state.loop ? '🔁 Smyčka: ZAP' : '🔁 Smyčka: VYP';
+  }
+
+  function updateMetroUI(): void {
+    const btn = $('btn-metro');
+    btn.classList.toggle('is-on', state.metronome);
+    btn.setAttribute('aria-pressed', String(state.metronome));
+  }
+
+  function updateSpeedUI(): void {
+    $$('.speed-btn').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === state.speed)));
+  }
+
+  // ---------- zvládnuto + katalog ----------
+  function masteredSet(): Set<string> {
+    const valid = new Set(songs.map((s) => s.slug));
+    return new Set(getMastered().filter((s) => valid.has(s)));
+  }
+
+  function renderMasteredBtn(): void {
+    const btn = $('btn-mastered');
+    const warm = isWarmup(state.song);
+    btn.classList.toggle('hidden', warm);
+    if (warm) return;
+    const done = masteredSet().has(state.song.slug);
+    btn.textContent = done ? '★ Zvládnuto!' : '☆ Zvládnuto';
+    btn.classList.toggle('is-done', done);
+    btn.setAttribute('aria-pressed', String(done));
+  }
+
+  function renderCatalog(): void {
+    const done = masteredSet();
+    $$('.cat-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+    let visible = 0;
+    $$<HTMLAnchorElement>('#songs-grid .song-card').forEach((card) => {
+      const okCat = state.cat === 'all' || card.dataset.category === state.cat;
+      const okDiff = state.diff === 'all' || card.dataset.difficulty === state.diff;
+      const show = okCat && okDiff;
+      card.hidden = !show;
+      if (show) visible++;
+      const isDone = done.has(card.dataset.slug || '');
+      card.classList.toggle('is-done', isDone);
+      const stamp = card.querySelector<HTMLElement>('[data-done-stamp]');
+      if (stamp) stamp.hidden = !isDone;
+    });
+    $('catalog-empty').hidden = visible > 0;
+    const pct = Math.round((done.size / songs.length) * 100);
+    $('xp-text').textContent = `Pokrok: ${done.size} / ${songs.length} (${pct} %)`;
+    $('xp-fill').style.width = `${pct}%`;
+  }
+
+  // ---------- YouTube ----------
+  const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+
+  function chapterSeconds(t: unknown): number {
+    if (typeof t === 'number' && isFinite(t)) return Math.max(0, Math.floor(t));
+    if (typeof t === 'string') {
+      const parts = t.split(':').map((x) => Number(x));
+      if (parts.every((x) => isFinite(x))) return parts.reduce((acc, x) => acc * 60 + x, 0);
+    }
+    return 0;
+  }
+
+  function loadEmbed(id: string, start?: number): void {
+    const box = $('yt-embed');
+    const q = new URLSearchParams({ autoplay: '1', rel: '0' });
+    if (start !== undefined && start > 0) q.set('start', String(start));
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${id}?${q.toString()}`;
+    iframe.title = `Video ke skladbě ${state.song.title}`;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.replaceChildren(iframe);
+  }
+
+  function renderVideo(song: Song): void {
+    const box = $('yt-embed');
+    const wrap = $('chapters-wrap');
+    box.replaceChildren();
+    wrap.replaceChildren();
+
+    const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(song.youtubeSearch)}`;
+    ($('yt-search-link') as HTMLAnchorElement).href = ytUrl;
+
+    const id = YT_ID.test(song.youtubeId || '') ? song.youtubeId : '';
+    box.hidden = !id;
+    if (id) {
+      const load = document.createElement('button');
+      load.type = 'button';
+      load.className = 'yt-load';
+      const play = document.createElement('span');
+      play.className = 'yt-play';
+      play.textContent = '▶';
+      play.setAttribute('aria-hidden', 'true');
+      const t1 = document.createElement('span');
+      t1.textContent = 'Načíst video z YouTube';
+      const t2 = document.createElement('small');
+      t2.textContent = 'Video se stáhne až po kliknutí (šetří data, bez cookies).';
+      load.append(play, t1, t2);
+      load.addEventListener('click', () => loadEmbed(id));
+      box.appendChild(load);
+    }
+
+    if (song.chapters && song.chapters.length > 0) {
+      const lbl = document.createElement('span');
+      lbl.className = 'chapters-label';
+      lbl.textContent = 'Klíčové pasáže skladby:';
+      wrap.appendChild(lbl);
+
+      song.chapters.forEach((ch) => {
+        const secs = chapterSeconds(ch.time);
+        const inner = (arrow: string) => {
+          const t = document.createElement('span');
+          t.className = 'mono';
+          t.textContent = formatTime(secs);
+          const l = document.createElement('span');
+          l.textContent = `${typo(ch.label)}${arrow}`;
+          return [t, l];
+        };
+        if (id) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn chapter-btn';
+          b.dataset.seek = String(secs);
+          b.append(...inner(''));
+          b.addEventListener('click', () => loadEmbed(id, secs));
+          wrap.appendChild(b);
+        } else {
+          const a = document.createElement('a');
+          a.href = ytUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'btn chapter-btn';
+          a.append(...inner(' ↗'));
+          wrap.appendChild(a);
+        }
+      });
+    }
+  }
+
+  // ---------- URL a záložky ----------
+  function syncUrl(push: boolean): void {
+    try {
+      const url = state.urlPath + TAB_HASH[state.tab];
+      if (url === location.pathname + location.hash) return;
+      if (push) history.pushState(null, '', url);
+      else history.replaceState(null, '', url);
+    } catch {
+      /* file://, sandbox … */
+    }
+  }
+
+  function showTab(tab: Tab): void {
+    state.tab = tab;
+    document.documentElement.setAttribute('data-tab', tab);
+    $$('.nav-btn').forEach((b) => {
+      if (b.dataset.tabLink === tab) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    });
+    if (tab !== 'trainer') {
+      stopPlayback();
+      if (mic.active) stopMic();
+    }
+    if (tab === 'catalog') renderCatalog();
+  }
+
+  function switchTab(tab: Tab, push = true): void {
+    const changed = tab !== state.tab;
+    showTab(tab);
+    if (push && changed) syncUrl(true);
+    if (changed) window.scrollTo(0, 0); // jen při výslovné navigaci uživatele, nikdy při přehrávání
+  }
+
+  // ---------- skladba ----------
+  function loadSong(song: Song): void {
+    stopPlayback();
+    state.song = song;
+    player.setSong(song.notes, song.bpm);
+
+    if (!isWarmup(song)) {
+      setItem(KEYS.song, song.slug);
+      document.title = `${song.title} – Tongue Drum Studio`;
+      const sel = $<HTMLSelectElement>('quick-song-select');
+      if (sel.value !== song.slug) sel.value = song.slug;
+    }
+
+    const cat = CATEGORY_LABELS[song.category] || CATEGORY_LABELS.hry;
+    const stars = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
+    $('trainer-meta').textContent = typo(
+      `${cat.badge} • ${song.artist} • ${song.key} • ${song.bpm} BPM • ${stars}`
+    );
+    $('trainer-title').textContent = typo(song.title);
+    $('trainer-tip').textContent = typo(song.tip);
+
+    $('note-strip').scrollLeft = 0;
+    rebuildNoteStrip();
+    updateSequenceUI(-1);
+    renderMasteredBtn();
+    renderVideo(song);
+
+    if (isStepMode()) enterStepMode(0);
+    else {
+      setCue(null);
+      $('stage-msg').textContent = READY_MSG;
+    }
+  }
+
+  /** urlMode: 'push' přidá záznam do historie, 'none' adresu nechá volajícímu. */
+  function selectSong(slug: string, urlMode: 'push' | 'none'): void {
+    const song = songsBySlug.get(slug);
+    if (!song) return;
+    state.urlPath = songPath(slug);
+    loadSong(song);
+    if (urlMode === 'push') syncUrl(true);
+  }
+
+  function applyLocation(): void {
+    const m = location.pathname.match(/\/skladba\/([^/]+)\/?$/);
+    state.urlPath = location.pathname;
+    if (m) {
+      const song = songsBySlug.get(decodeURIComponent(m[1]));
+      if (song && song.slug !== state.song.slug) loadSong(song);
+    }
+    const h = location.hash;
+    showTab(h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : 'trainer');
+  }
+
+  // ---------- události ----------
+  function bind(): void {
+    // navigace bez plného načtení stránky
+    $$<HTMLAnchorElement>('[data-tab-link]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        switchTab((a.dataset.tabLink as Tab) || 'trainer');
+      });
+    });
+
+    $$('.skin-btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        const id = b.dataset.skinBtn;
+        if (id && (SKIN_IDS as readonly string[]).includes(id)) applySkin(id as SkinId);
+      })
+    );
+
+    // banner
+    $('btn-close-banner').addEventListener('click', () => {
+      setItem(KEYS.hideBanner, '1');
+      document.documentElement.setAttribute('data-banner', 'hidden');
+    });
+
+    // výběr skladby
+    $<HTMLSelectElement>('quick-song-select').addEventListener('change', (e) => {
+      selectSong((e.target as HTMLSelectElement).value, 'push');
+    });
+
+    // katalog
+    $('songs-grid').addEventListener('click', (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.song-card');
+      if (!card || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const slug = card.dataset.slug;
+      if (!slug) return;
+      e.preventDefault();
+      selectSong(slug, 'none');
+      switchTab('trainer', false);
+      syncUrl(true);
+    });
+    $$('.cat-btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.cat = b.dataset.cat || 'all';
+        renderCatalog();
+      })
+    );
+    $<HTMLSelectElement>('diff-filter').addEventListener('change', (e) => {
+      state.diff = (e.target as HTMLSelectElement).value;
+      renderCatalog();
+    });
+
+    // bubnu
+    $$('.label-btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.labelMode = (b.dataset.label as LabelMode) || 'numbers';
+        setItem(KEYS.label, state.labelMode);
+        renderLabels();
+      })
+    );
+    $$('.timbre-btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.timbre = b.dataset.timbre === 'finger' ? 'finger' : 'mallet';
+        setItem(KEYS.timbre, state.timbre);
+        renderTimbre();
+        hitTongueSynth('3.', 420);
+      })
+    );
+    $('btn-mirror').addEventListener('click', () => {
+      state.mirrored = !state.mirrored;
+      setBool(KEYS.mirror, state.mirrored);
+      renderMirror();
+    });
+    $('btn-mastered').addEventListener('click', () => {
+      const set = masteredSet();
+      if (set.has(state.song.slug)) set.delete(state.song.slug);
+      else set.add(state.song.slug);
+      setMastered([...set]);
+      renderMasteredBtn();
+      renderCatalog();
+    });
+
+    const svg = $('shamann-svg');
+    const tapTongue = (node: Element) => {
+      const token = node.getAttribute('data-token');
+      if (!token) return;
+      hitTongueSynth(token, 420);
+      if (state.mode === 'travel') {
+        const expected = player.expected;
+        if (expected && token === expected.note) advanceStepMode();
+      }
+    };
+    svg.addEventListener('click', (e) => {
+      const node = (e.target as Element).closest('.tongue-node');
+      if (node) tapTongue(node);
+    });
+    svg.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const node = (e.target as Element).closest('.tongue-node');
+      if (!node) return;
+      e.preventDefault();
+      e.stopPropagation();
+      tapTongue(node);
+    });
+
+    // režimy
+    $$('.mode-btn').forEach((b) =>
+      b.addEventListener('click', () => setMode((b.dataset.mode as Mode) || 'conductor'))
+    );
+
+    // mikrofon
+    $('btn-mic-toggle').addEventListener('click', () => {
+      if (mic.active) stopMic();
+      else void startMic();
+    });
+    $('btn-mic-next').addEventListener('click', () => advanceStepMode());
+
+    // transport
+    $('btn-play').addEventListener('click', () => {
+      ensureAudio();
+      if (isStepMode()) {
+        enterStepMode(player.idx < state.song.notes.length ? player.idx : 0);
+        if (state.mode === 'mic' && !mic.active) void startMic();
+        return;
+      }
+      if (player.busy) stopPlayback();
+      else player.start();
+    });
+    $('btn-stop').addEventListener('click', () => {
+      stopPlayback();
+      player.reset();
+      state.shownIdx = -1;
+      if (isStepMode()) enterStepMode(0);
+      else updateSequenceUI(-1);
+    });
+    $('btn-loop').addEventListener('click', () => {
+      state.loop = !state.loop;
+      player.loop = state.loop;
+      setBool(KEYS.loop, state.loop);
+      updateLoopUI();
+      updateSequenceUI(state.shownIdx);
+    });
+    $('btn-metro').addEventListener('click', () => {
+      ensureAudio();
+      state.metronome = !state.metronome;
+      setBool(KEYS.metronome, state.metronome);
+      updateMetroUI();
+    });
+    $$('.speed-btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        state.speed = Number(b.dataset.speed || '1');
+        player.speed = state.speed;
+        setItem(KEYS.speed, String(state.speed));
+        updateSpeedUI();
+      })
+    );
+
+    // klávesa Mezerník
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || state.tab !== 'trainer') return;
+      const t = e.target as HTMLElement | null;
+      if (t && t.closest('input, select, textarea, button, a, [role="button"], iframe')) return;
+      e.preventDefault();
+      if (isStepMode()) advanceStepMode();
+      else if (player.busy) stopPlayback();
+      else {
+        ensureAudio();
+        player.start();
+      }
+    });
+
+    // rozcvičky a první skladba z učebnice
+    $$('[data-warmup]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const w = data.warmups[b.dataset.warmup || ''];
+        if (!w) return;
+        setMode('conductor');
+        state.loop = true;
+        player.loop = true;
+        updateLoopUI();
+        loadSong(w);
+        switchTab('trainer');
+      })
+    );
+    $('btn-first-song').addEventListener('click', () => {
+      const slug = $('btn-first-song').dataset.firstSlug || songs[0].slug;
+      setMode('conductor');
+      selectSong(slug, 'none');
+      switchTab('trainer', false);
+      syncUrl(true);
+    });
+
+    // úklid: mikrofon se vždy vypne a hra se pozastaví
+    window.addEventListener('pagehide', () => {
+      stopPlayback();
+      stopMic();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopPlayback();
+        if (mic.active) stopMic('🎙️ Mikrofon se vypnul, protože stránka je na pozadí.');
+      }
+    });
+    window.addEventListener('popstate', applyLocation);
+  }
+
+  // ---------- start ----------
+  const pathMatch = location.pathname.match(/\/skladba\/([^/]+)\/?$/);
+  const wantedSlug = data.initialSlug || (pathMatch ? decodeURIComponent(pathMatch[1]) : null) || getItem(KEYS.song, '');
+  state.song = (wantedSlug && songsBySlug.get(wantedSlug)) || songs[0];
+
+  applySkin(state.skin);
+  renderLabels();
+  renderTimbre();
+  updateModeUI();
+  updateLoopUI();
+  updateMetroUI();
+  updateSpeedUI();
+  loadSong(state.song);
+  renderMirror();
+  renderCatalog();
+  bind();
+
+  const h = location.hash;
+  showTab(h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : 'trainer');
+}
+
+try {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+} catch (err) {
+  console.error('Tongue Drum Studio: inicializace selhala', err);
+}

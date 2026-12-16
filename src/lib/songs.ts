@@ -1,6 +1,9 @@
 import type { NoteToken } from './drumConfig';
 
-export type SongCategory = 'hry' | 'filmy' | 'rock';
+import type { SongCategory } from './categories';
+
+export type { SongCategory };
+export { CATEGORY_LABELS } from './categories';
 
 export interface SongNote {
   note: NoteToken;
@@ -9,6 +12,7 @@ export interface SongNote {
 }
 
 export interface SongChapter {
+  /** Začátek pasáže v sekundách. */
   time: number;
   label: string;
 }
@@ -21,6 +25,7 @@ export interface Song {
   difficulty: 1 | 2 | 3;
   key: string;
   bpm: number;
+  /** ID videa na YouTube; prázdné = jen odkaz na vyhledávání. */
   youtubeId: string;
   youtubeSearch: string;
   chapters: SongChapter[];
@@ -34,9 +39,3 @@ export function getAllSongs(): Song[] {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, mod]) => mod.default);
 }
-
-export const CATEGORY_LABELS: Record<SongCategory, { name: string; badge: string }> = {
-  hry: { name: 'Hry', badge: '🎮 Hry' },
-  filmy: { name: 'Filmy & Seriály', badge: '🎬 Filmy & Seriály' },
-  rock: { name: 'Rock & Metal', badge: '🎸 Rock & Metal' }
-};

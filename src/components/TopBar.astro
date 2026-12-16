@@ -1,0 +1,38 @@
+---
+import { getAllSongs } from '../lib/songs';
+const total = getAllSongs().length;
+const base = import.meta.env.BASE_URL;
+---
+
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <div class="brand-group">
+      <a href={base} class="brand-btn" id="brand-link" data-tab-link="trainer">
+        <span class="brand-dot"></span>
+        <span class="head-font">Tongue Drum <span class="code-accent">Studio</span></span>
+      </a>
+      <span class="hw-badge">Shamann 14″ • 15&nbsp;tónů (E3–E5) • 440&nbsp;Hz</span>
+    </div>
+
+    <nav class="nav-bar" aria-label="Hlavní navigace">
+      <a href={base} class="btn nav-btn" data-tab-link="trainer">🥁 Trenažér</a>
+      <a href={`${base}#katalog`} class="btn nav-btn" data-tab-link="catalog">🎵 Katalog ({total})</a>
+      <a href={`${base}#ucebnice`} class="btn nav-btn" data-tab-link="textbook">📖 Učebnice</a>
+    </nav>
+
+    <div class="skin-bar" role="group" aria-label="Výběr skinu">
+      <button type="button" data-skin-btn="gaming" class="btn skin-btn" title="Gaming Neon" aria-pressed="false">
+        🎮 <span class="skin-txt">Gaming</span>
+      </button>
+      <button type="button" data-skin-btn="minecraft" class="btn skin-btn" title="Minecraft Craft" aria-pressed="false">
+        ⛏️ <span class="skin-txt">Minecraft</span>
+      </button>
+      <button type="button" data-skin-btn="ozzy" class="btn skin-btn" title="Návštěva u&nbsp;Ozzyho" aria-pressed="false">
+        🦇 <span class="skin-txt">U&nbsp;Ozzyho</span>
+      </button>
+      <button type="button" data-skin-btn="astral" class="btn skin-btn" title="Astral Steel" aria-pressed="false">
+        ✨ <span class="skin-txt">Astral</span>
+      </button>
+    </div>
+  </div>
+</header>

@@ -7,11 +7,12 @@
     "dev": "astro dev",
     "build": "node scripts/validate-songs.mjs && astro build",
     "preview": "astro preview",
-    "validate": "node scripts/validate-songs.mjs"
+    "validate": "node scripts/validate-songs.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:youtube": "node scripts/check-youtube.mjs"
   },
   "dependencies": {
-    "astro": "^5.1.0",
-    "tone": "^15.0.4"
+    "astro": "^5.1.0"
   },
   "devDependencies": {
     "typescript": "^5.7.0"

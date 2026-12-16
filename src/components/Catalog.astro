@@ -1,0 +1,42 @@
+---
+import SongCard from './SongCard.astro';
+import { CATEGORY_LABELS, type Song } from '../lib/songs';
+
+interface Props {
+  songs: Song[];
+}
+const { songs } = Astro.props;
+---
+
+<section id="view-catalog" class="view" aria-label="Katalog skladeb">
+  <div class="filters-bar">
+    <div id="cat-filters" class="filter-pills" role="group" aria-label="Kategorie">
+      <button type="button" data-cat="all" class="btn cat-btn" aria-pressed="true">Vše ({songs.length})</button>
+      <button type="button" data-cat="hry" class="btn cat-btn" aria-pressed="false">{CATEGORY_LABELS.hry.badge}</button>
+      <button type="button" data-cat="filmy" class="btn cat-btn" aria-pressed="false">{CATEGORY_LABELS.filmy.badge}</button>
+      <button type="button" data-cat="rock" class="btn cat-btn" aria-pressed="false">{CATEGORY_LABELS.rock.badge}</button>
+    </div>
+
+    <div class="filter-right">
+      <select id="diff-filter" class="select-box" aria-label="Obtížnost">
+        <option value="all">Všechny obtížnosti</option>
+        <option value="1">★☆☆ Začátek (snadné)</option>
+        <option value="2">★★☆ Střední</option>
+        <option value="3">★★★ Výzva</option>
+      </select>
+
+      <div class="card progress-card">
+        <div id="xp-text" class="progress-lbl">Pokrok: 0&nbsp;/&nbsp;{songs.length} (0&nbsp;%)</div>
+        <div class="progress-track">
+          <div id="xp-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p id="catalog-empty" class="page-desc" hidden>Pro tento filtr tu zatím nic není.</p>
+
+  <div id="songs-grid" class="songs-grid">
+    {songs.map((song) => <SongCard song={song} />)}
+  </div>
+</section>

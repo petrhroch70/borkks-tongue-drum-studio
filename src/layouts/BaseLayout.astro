@@ -1,151 +1,75 @@
 ---
+import '../styles/app.css';
+import Backgrounds from '../components/Backgrounds.astro';
+import TopBar from '../components/TopBar.astro';
+import { BIRTHDAY_TEXT } from '../lib/config';
+
 interface Props {
   title: string;
   description?: string;
+  canonicalPath?: string;
 }
 
 const {
   title,
-  description = 'Interaktivní výuka hry na tongue drum Shamann 14" (15 tónů C dur)'
+  description = 'Interaktivní výuka hry na tongue drum Shamann 14″ (15 tónů C dur)',
+  canonicalPath = '/'
 } = Astro.props;
+
+const canonical = new URL(canonicalPath, Astro.site ?? 'https://tonguedrum.berthroch.cz').toString();
+const base = import.meta.env.BASE_URL;
 ---
 
 <!doctype html>
-<html lang="cs">
+<html lang="cs" data-skin="gaming" data-tab="trainer">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1120" />
     <meta name="description" content={description} />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="canonical" href={canonical} />
+    <link rel="manifest" href={`${base}manifest.webmanifest`} />
+    <link rel="icon" type="image/svg+xml" href={`${base}icon.svg`} />
     <title>{title}</title>
+    <!-- Nastaví skin, záložku a skrytý banner ještě před vykreslením (bez probliknutí). -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        try {
+          var h = location.hash;
+          d.setAttribute('data-tab', h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : 'trainer');
+        } catch (e) {}
+        try {
+          var s = localStorage.getItem('td_skin');
+          if (s && /^(gaming|minecraft|ozzy|astral)$/.test(s)) d.setAttribute('data-skin', s);
+          if (localStorage.getItem('td_hide_banner') === '1') d.setAttribute('data-banner', 'hidden');
+        } catch (e) {}
+      })();
+    </script>
+    <noscript>
+      <style>
+        .view { display: block !important; }
+      </style>
+    </noscript>
   </head>
   <body>
-    <header class="topbar">
-      <div class="container topbar-inner">
-        <a href="/" class="brand">
-          <span class="brand-dot"></span>
-          <span>Tongue Drum <strong>Studio</strong></span>
-        </a>
-        <div class="hardware-pill" title="Kalibrováno na Shamann 14&quot; 15 tónů C dur (E3–E5, 440 Hz)">
-          Shamann 14" • 15 tónů (E3–E5) • 440 Hz
-        </div>
-      </div>
-    </header>
+    <Backgrounds />
+    <TopBar />
 
-    <main class="container">
+    <main class="shell">
       <slot />
     </main>
 
-    <footer class="container footer">
-      <span>Připraveno na míru pro Shamann 14" C-Major • Offline PWA Ready</span>
+    <footer class="shell footer">
+      Tongue Drum Studio • Shamann 14″ C&nbsp;dur (E3–E5, 440&nbsp;Hz) • {BIRTHDAY_TEXT}
     </footer>
 
-    <script is:inline>
+    <script is:inline define:vars={{ base }}>
       if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register(base + 'sw.js').catch(function () {});
         });
       }
     </script>
   </body>
 </html>
-
-<style is:global>
-  :root {
-    --bg: #0b1120;
-    --surface: #131c31;
-    --surface-2: #1b2640;
-    --border: #283554;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #38bdf8;
-    --accent-glow: rgba(56, 189, 248, 0.35);
-    --amber: #f59e0b;
-    --green: #10b981;
-    --radius: 14px;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background: radial-gradient(circle at top center, #13203c 0%, var(--bg) 55%);
-    color: var(--text);
-    min-height: 100vh;
-    line-height: 1.5;
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .container {
-    width: 100%;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 0 1rem;
-  }
-
-  .topbar {
-    border-bottom: 1px solid var(--border);
-    background: rgba(11, 17, 32, 0.85);
-    backdrop-filter: blur(10px);
-    position: sticky;
-    top: 0;
-    z-index: 40;
-  }
-
-  .topbar-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 60px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 1.1rem;
-    letter-spacing: -0.01em;
-  }
-
-  .brand-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 12px var(--accent);
-  }
-
-  .hardware-pill {
-    font-size: 0.78rem;
-    color: var(--muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 0.3rem 0.7rem;
-    border-radius: 999px;
-  }
-
-  .footer {
-    margin-top: 3.5rem;
-    padding: 1.5rem 1rem 2.5rem;
-    border-top: 1px solid var(--border);
-    color: var(--muted);
-    font-size: 0.82rem;
-    text-align: center;
-  }
-
-  @media (max-width: 640px) {
-    .hardware-pill {
-      display: none;
-    }
-  }
-</style>

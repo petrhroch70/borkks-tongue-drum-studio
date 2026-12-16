@@ -1,0 +1,144 @@
+---
+import type { Song } from '../lib/songs';
+import { typo } from '../lib/typo';
+
+interface Props {
+  firstSong: Song;
+}
+const { firstSong } = Astro.props;
+---
+
+<section id="view-textbook" class="view" aria-label="Učebnice">
+  <div class="textbook-head">
+    <span class="kicker">Průvodce pro skutečný Shamann 14″</span>
+    <h1 class="head-font page-title">Učebnice hry na tongue drum (15&nbsp;tónů C&nbsp;dur)</h1>
+    <p class="page-desc">
+      Vše důležité pro první minuty s&nbsp;fyzickým bubnem: jak ho správně položit, jak držet paličky,
+      jak číst tečky nad a&nbsp;pod čísly a&nbsp;3&nbsp;rozcvičky na jedno kliknutí.
+    </p>
+  </div>
+
+  <div class="lessons-grid">
+    <article class="card lesson-box">
+      <div>
+        <span class="kicker">Lekce 1 • Příprava nástroje</span>
+        <h2>Jak buben položit, aby plně rezonoval</h2>
+        <p>Ocelový tongue drum funguje jako akustická komora – zvuk vychází spodním otvorem:</p>
+        <ul>
+          <li><strong>Nezakrývej spodní otvor:</strong> polož buben na klín nebo na stůl na gumové nožičky. Na měkké posteli nebo peřině se tón udusí.</li>
+          <li><strong>Odraz paličky:</strong> paličku drž uvolněně mezi palcem a&nbsp;ukazováčkem. Udeř do <strong>horní třetiny jazyku</strong> a&nbsp;nech ji okamžitě odskočit zpět.</li>
+          <li><strong>Hra prsty bez paliček:</strong> večer můžeš hrát bříškem ukazováčku nebo prostředníčku – klepni a&nbsp;prst ihned zvedni.</li>
+        </ul>
+      </div>
+      <div class="lesson-foot">
+        Tip: mobil nebo tablet si postav na stojánek hned vedle bubnu, ať máš obě ruce volné.
+      </div>
+    </article>
+
+    <article class="card lesson-box">
+      <div>
+        <span class="kicker alt">Lekce 2 • Čtení teček a&nbsp;rukou</span>
+        <h2>Orientace v&nbsp;15 tónech (3. až 3°)</h2>
+        <p>Čísla na bubnu odpovídají stupnici C&nbsp;dur a&nbsp;tečky určují výšku oktávy:</p>
+        <ul>
+          <li><strong>Tečka dole (<code>3.</code>, <code>4.</code>, <code>5.</code>, <code>6.</code>, <code>7.</code>):</strong> nejhlubší basy (E3–H3), uprostřed je velký bas <code>3.</code>.</li>
+          <li><strong>Bez tečky (<code>1</code> až <code>7</code>):</strong> střední oktáva (C4–H4) po obvodu bubnu.</li>
+          <li><strong>Tečka nahoře (<code>1°</code>, <code>2°</code>, <code>3°</code>):</strong> nejvyšší jasné tóny (C5–E5) úplně nahoře.</li>
+          <li><strong class="hand-l">L palička</strong> hraje levou polovinu bubnu, <strong class="hand-p">P palička</strong> pravou polovinu.</li>
+        </ul>
+      </div>
+      <div class="lesson-foot">
+        Pokud jsou na tvém kusu samolepky nalepené zrcadlově, zapni v&nbsp;trenažéru <strong>⇄ Zrcadlově otočit</strong>.
+      </div>
+    </article>
+
+    <article class="card lesson-box">
+      <div>
+        <span class="kicker alt">Lekce 3 • 3minutové rozcvičky</span>
+        <h2>Rozehrání paliček přímo v&nbsp;trenažéru</h2>
+        <p>
+          Klikni na rozcvičku – otevře se rovnou v&nbsp;režimu <strong>🥁 Vizuální dirigent</strong> se zapnutou smyčkou:
+        </p>
+        <div class="warmup-stack">
+          <button type="button" data-warmup="warmup-scale" class="btn warmup-btn">
+            <span>
+              <span class="wb-title">1. Střídání L a&nbsp;P paličky po stupnici</span>
+              <span class="wb-sub mono">1 (L) – 2 (P) – 3 (L) – 4 (P) – 5 (L) – 6 (P) – 7 (L) – 1° (P)</span>
+            </span>
+            <span class="wb-go">Spustit →</span>
+          </button>
+
+          <button type="button" data-warmup="warmup-bass" class="btn warmup-btn">
+            <span>
+              <span class="wb-title">2. Středový bas 3. proti pravé ruce</span>
+              <span class="wb-sub mono">3. – 3 – 3. – 5 – 3. – 1° – 3. – 3°</span>
+            </span>
+            <span class="wb-go">Spustit →</span>
+          </button>
+
+          <button type="button" data-warmup="warmup-chord" class="btn warmup-btn">
+            <span>
+              <span class="wb-title">3. Filmový rozklad akordu (arpeggio)</span>
+              <span class="wb-sub mono">6. – 3 – 6 – 7 – 1° – 3°</span>
+            </span>
+            <span class="wb-go">Spustit →</span>
+          </button>
+        </div>
+      </div>
+      <button type="button" id="btn-first-song" data-first-slug={firstSong.slug} class="btn btn-accent btn-wide">
+        Přejít na první hit: {typo(firstSong.title)} →
+      </button>
+    </article>
+
+    <article class="card lesson-box">
+      <div>
+        <span class="kicker">Lekce 4 • Video tutoriály na YouTube</span>
+        <h2>Osvědčené návody pro 15tónový buben</h2>
+        <p>Otevři si přímo doporučené vyhledávání videonávodů pro techniku úderu a&nbsp;rytmus:</p>
+        <div class="warmup-stack">
+          <a
+            href="https://www.youtube.com/results?search_query=15+note+steel+tongue+drum+beginner+tutorial+mallets"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn warmup-btn"
+          >
+            <span>
+              <span class="wb-title">1. Jak držet paličky a&nbsp;rozezvučet jazyky</span>
+              <span class="wb-sub">Základní technika úderu a&nbsp;odrazu pro začátečníky</span>
+            </span>
+            <span class="wb-go">YouTube ↗</span>
+          </a>
+
+          <a
+            href="https://www.youtube.com/results?search_query=how+to+play+steel+tongue+drum+with+fingers+tutorial"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn warmup-btn"
+          >
+            <span>
+              <span class="wb-title">2. Hraní prsty a&nbsp;tlumení dozvuku</span>
+              <span class="wb-sub">Technika pro tiché večerní hraní bez paliček</span>
+            </span>
+            <span class="wb-go">YouTube ↗</span>
+          </a>
+
+          <a
+            href="https://www.youtube.com/results?search_query=15+note+c+major+tongue+drum+songs+cover"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn warmup-btn"
+          >
+            <span>
+              <span class="wb-title">3. Další melodie pro 15&nbsp;tónů C&nbsp;dur</span>
+              <span class="wb-sub">Inspirace a&nbsp;covery na stejný typ bubnu</span>
+            </span>
+            <span class="wb-go">YouTube ↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="lesson-foot">
+        Odkazy se otevírají v&nbsp;nové záložce YouTube, takže ti trenažér zůstane připravený.
+      </div>
+    </article>
+  </div>
+</section>
