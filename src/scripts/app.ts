@@ -123,12 +123,49 @@ function init(): void {
       setCue(null);
       state.shownIdx = -1;
       updateSequenceUI(-1);
-      $('stage-msg').textContent = 'Hotovo! Klepni na Spustit pro další opakování.';
+      setStage('Hotovo! Klepni na Spustit pro další opakování.');
     },
     onStateChange: updatePlayButton
   });
   player.loop = state.loop;
   player.speed = state.speed;
+
+  const setStage = (text: string): void => {
+    $('stage-msg').textContent = typo(text);
+  };
+
+  // ---------- zámek obrazovky (Screen Wake Lock) ----------
+  // Displej stojí vedle bubnu a nikdo na něj nesahá – bez zámku by za chvíli zhasl.
+  let wakeLock: WakeLockSentinel | null = null;
+  let wakePending = false;
+  function syncWakeLock(): void {
+    const want = (player.busy || mic.active) && !document.hidden;
+    if (!want) {
+      if (wakeLock) {
+        void wakeLock.release().catch(() => {});
+        wakeLock = null;
+      }
+      return;
+    }
+    if (wakeLock || wakePending || !('wakeLock' in navigator)) return;
+    wakePending = true;
+    navigator.wakeLock
+      .request('screen')
+      .then((l) => {
+        wakePending = false;
+        if (!((player.busy || mic.active) && !document.hidden)) {
+          void l.release().catch(() => {});
+          return;
+        }
+        wakeLock = l;
+        l.addEventListener('release', () => {
+          if (wakeLock === l) wakeLock = null;
+        });
+      })
+      .catch(() => {
+        wakePending = false; // nepodporováno nebo zamítnuto (např. šetření baterie) – nevadí
+      });
+  }
 
   // ---------- mikrofon ----------
   const tongueList = SHAMANN_15_TONGUES.map((t) => ({ token: t.token, czNote: t.czNote, freq: t.freq }));
@@ -163,6 +200,7 @@ function init(): void {
 
   function updateMicButton(): void {
     $('btn-mic-toggle').textContent = mic.active ? 'Vypnout mikrofon' : 'Zapnout mikrofon';
+    syncWakeLock();
   }
 
   function stopMic(message?: string): void {
@@ -403,7 +441,7 @@ function init(): void {
     updateSequenceUI(info.idx);
     animateBeatBar(info.durationMs);
     const h = hand(info.note);
-    $('stage-msg').textContent = `Udeř ${info.note} (${h === 'Střed' ? 'střed bubnu' : `${h} palička`})`;
+    setStage(`Udeř ${info.note} (${h === 'Střed' ? 'střed bubnu' : `${h} palička`})`);
     if (state.mode === 'unison') {
       hitTongueSynth(info.note, Math.min(650, info.durationMs * 0.85));
     } else {
@@ -414,6 +452,7 @@ function init(): void {
 
   function updatePlayButton(): void {
     $('btn-play').textContent = player.busy ? '❚❚ Pauza' : '▶ Spustit';
+    syncWakeLock();
   }
 
   function stopPlayback(): void {
@@ -438,10 +477,9 @@ function init(): void {
     if (!item) return;
     updateSequenceUI(player.idx);
     setCue(item.note);
-    $('stage-msg').textContent =
-      state.mode === 'mic'
+    setStage(state.mode === 'mic'
         ? stepMessage('Zahraj na reálném bubnu tón', item.note)
-        : `Klepni na jazyk ${item.note} na displeji (cvičení na cesty)`;
+        : `Klepni na jazyk ${item.note} na displeji (cvičení na cesty)`);
   }
 
   function advanceStepMode(): void {
@@ -450,17 +488,16 @@ function init(): void {
     if (res.status === 'done') {
       setCue(null);
       updateSequenceUI(state.song.notes.length);
-      $('stage-msg').textContent = 'Skvělá práce! Celá skladba je odehraná.';
+      setStage('Skvělá práce! Celá skladba je odehraná.');
       return;
     }
     const next = player.expected;
     if (!next) return;
     updateSequenceUI(player.idx);
     setCue(next.note);
-    $('stage-msg').textContent =
-      state.mode === 'mic'
+    setStage(state.mode === 'mic'
         ? stepMessage('Další tón na bubnu:', next.note)
-        : `Další jazyk na displeji: ${next.note}`;
+        : `Další jazyk na displeji: ${next.note}`);
   }
 
   // ---------- režimy ----------
@@ -480,7 +517,7 @@ function init(): void {
       enterStepMode(player.idx < state.song.notes.length ? player.idx : 0);
     } else {
       setCue(null);
-      $('stage-msg').textContent = READY_MSG;
+      setStage(READY_MSG);
     }
   }
 
@@ -698,7 +735,7 @@ function init(): void {
     if (isStepMode()) enterStepMode(0);
     else {
       setCue(null);
-      $('stage-msg').textContent = READY_MSG;
+      setStage(READY_MSG);
     }
   }
 
@@ -1010,6 +1047,7 @@ function init(): void {
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        syncWakeLock();
         stopPlayback();
         if (mic.active) stopMic('🎙️ Mikrofon se vypnul, protože stránka je na pozadí.');
       }

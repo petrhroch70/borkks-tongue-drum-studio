@@ -1,9 +1,19 @@
-const CACHE_NAME = 'tonguedrum-v2';
+const CACHE_NAME = 'tonguedrum-v3';
 const CORE_ASSETS = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
+  // Při první návštěvě se CSS/JS načtou dřív, než SW převezme řízení – proto je
+  // vyčteme z úvodní stránky a uložíme hned (jinak by offline chyběl vzhled i skripty).
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then(async (cache) => {
+        await cache.addAll(CORE_ASSETS);
+        const html = await (await cache.match('/')).text();
+        const assets = [...new Set(html.match(/\/_assets\/[^"'\s)<>]+/g) || [])];
+        await cache.addAll(assets);
+      })
+      .catch(() => {})
   );
   self.skipWaiting();
 });

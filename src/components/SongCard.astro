@@ -28,7 +28,7 @@ const href = `${import.meta.env.BASE_URL}skladba/${song.slug}/`;
   <p class="song-author">{typo(song.artist)}</p>
 
   <div class="song-info">
-    <span>{song.key}</span><span>•</span>
+    <span>{song.key.replace(' ', '\u00a0')}</span><span>•</span>
     <span>{song.bpm}&nbsp;BPM</span><span>•</span>
     <span>{song.notes.length}&nbsp;tónů</span>
   </div>

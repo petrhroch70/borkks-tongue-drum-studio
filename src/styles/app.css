@@ -73,7 +73,7 @@
       --text: #fdf2f4;
       --muted: #c99ca7;
       --accent: #f43f5e;
-      --accent-fg: #ffffff;
+      --accent-fg: #1a0309; /* kontrast 5,4:1 na růžové (bílá měla 3,7:1) */
       --accent-2: #c084fc;
       --hand-l: #c084fc;
       --hand-p: #fb7185;
@@ -769,7 +769,8 @@ button, select, input {
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--muted);
-      min-height: 1.5em;
+      /* dva řádky předem: změna délky hlášky nesmí posouvat stránku při přehrávání */
+      min-height: 2.9em;
       margin-bottom: 0.35rem;
     }
 
@@ -1405,6 +1406,11 @@ button, select, input {
       display: inline-flex; align-items: center; justify-content: center;
       background: var(--accent); color: var(--accent-fg); font-size: 1.4rem;
       box-shadow: 0 0 18px var(--glow);
+    }
+
+    /* Dotyková zařízení: ovládací prvky aspoň 44 px (hraje se s paličkami v rukou). */
+    @media (pointer: coarse) {
+      .btn, .seg-btn, .skin-btn, .select-box { min-height: 44px; }
     }
 
     @media (prefers-reduced-motion: reduce) {

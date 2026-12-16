@@ -17,7 +17,8 @@ export function ensureAudio(): AudioContext | null {
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === 'suspended') {
+    // iOS Safari: po zamčení displeje nebo hovoru bývá stav „interrupted“, ne „suspended“.
+    if (ctx.state !== 'running') {
       ctx.resume().catch(() => {});
     }
     return ctx;

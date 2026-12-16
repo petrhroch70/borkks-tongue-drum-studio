@@ -212,6 +212,8 @@ export class MicPitchListener {
         return 'denied';
       }
 
+      // iOS: po povolení mikrofonu se kontext rád přepne do „suspended/interrupted“.
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
       this.stream = stream;
       this.source = ctx.createMediaStreamSource(stream);
       this.analyser = ctx.createAnalyser();
