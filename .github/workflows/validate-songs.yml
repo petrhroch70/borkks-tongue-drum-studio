@@ -1,0 +1,28 @@
+name: Validace skladeb a build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stažení repozitáře
+        uses: actions/checkout@v4
+
+      - name: Nastavení Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Instalace závislostí
+        run: npm install
+
+      - name: Kontrola formátu skladeb a rozsahu tónů E3–E5
+        run: npm run validate
+
+      - name: Testovací sestavení Astro webu
+        run: npm run build

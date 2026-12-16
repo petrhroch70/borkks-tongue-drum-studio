@@ -1,0 +1,108 @@
+{
+  "slug": "star-wars-force-theme",
+  "title": "The Force Theme (Binary Sunset)",
+  "artist": "John Williams (Star Wars)",
+  "category": "filmy",
+  "difficulty": 2,
+  "key": "A moll",
+  "bpm": 82,
+  "youtubeId": "",
+  "youtubeSearch": "Star Wars Force Theme tongue drum cover",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Lesní roh – motiv Síly"
+    }
+  ],
+  "tip": "Začínáš přímo na velkém středovém jazyku 3. (E3). Dej mu silný, plný úhoz, aby zněl jako lesní roh.",
+  "notes": [
+    {
+      "note": "3.",
+      "duration": 2
+    },
+    {
+      "note": "6.",
+      "duration": 3
+    },
+    {
+      "note": "7.",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "3.",
+      "duration": 4
+    },
+    {
+      "note": "3.",
+      "duration": 2
+    },
+    {
+      "note": "6.",
+      "duration": 3
+    },
+    {
+      "note": "7.",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 4
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "6",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 4
+    }
+  ]
+}

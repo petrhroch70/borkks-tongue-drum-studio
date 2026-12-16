@@ -1,0 +1,152 @@
+{
+  "slug": "acdc-thunderstruck",
+  "title": "Thunderstruck",
+  "artist": "AC/DC",
+  "category": "rock",
+  "difficulty": 3,
+  "key": "A moll",
+  "bpm": 132,
+  "youtubeId": "v2AC41dglnM",
+  "youtubeSearch": "AC DC Thunderstruck tongue drum cover",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Úvodní riff"
+    },
+    {
+      "time": 45,
+      "label": "Nástup bicích"
+    }
+  ],
+  "tip": "Levá ruka drží stálý základ 6. (A3), zatímco pravá ruka postupně stoupá po melodických tónéch 7., 1, 2, 3.",
+  "notes": [
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "7.",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "7.",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "2",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "2",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "3",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "2",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "3",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "2",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "3",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "7.",
+      "duration": 0.5
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "5.",
+      "duration": 1
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+---
+import { CATEGORY_LABELS, type Song } from '../lib/songs';
+
+interface Props {
+  song: Song;
+}
+
+const { song } = Astro.props;
+const stars = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
+const cat = CATEGORY_LABELS[song.category];
+---
+
+<a
+  href={`/skladba/${song.slug}`}
+  class="song-card"
+  data-category={song.category}
+  data-difficulty={song.difficulty}
+  data-slug={song.slug}
+>
+  <div class="card-top">
+    <span class={`cat-badge cat-${song.category}`}>{cat.badge}</span>
+    <span class="stars" title={`Obtížnost ${song.difficulty}/3`}>{stars}</span>
+  </div>
+
+  <h3 class="song-title">{song.title}</h3>
+  <p class="song-artist">{song.artist}</p>
+
+  <div class="card-meta">
+    <span>{song.key}</span>
+    <span>•</span>
+    <span>{song.bpm} BPM</span>
+    <span>•</span>
+    <span>{song.notes.length} tónů</span>
+  </div>
+
+  <div class="card-status" data-status-badge></div>
+</a>
+
+<style>
+  .song-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.15rem;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    position: relative;
+  }
+
+  .song-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .song-card.is-mastered {
+    border-color: rgba(16, 185, 129, 0.55);
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .cat-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .cat-hry { color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
+  .cat-filmy { color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+  .cat-rock { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+
+  .stars {
+    color: var(--amber);
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+  }
+
+  .song-title {
+    margin: 0 0 0.2rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+
+  .song-artist {
+    margin: 0 0 0.9rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .card-meta {
+    margin-top: auto;
+    display: flex;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .card-status:not(:empty) {
+    margin-top: 0.7rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--green);
+  }
+</style>

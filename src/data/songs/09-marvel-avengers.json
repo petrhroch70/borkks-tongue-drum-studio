@@ -1,0 +1,84 @@
+{
+  "slug": "marvel-avengers",
+  "title": "The Avengers (Main Theme)",
+  "artist": "Alan Silvestri",
+  "category": "filmy",
+  "difficulty": 2,
+  "key": "A moll",
+  "bpm": 116,
+  "youtubeId": "",
+  "youtubeSearch": "Avengers Main Theme tongue drum cover",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Hlavní hrdinský motiv"
+    }
+  ],
+  "tip": "Základní tón 6. (A3) tvoří pevnou kotvu celého motivu. Hraj ho důrazně a rytmicky přesně.",
+  "notes": [
+    {
+      "note": "6.",
+      "duration": 3
+    },
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "7.",
+      "duration": 2
+    },
+    {
+      "note": "6.",
+      "duration": 2
+    },
+    {
+      "note": "6.",
+      "duration": 3
+    },
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 4
+    }
+  ]
+}

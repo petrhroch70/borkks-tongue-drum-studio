@@ -1,0 +1,214 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SongCard from '../components/SongCard.astro';
+import { getAllSongs } from '../lib/songs';
+
+const songs = getAllSongs();
+---
+
+<BaseLayout title="Tongue Drum Studio – Katalog skladeb">
+  <section class="gift-banner" id="gift-banner">
+    <div>
+      <span class="gift-tag">Všechno nejlepší k 13. narozeninám, Berte!</span>
+      <h1>Tvůj osobní trenažér pro Shamann 14"</h1>
+      <p>
+        Všechny skladby jsou naladěné přímo na tvůj 15tónový buben v C dur (<code>E3–E5</code>, 440 Hz).
+        Vyber si motiv z her, filmů nebo rocku a začni rovnou hrát.
+      </p>
+    </div>
+    <button type="button" class="close-banner" id="close-banner" aria-label="Skrýt uvítání">✕</button>
+  </section>
+
+  <section class="filters-bar">
+    <div class="filter-pills" id="cat-filters">
+      <button type="button" class="pill active" data-cat="all">Vše ({songs.length})</button>
+      <button type="button" class="pill" data-cat="hry">🎮 Hry</button>
+      <button type="button" class="pill" data-cat="filmy">🎬 Filmy & Seriály</button>
+      <button type="button" class="pill" data-cat="rock">🎸 Rock & Metal</button>
+    </div>
+
+    <div class="filter-right">
+      <select id="diff-filter" class="select-box" aria-label="Filtrovat podle obtížnosti">
+        <option value="all">Všechny obtížnosti</option>
+        <option value="1">★☆☆ Začátek (snadné)</option>
+        <option value="2">★★☆ Střední</option>
+        <option value="3">★★★ Výzva</option>
+      </select>
+
+      <div class="progress-pill" id="progress-pill">
+        Zvládnuto: <strong>0 / {songs.length}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="songs-grid" id="songs-grid">
+    {songs.map((song) => <SongCard song={song} />)}
+  </section>
+</BaseLayout>
+
+<script>
+  const banner = document.getElementById('gift-banner');
+  if (localStorage.getItem('td_hide_gift_banner') === '1' && banner) {
+    banner.style.display = 'none';
+  }
+  document.getElementById('close-banner')?.addEventListener('click', () => {
+    localStorage.setItem('td_hide_gift_banner', '1');
+    if (banner) banner.style.display = 'none';
+  });
+
+  let activeCat = 'all';
+  let activeDiff = 'all';
+
+  function applyFilters() {
+    document.querySelectorAll<HTMLElement>('.song-card').forEach((card) => {
+      const catMatch = activeCat === 'all' || card.dataset.category === activeCat;
+      const diffMatch = activeDiff === 'all' || card.dataset.difficulty === activeDiff;
+      card.style.display = catMatch && diffMatch ? 'flex' : 'none';
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('#cat-filters .pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat || 'all';
+      document.querySelectorAll('#cat-filters .pill').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    });
+  });
+
+  document.getElementById('diff-filter')?.addEventListener('change', (e) => {
+    activeDiff = (e.target as HTMLSelectElement).value;
+    applyFilters();
+  });
+
+  try {
+    const mastered: string[] = JSON.parse(localStorage.getItem('td_mastered_slugs') || '[]');
+    const cards = document.querySelectorAll<HTMLElement>('.song-card');
+    const progressEl = document.getElementById('progress-pill');
+    if (progressEl) {
+      progressEl.innerHTML = `Zvládnuto: <strong>${mastered.length} / ${cards.length}</strong>`;
+    }
+    cards.forEach((card) => {
+      const slug = card.dataset.slug || '';
+      if (mastered.includes(slug)) {
+        card.classList.add('is-mastered');
+        const badge = card.querySelector('[data-status-badge]');
+        if (badge) badge.textContent = '✓ Zvládnuto';
+      }
+    });
+  } catch {}
+</script>
+
+<style>
+  .gift-banner {
+    margin-top: 1.5rem;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.08));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: var(--radius);
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .gift-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.35rem;
+  }
+
+  .gift-banner h1 {
+    margin: 0 0 0.4rem;
+    font-size: 1.55rem;
+    letter-spacing: -0.02em;
+  }
+
+  .gift-banner p {
+    margin: 0;
+    color: #cbd5e1;
+    max-width: 68ch;
+    font-size: 0.94rem;
+  }
+
+  .close-banner {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 8px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+  }
+
+  .filters-bar {
+    margin: 1.5rem 0 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pill.active,
+  .pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .filter-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .select-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.45rem 0.75rem;
+    border-radius: 9px;
+    font-size: 0.85rem;
+  }
+
+  .progress-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.85rem;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .progress-pill strong {
+    color: var(--green);
+  }
+
+  .songs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 1rem;
+  }
+</style>

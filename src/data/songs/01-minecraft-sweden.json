@@ -1,0 +1,96 @@
+{
+  "slug": "minecraft-sweden",
+  "title": "Sweden (Minecraft)",
+  "artist": "C418",
+  "category": "hry",
+  "difficulty": 1,
+  "key": "C dur",
+  "bpm": 68,
+  "youtubeId": "_3ngiSxVCug",
+  "youtubeSearch": "C418 Sweden Minecraft tongue drum cover",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Úvodní klavírní téma"
+    },
+    {
+      "time": 58,
+      "label": "Hlavní melodie"
+    },
+    {
+      "time": 124,
+      "label": "Klidná pasáž"
+    }
+  ],
+  "tip": "Nech každý tón dlouho doznít a nespěchej. Hluboké basy 6. a 7. hraj měkčím úhozem do středu jazyku.",
+  "notes": [
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 3
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "6.",
+      "duration": 2
+    },
+    {
+      "note": "7.",
+      "duration": 3
+    },
+    {
+      "note": "5.",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 3
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 3
+    },
+    {
+      "note": "5",
+      "duration": 1
+    }
+  ]
+}

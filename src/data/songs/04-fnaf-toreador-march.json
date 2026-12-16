@@ -1,0 +1,104 @@
+{
+  "slug": "fnaf-toreador-march",
+  "title": "Freddy's Music Box (Toreador March)",
+  "artist": "Five Nights at Freddy's",
+  "category": "hry",
+  "difficulty": 2,
+  "key": "C dur",
+  "bpm": 104,
+  "youtubeId": "",
+  "youtubeSearch": "FNAF Toreador March music box tongue drum",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Znělka hrací skříňky"
+    }
+  ],
+  "tip": "Kovový zvuk tongue drumu zní přesně jako Freddyho hrací skříňka. Hraj špičkami paliček pro jasný cinkavý tón.",
+  "notes": [
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "4",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "5.",
+      "duration": 2
+    }
+  ]
+}

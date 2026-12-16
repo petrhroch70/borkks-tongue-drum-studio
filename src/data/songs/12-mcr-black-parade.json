@@ -1,0 +1,72 @@
+{
+  "slug": "mcr-black-parade",
+  "title": "Welcome to the Black Parade",
+  "artist": "My Chemical Romance",
+  "category": "rock",
+  "difficulty": 2,
+  "key": "C dur",
+  "bpm": 74,
+  "youtubeId": "RRKJiM9Njr8",
+  "youtubeSearch": "Welcome to the Black Parade piano intro tutorial",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Slavné klavírní intro"
+    },
+    {
+      "time": 52,
+      "label": "Nástup kapely"
+    }
+  ],
+  "tip": "Slavné 12tónové intro sedí na Shamann buben na tón přesně – využívá i nejvyšší jazyk 3° (E5) úplně nahoře vpravo!",
+  "notes": [
+    {
+      "note": "1°",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 1
+    },
+    {
+      "note": "3°",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "1°",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "5.",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 3
+    }
+  ]
+}

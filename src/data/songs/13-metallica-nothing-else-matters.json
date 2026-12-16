@@ -1,0 +1,120 @@
+{
+  "slug": "metallica-nothing-else-matters",
+  "title": "Nothing Else Matters",
+  "artist": "Metallica",
+  "category": "rock",
+  "difficulty": 2,
+  "key": "A moll",
+  "bpm": 69,
+  "youtubeId": "tAGnKpE4NCI",
+  "youtubeSearch": "Metallica Nothing Else Matters tongue drum cover",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Úvodní rozklad akordů"
+    },
+    {
+      "time": 56,
+      "label": "Zpěv – 1. sloka"
+    }
+  ],
+  "tip": "Klasický rozklad zdola nahoru a zpět. Všechny tóny nech volně doznívat dohromady jako při hře na prázdné struny.",
+  "notes": [
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 1
+    },
+    {
+      "note": "1°",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 1
+    },
+    {
+      "note": "1°",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 1
+    },
+    {
+      "note": "1°",
+      "duration": 1
+    },
+    {
+      "note": "2°",
+      "duration": 1
+    },
+    {
+      "note": "3°",
+      "duration": 1
+    },
+    {
+      "note": "2°",
+      "duration": 1
+    },
+    {
+      "note": "1°",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "6.",
+      "duration": 2
+    }
+  ]
+}

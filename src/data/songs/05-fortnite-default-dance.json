@@ -1,0 +1,68 @@
+{
+  "slug": "fortnite-default-dance",
+  "title": "Default Dance (Dance Moves)",
+  "artist": "Fortnite",
+  "category": "hry",
+  "difficulty": 1,
+  "key": "A moll",
+  "bpm": 100,
+  "youtubeId": "",
+  "youtubeSearch": "Fortnite Default Dance tongue drum",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Hlavní rytmický motiv"
+    }
+  ],
+  "tip": "Krátký rytmický motiv na spodních jazycích (5., 6., 1, 2). Po krátkých osminách nech poslední 6. výrazně vyznít.",
+  "notes": [
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1.5
+    },
+    {
+      "note": "1",
+      "duration": 1.5
+    },
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "6.",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "6.",
+      "duration": 1
+    },
+    {
+      "note": "5.",
+      "duration": 1
+    },
+    {
+      "note": "6.",
+      "duration": 2
+    }
+  ]
+}

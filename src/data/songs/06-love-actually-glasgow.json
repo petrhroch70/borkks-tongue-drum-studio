@@ -1,0 +1,84 @@
+{
+  "slug": "love-actually-glasgow",
+  "title": "Glasgow Love Theme",
+  "artist": "Craig Armstrong (Love Actually)",
+  "category": "filmy",
+  "difficulty": 1,
+  "key": "C dur",
+  "bpm": 76,
+  "youtubeId": "",
+  "youtubeSearch": "Glasgow Love Theme Love Actually piano tutorial",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Hlavní klavírní motiv"
+    }
+  ],
+  "tip": "Originál je v C dur a celá melodie se krásně rozlévá po střední a horní části bubnu. Ideální na hraní prsty.",
+  "notes": [
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "1°",
+      "duration": 2
+    },
+    {
+      "note": "7",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "6",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 4
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 1
+    },
+    {
+      "note": "2°",
+      "duration": 2
+    },
+    {
+      "note": "1°",
+      "duration": 2
+    },
+    {
+      "note": "6",
+      "duration": 2
+    },
+    {
+      "note": "7",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "1°",
+      "duration": 4
+    }
+  ]
+}

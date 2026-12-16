@@ -1,0 +1,1040 @@
+---
+import { SHAMANN_15_TONGUES } from '../lib/drumConfig';
+import type { Song } from '../lib/songs';
+
+interface Props {
+  song: Song;
+}
+
+const { song } = Astro.props;
+const outerTongues = SHAMANN_15_TONGUES.filter((t) => !t.isCenter);
+const centerTongue = SHAMANN_15_TONGUES.find((t) => t.isCenter)!;
+---
+
+<div
+  class="trainer-root"
+  id="drum-trainer"
+  data-song={JSON.stringify(song)}
+  data-tongues={JSON.stringify(SHAMANN_15_TONGUES)}
+>
+  <div class="toolbar">
+    <div class="control-group">
+      <span class="control-label">Popisky:</span>
+      <div class="segmented" role="group" aria-label="Zobrazení popisků">
+        <button type="button" class="seg-btn active" data-label-mode="numbers">Čísla (3.–3°)</button>
+        <button type="button" class="seg-btn" data-label-mode="notes">Tóny (E3–E5)</button>
+        <button type="button" class="seg-btn" data-label-mode="both">Oboje</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <button type="button" class="btn-outline" id="btn-mirror" title="Otočí levé a pravé tóny podle nalepených samolepek">
+        ⇄ Zrcadlově otočit
+      </button>
+      <button type="button" class="btn-outline" id="btn-mastered">
+        ☆ Označit jako zvládnuté
+      </button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="drum-stage">
+      <div class="stage-hint" id="stage-hint">
+        Klepni na libovolný jazyk pro vyzkoušení zvuku nebo spusť přehrávač.
+      </div>
+
+      <svg
+        id="shamann-svg"
+        viewBox="0 0 500 500"
+        class="drum-svg"
+        role="img"
+        aria-label="Interaktivní model tongue drumu Shamann 14 palců, 15 tónů C dur"
+      >
+        <defs>
+          <radialGradient id="drumBody" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#94a3b8" />
+            <stop offset="32%" stop-color="#475569" />
+            <stop offset="78%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </radialGradient>
+          <radialGradient id="tongueIdle" cx="40%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </radialGradient>
+          <radialGradient id="tongueActive" cx="50%" cy="50%" r="65%">
+            <stop offset="0%" stop-color="#7dd3fc" />
+            <stop offset="55%" stop-color="#0284c7" />
+            <stop offset="100%" stop-color="#0369a1" />
+          </radialGradient>
+          <radialGradient id="tongueCue" cx="50%" cy="50%" r="65%">
+            <stop offset="0%" stop-color="#fde68a" />
+            <stop offset="60%" stop-color="#d97706" />
+            <stop offset="100%" stop-color="#92400e" />
+          </radialGradient>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="6" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <circle cx="250" cy="250" r="242" fill="#090d16" stroke="#334155" stroke-width="4" />
+        <circle cx="250" cy="250" r="232" fill="url(#drumBody)" stroke="#cbd5e1" stroke-width="2" stroke-opacity="0.45" />
+        <circle cx="250" cy="250" r="222" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-opacity="0.5" />
+
+        <g id="outer-tongues">
+          {outerTongues.map((t) => {
+            const rad = ((t.angleDeg - 90) * Math.PI) / 180;
+            const radius = 152;
+            const cx = 250 + radius * Math.cos(rad);
+            const cy = 250 + radius * Math.sin(rad);
+            const w = Math.round(42 * t.scale);
+            const h = Math.round(88 * t.scale);
+            return (
+              <g
+                class="tongue-node"
+                data-token={t.token}
+                data-angle={t.angleDeg}
+                data-scale={t.scale}
+                transform={`translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`}
+                style="cursor: pointer;"
+              >
+                <g class="tongue-rotator" transform={`rotate(${t.angleDeg})`}>
+                  <rect
+                    x={-w / 2}
+                    y={-h / 2}
+                    width={w}
+                    height={h}
+                    rx={w / 2}
+                    class="tongue-shape"
+                  />
+                  <circle cx="0" cy={-h / 2 + 12} r="3" fill="#090d16" opacity="0.65" />
+                </g>
+                <text y="4" text-anchor="middle" class="tongue-text-main">{t.token}</text>
+                <text y="20" text-anchor="middle" class="tongue-text-sub"></text>
+              </g>
+            );
+          })}
+        </g>
+
+        <g
+          class="tongue-node"
+          data-token={centerTongue.token}
+          transform="translate(250, 250)"
+          style="cursor: pointer;"
+        >
+          <circle r="54" class="tongue-shape" />
+          <circle r="44" fill="none" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 4" opacity="0.4" />
+          <text y="5" text-anchor="middle" class="tongue-text-main center-label">{centerTongue.token}</text>
+          <text y="23" text-anchor="middle" class="tongue-text-sub"></text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="controls-panel">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" data-mode="listen">▶ Poslech</button>
+        <button type="button" class="mode-tab" data-mode="step">👣 Krok za krokem</button>
+        <button type="button" class="mode-tab" data-mode="playalong">🥁 Doprovod</button>
+      </div>
+
+      <p class="mode-desc" id="mode-desc">
+        Syntezátor přehraje celou melodii a rozsvítí správné jazyky na bubnu.
+      </p>
+
+      <div class="transport-row">
+        <button type="button" class="btn-primary" id="btn-play">▶ Spustit</button>
+        <button type="button" class="btn-outline" id="btn-stop">■ Stop</button>
+
+        <div class="tempo-box">
+          <span>Tempo:</span>
+          <button type="button" class="speed-btn" data-speed="0.5">0.5×</button>
+          <button type="button" class="speed-btn" data-speed="0.75">0.75×</button>
+          <button type="button" class="speed-btn active" data-speed="1">1.0×</button>
+        </div>
+      </div>
+
+      <div class="sequence-header">
+        <span>Notový zápis (kliknutím skočíš na libovolný tón):</span>
+        <span id="step-counter">0 / {song.notes.length}</span>
+      </div>
+      <div class="note-strip" id="note-strip">
+        {song.notes.map((n, idx) => (
+          <button type="button" class="note-chip" data-index={idx} data-token={n.note}>
+            <span class="chip-note">{n.note}</span>
+            <span class="chip-dur">{n.duration}d</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="tip-box">
+        <strong>💡 Jak to zahrát:</strong>
+        <p>{song.tip}</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="video-section">
+    <div class="video-header">
+      <h2>🎬 Video průvodce a originální nahrávka</h2>
+      <a
+        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(song.youtubeSearch)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-outline"
+      >
+        Hledat tutoriály na YouTube ↗
+      </a>
+    </div>
+
+    <div id="video-container">
+      {song.youtubeId ? (
+        <div class="iframe-wrap">
+          <iframe
+            id="yt-player"
+            src={`https://www.youtube-nocookie.com/embed/${song.youtubeId}?enablejsapi=1&rel=0`}
+            title={song.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      ) : (
+        <div class="video-placeholder" id="video-placeholder">
+          <p>
+            Pro tuto skladbu zatím není napevno uložené ID videa. Můžeš si jedním kliknutím otevřít
+            hledání na YouTube výše, nebo sem vložit odkaz na libovolné video a hned ho připojit:
+          </p>
+          <div class="custom-yt-form">
+            <input
+              type="text"
+              id="custom-yt-input"
+              placeholder="Vlož odkaz na YouTube (např. https://youtu.be/...)"
+            />
+            <button type="button" class="btn-primary" id="btn-save-yt">Připojit video</button>
+          </div>
+        </div>
+      )}
+    </div>
+
+    {song.chapters.length > 0 && (
+      <div class="chapters-bar">
+        <span class="chapters-label">Rychlý skok na pasáž:</span>
+        <div class="chapters-list">
+          {song.chapters.map((ch) => {
+            const min = Math.floor(ch.time / 60);
+            const sec = String(ch.time % 60).padStart(2, '0');
+            return (
+              <button type="button" class="chapter-btn" data-seek={ch.time}>
+                <span class="ch-time">{min}:{sec}</span>
+                <span>{ch.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    )}
+  </section>
+</div>
+
+<script>
+  import * as Tone from 'tone';
+  import type { NoteToken, TongueSpec } from '../lib/drumConfig';
+  import type { Song } from '../lib/songs';
+
+  const root = document.getElementById('drum-trainer');
+  if (root) {
+    const song: Song = JSON.parse(root.dataset.song || '{}');
+    const tongues: TongueSpec[] = JSON.parse(root.dataset.tongues || '[]');
+    const tongueMap = new Map<NoteToken, TongueSpec>(tongues.map((t) => [t.token, t]));
+
+    let labelMode: 'numbers' | 'notes' | 'both' =
+      (localStorage.getItem('td_label_mode') as any) || 'numbers';
+    let isMirrored = localStorage.getItem('td_mirrored') === 'true';
+    let practiceMode: 'listen' | 'step' | 'playalong' = 'listen';
+    let speed = 1;
+    let isPlaying = false;
+    let currentIndex = 0;
+    let timerId: number | null = null;
+    let audioReady = false;
+
+    const reverb = new Tone.Reverb({ decay: 2.6, wet: 0.28 }).toDestination();
+    const synth = new Tone.PolySynth(Tone.FMSynth, {
+      harmonicity: 2.0,
+      modulationIndex: 1.4,
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.008, decay: 1.4, sustain: 0.05, release: 1.8 },
+      modulation: { type: 'triangle' },
+      modulationEnvelope: { attack: 0.005, decay: 0.35, sustain: 0, release: 0.4 }
+    }).connect(reverb);
+    synth.volume.value = -4;
+
+    async function ensureAudio() {
+      if (!audioReady) {
+        await Tone.start();
+        audioReady = true;
+      }
+    }
+
+    function playTone(token: NoteToken, durationSec = 0.9) {
+      const spec = tongueMap.get(token);
+      if (!spec) return;
+      ensureAudio().then(() => {
+        synth.triggerAttackRelease(spec.pitch, Math.max(0.35, durationSec));
+      });
+      flashTongue(token, Math.min(650, durationSec * 800));
+    }
+
+    function flashTongue(token: NoteToken, ms = 420) {
+      const el = root!.querySelector(`.tongue-node[data-token="${CSS.escape(token)}"]`);
+      if (!el) return;
+      el.classList.add('is-active');
+      window.setTimeout(() => el.classList.remove('is-active'), ms);
+    }
+
+    function setCueTongue(token: NoteToken | null) {
+      root!.querySelectorAll('.tongue-node').forEach((n) => n.classList.remove('is-cue'));
+      if (token) {
+        const el = root!.querySelector(`.tongue-node[data-token="${CSS.escape(token)}"]`);
+        el?.classList.add('is-cue');
+      }
+    }
+
+    function renderLabels() {
+      root!.querySelectorAll<SVGGElement>('.tongue-node').forEach((node) => {
+        const token = node.dataset.token as NoteToken;
+        const spec = tongueMap.get(token);
+        if (!spec) return;
+        const mainText = node.querySelector('.tongue-text-main')!;
+        const subText = node.querySelector('.tongue-text-sub')!;
+
+        if (labelMode === 'numbers') {
+          mainText.textContent = spec.token;
+          subText.textContent = '';
+        } else if (labelMode === 'notes') {
+          mainText.textContent = spec.czNote;
+          subText.textContent = '';
+        } else {
+          mainText.textContent = spec.token;
+          subText.textContent = spec.czNote;
+        }
+      });
+
+      root!.querySelectorAll<HTMLButtonElement>('[data-label-mode]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.labelMode === labelMode);
+      });
+    }
+
+    function renderMirror() {
+      const mirrorBtn = document.getElementById('btn-mirror');
+      mirrorBtn?.classList.toggle('active', isMirrored);
+
+      root!.querySelectorAll<SVGGElement>('#outer-tongues .tongue-node').forEach((node) => {
+        const origAngle = Number(node.dataset.angle || '0');
+        const angle = isMirrored ? -origAngle : origAngle;
+        const rad = ((angle - 90) * Math.PI) / 180;
+        const radius = 152;
+        const cx = 250 + radius * Math.cos(rad);
+        const cy = 250 + radius * Math.sin(rad);
+        node.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)})`);
+        const rotator = node.querySelector('.tongue-rotator');
+        rotator?.setAttribute('transform', `rotate(${angle})`);
+      });
+    }
+
+    function updateStripUI(activeIdx: number) {
+      const counter = document.getElementById('step-counter');
+      if (counter) {
+        counter.textContent = `${Math.min(activeIdx + 1, song.notes.length)} / ${song.notes.length}`;
+      }
+      const strip = document.getElementById('note-strip');
+      root!.querySelectorAll<HTMLButtonElement>('.note-chip').forEach((chip, i) => {
+        chip.classList.toggle('is-current', i === activeIdx);
+        chip.classList.toggle('is-done', i < activeIdx);
+        if (i === activeIdx && strip) {
+          const targetLeft = chip.offsetLeft - strip.clientWidth / 2 + chip.clientWidth / 2;
+          strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+      });
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      setCueTongue(null);
+      const btnPlay = document.getElementById('btn-play');
+      if (btnPlay) btnPlay.textContent = '▶ Spustit';
+    }
+
+    function scheduleNextAutoStep() {
+      if (!isPlaying) return;
+      if (currentIndex >= song.notes.length) {
+        stopPlayback();
+        currentIndex = 0;
+        updateStripUI(-1);
+        return;
+      }
+
+      const item = song.notes[currentIndex];
+      const beatSec = 60 / (song.bpm * speed);
+      const stepDurationMs = item.duration * beatSec * 1000;
+
+      updateStripUI(currentIndex);
+      if (practiceMode === 'listen') {
+        playTone(item.note, item.duration * beatSec);
+      } else {
+        flashTongue(item.note, Math.min(600, stepDurationMs * 0.85));
+      }
+
+      currentIndex++;
+      timerId = window.setTimeout(scheduleNextAutoStep, stepDurationMs);
+    }
+
+    function enterStepMode(startIdx = 0) {
+      stopPlayback();
+      currentIndex = startIdx;
+      const item = song.notes[currentIndex];
+      if (!item) return;
+      updateStripUI(currentIndex);
+      setCueTongue(item.note);
+      const hint = document.getElementById('stage-hint');
+      if (hint) {
+        hint.textContent = `Zahraj tón ${item.note} na bubnu a klepni na něj na displeji (nebo stiskni Mezerník).`;
+      }
+    }
+
+    function advanceStepMode(playedToken?: NoteToken) {
+      if (practiceMode !== 'step') return;
+      const expected = song.notes[currentIndex];
+      if (!expected) return;
+      if (playedToken && playedToken !== expected.note) return;
+
+      if (!playedToken) {
+        playTone(expected.note, 0.7);
+      }
+
+      currentIndex++;
+      if (currentIndex >= song.notes.length) {
+        setCueTongue(null);
+        updateStripUI(song.notes.length);
+        const hint = document.getElementById('stage-hint');
+        if (hint) hint.textContent = 'Skvělá práce! Celá skladba je odehraná.';
+        currentIndex = 0;
+        return;
+      }
+      const next = song.notes[currentIndex];
+      updateStripUI(currentIndex);
+      setCueTongue(next.note);
+      const hint = document.getElementById('stage-hint');
+      if (hint) {
+        hint.textContent = `Další tón: ${next.note} (klepni na jazyk nebo stiskni Mezerník)`;
+      }
+    }
+
+    root.querySelectorAll<SVGGElement>('.tongue-node').forEach((node) => {
+      node.addEventListener('click', () => {
+        const token = node.dataset.token as NoteToken;
+        playTone(token, 0.9);
+        if (practiceMode === 'step') {
+          advanceStepMode(token);
+        }
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.note-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const idx = Number(chip.dataset.index || '0');
+        const token = chip.dataset.token as NoteToken;
+        playTone(token, 0.8);
+        if (practiceMode === 'step') {
+          enterStepMode(idx);
+        } else {
+          currentIndex = idx;
+          updateStripUI(idx);
+        }
+      });
+    });
+
+    const modeDescriptions: Record<typeof practiceMode, string> = {
+      listen: 'Syntezátor přehraje celou melodii a rozsvítí správné jazyky na bubnu.',
+      step: 'Aplikace rozsvítí další tón a počká, až ho zahraješ a potvrdíš klepnutím nebo Mezerníkem.',
+      playalong: 'Plynulé tempo bez zvuku syntezátoru – ideální pro hru přímo na tvůj buben.'
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('.mode-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        stopPlayback();
+        practiceMode = tab.dataset.mode as typeof practiceMode;
+        root.querySelectorAll('.mode-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const desc = document.getElementById('mode-desc');
+        if (desc) desc.textContent = modeDescriptions[practiceMode];
+
+        if (practiceMode === 'step') {
+          enterStepMode(currentIndex < song.notes.length ? currentIndex : 0);
+        } else {
+          setCueTongue(null);
+        }
+      });
+    });
+
+    document.getElementById('btn-play')?.addEventListener('click', async () => {
+      await ensureAudio();
+      if (practiceMode === 'step') {
+        enterStepMode(currentIndex < song.notes.length ? currentIndex : 0);
+        return;
+      }
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        isPlaying = true;
+        const btnPlay = document.getElementById('btn-play');
+        if (btnPlay) btnPlay.textContent = '❚❚ Pauza';
+        scheduleNextAutoStep();
+      }
+    });
+
+    document.getElementById('btn-stop')?.addEventListener('click', () => {
+      stopPlayback();
+      currentIndex = 0;
+      updateStripUI(-1);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement) return;
+      if (practiceMode === 'step' && (e.code === 'Space' || e.code === 'ArrowRight')) {
+        e.preventDefault();
+        advanceStepMode();
+      }
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        speed = Number(btn.dataset.speed || '1');
+        root.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-label-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        labelMode = btn.dataset.labelMode as typeof labelMode;
+        localStorage.setItem('td_label_mode', labelMode);
+        renderLabels();
+      });
+    });
+
+    document.getElementById('btn-mirror')?.addEventListener('click', () => {
+      isMirrored = !isMirrored;
+      localStorage.setItem('td_mirrored', String(isMirrored));
+      renderMirror();
+    });
+
+    const masteredKey = 'td_mastered_slugs';
+    function getMastered(): string[] {
+      try {
+        return JSON.parse(localStorage.getItem(masteredKey) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function renderMasteredBtn() {
+      const btn = document.getElementById('btn-mastered');
+      if (!btn) return;
+      const done = getMastered().includes(song.slug);
+      btn.classList.toggle('is-done', done);
+      btn.textContent = done ? '★ Zvládnuto!' : '☆ Označit jako zvládnuté';
+    }
+
+    document.getElementById('btn-mastered')?.addEventListener('click', () => {
+      const list = new Set(getMastered());
+      if (list.has(song.slug)) list.delete(song.slug);
+      else list.add(song.slug);
+      localStorage.setItem(masteredKey, JSON.stringify([...list]));
+      renderMasteredBtn();
+    });
+
+    function extractYoutubeId(input: string): string | null {
+      const trimmed = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      const match = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function mountYoutubeIframe(ytId: string) {
+      const container = document.getElementById('video-container');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="iframe-wrap">
+          <iframe
+            id="yt-player"
+            src="https://www.youtube-nocookie.com/embed/${ytId}?enablejsapi=1&rel=0"
+            title="${song.title}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+      `;
+    }
+
+    const savedCustomYt = localStorage.getItem(`td_yt_${song.slug}`);
+    if (!song.youtubeId && savedCustomYt) {
+      mountYoutubeIframe(savedCustomYt);
+    }
+
+    document.getElementById('btn-save-yt')?.addEventListener('click', () => {
+      const input = document.getElementById('custom-yt-input') as HTMLInputElement | null;
+      if (!input) return;
+      const id = extractYoutubeId(input.value);
+      if (!id) {
+        input.placeholder = 'Neplatný odkaz – zkus zkopírovat celou URL z YouTube';
+        input.value = '';
+        return;
+      }
+      localStorage.setItem(`td_yt_${song.slug}`, id);
+      mountYoutubeIframe(id);
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.chapter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = Number(btn.dataset.seek || '0');
+        const iframe = document.getElementById('yt-player') as HTMLIFrameElement | null;
+        if (!iframe || !iframe.contentWindow) return;
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'seekTo', args: [sec, true] }),
+          '*'
+        );
+        iframe.contentWindow.postMessage(
+          JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+          '*'
+        );
+      });
+    });
+
+    renderLabels();
+    renderMirror();
+    renderMasteredBtn();
+  }
+</script>
+
+<style>
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .control-label {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+  }
+
+  .seg-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 0.35rem 0.7rem;
+    font-size: 0.82rem;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .seg-btn.active {
+    background: var(--surface-2);
+    color: var(--accent);
+  }
+
+  .btn-outline,
+  .btn-primary {
+    border-radius: 9px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-outline {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-outline:hover,
+  .btn-outline.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-outline.is-done {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(16, 185, 129, 0.12);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #082f49;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(300px, 470px) 1fr;
+    gap: 1.4rem;
+    align-items: start;
+  }
+
+  .drum-stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .stage-hint {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    min-height: 2.4em;
+  }
+
+  .drum-svg {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .tongue-shape {
+    fill: url(#tongueIdle);
+    stroke: #94a3b8;
+    stroke-width: 1.6;
+    transition: fill 0.08s ease, stroke 0.08s ease;
+  }
+
+  .tongue-node:hover .tongue-shape {
+    stroke: var(--accent);
+  }
+
+  .tongue-node.is-active .tongue-shape {
+    fill: url(#tongueActive);
+    stroke: #e0f2fe;
+    stroke-width: 2.5;
+    filter: url(#glow);
+  }
+
+  .tongue-node.is-cue .tongue-shape {
+    fill: url(#tongueCue);
+    stroke: #fef3c7;
+    stroke-width: 2.5;
+    filter: url(#glow);
+  }
+
+  .tongue-text-main {
+    fill: #f8fafc;
+    font-size: 15px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+
+  .center-label {
+    font-size: 21px;
+  }
+
+  .tongue-text-sub {
+    fill: #bae6fd;
+    font-size: 10px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  .controls-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .mode-tab {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.55rem 0.5rem;
+    border-radius: 9px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mode-tab.active {
+    background: var(--surface-2);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .mode-desc {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin: 0 0 1rem;
+  }
+
+  .transport-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .tempo-box {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .speed-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.3rem 0.55rem;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .speed-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .sequence-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .note-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 0.65rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .note-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+    padding: 0.35rem 0.45rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .note-chip.is-done {
+    opacity: 0.5;
+  }
+
+  .note-chip.is-current {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #082f49;
+    transform: scale(1.06);
+  }
+
+  .chip-note {
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .chip-dur {
+    font-size: 0.68rem;
+    opacity: 0.75;
+  }
+
+  .tip-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+  }
+
+  .tip-box p {
+    margin: 0.35rem 0 0;
+    color: #cbd5e1;
+  }
+
+  .video-section {
+    margin-top: 1.6rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+  }
+
+  .video-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .video-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .iframe-wrap {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .iframe-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .video-placeholder {
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .custom-yt-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+  }
+
+  .custom-yt-form input {
+    flex: 1;
+    min-width: 240px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.55rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+  }
+
+  .chapters-bar {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .chapters-label {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .chapters-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chapter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .chapter-btn:hover {
+    border-color: var(--accent);
+  }
+
+  .ch-time {
+    color: var(--accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 860px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .tempo-box {
+      margin-left: 0;
+    }
+  }
+</style>

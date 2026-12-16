@@ -1,0 +1,108 @@
+{
+  "slug": "deltarune-dont-forget",
+  "title": "Don't Forget (Deltarune)",
+  "artist": "Toby Fox",
+  "category": "hry",
+  "difficulty": 2,
+  "key": "C dur",
+  "bpm": 92,
+  "youtubeId": "",
+  "youtubeSearch": "Deltarune Don't Forget tongue drum kalimba cover",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Zpěvná linka"
+    }
+  ],
+  "tip": "Skladba je přímo v originálním ladění C dur. Ve druhé polovině si pohlídej skok z tónu 6 na horní 1°.",
+  "notes": [
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 4
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "6",
+      "duration": 1
+    },
+    {
+      "note": "1°",
+      "duration": 1
+    },
+    {
+      "note": "7",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "6",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 4
+    }
+  ]
+}

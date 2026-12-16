@@ -1,0 +1,80 @@
+{
+  "slug": "black-sabbath-iron-man",
+  "title": "Iron Man",
+  "artist": "Black Sabbath",
+  "category": "rock",
+  "difficulty": 1,
+  "key": "A moll",
+  "bpm": 88,
+  "youtubeId": "",
+  "youtubeSearch": "Black Sabbath Iron Man riff tutorial",
+  "chapters": [
+    {
+      "time": 0,
+      "label": "Hlavní kytarový riff"
+    }
+  ],
+  "tip": "Těžký riff na hlubokých jazycích 6., 1 a 2. Rychlé střídání 5–4 uprostřed hraj lehkým odrazem paliček.",
+  "notes": [
+    {
+      "note": "6.",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 0.5
+    },
+    {
+      "note": "4",
+      "duration": 0.5
+    },
+    {
+      "note": "5",
+      "duration": 0.5
+    },
+    {
+      "note": "4",
+      "duration": 0.5
+    },
+    {
+      "note": "5",
+      "duration": 0.5
+    },
+    {
+      "note": "4",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 2
+    }
+  ]
+}
