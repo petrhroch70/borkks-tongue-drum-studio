@@ -71,7 +71,8 @@ const base = import.meta.env.BASE_URL;
   <!-- Hlavní pracovní plocha 50/50 -->
   <div class="trainer-split">
     <div class="card drum-card">
-      <div id="stage-msg" class="stage-msg" aria-live="polite">Postav displej vedle bubnu a&nbsp;stiskni Spustit.</div>
+      <div id="stage-msg" class="stage-msg">Postav displej vedle bubnu a&nbsp;stiskni Spustit.</div>
+      <div id="stage-live" class="sr-only" aria-live="polite"></div>
 
       <div class="svg-box">
         <DrumSvg svgId="shamann-svg" />

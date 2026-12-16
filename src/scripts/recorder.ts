@@ -169,7 +169,6 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     difficulty: $<HTMLSelectElement>('rec-difficulty'),
     key: $<HTMLSelectElement>('rec-key'),
     bpm: $<HTMLInputElement>('rec-bpm'),
-    bpm2: $<HTMLInputElement>('rec-bpm2'),
     yt: $<HTMLInputElement>('rec-yt'),
     tip: $<HTMLTextAreaElement>('rec-tip')
   };
@@ -181,7 +180,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
       category: el.category.value as SongCategory,
       difficulty: Number(el.difficulty.value) as 1 | 2 | 3,
       key: el.key.value,
-      bpm: el.bpm2.value.trim() === '' ? NaN : Number(el.bpm2.value),
+      bpm: el.bpm.value.trim() === '' ? NaN : Number(el.bpm.value),
       tip: el.tip.value,
       youtubeId: el.yt.value.trim()
     };
@@ -194,7 +193,6 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     el.difficulty.value = String(m.difficulty);
     el.key.value = m.key;
     el.bpm.value = String(m.bpm);
-    el.bpm2.value = String(m.bpm);
     el.yt.value = m.youtubeId;
     el.tip.value = m.tip;
   }
@@ -332,7 +330,6 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     $('rec-sel-tools').hidden = sel < 0 || busy;
     $$('.rec-tap-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tap === tapMode)));
     el.bpm.disabled = busy;
-    el.bpm2.disabled = busy;
     $<HTMLInputElement>('rec-countin-on').disabled = busy;
 
     const target = $('rec-dur-target');
@@ -697,7 +694,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     showErrors(problems);
     message('Skladbu nelze uložit, oprav prosím označené údaje.', 'err');
     if (errs.title) el.title.focus();
-    else if (errs.bpm) el.bpm2.focus();
+    else if (errs.bpm) el.bpm.focus();
     else if (errs.youtubeId) el.yt.focus();
     return null;
   }
@@ -730,7 +727,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-    message(`Stažen soubor ${exportFileName(song)}. Pro trvalé přidání ho přejmenuj na NN-${exportFileName(song)} (viz README).`, 'ok');
+    message(`Stažen soubor ${exportFileName(song)}. Pro trvalé přidání ho přejmenuj na NN-${exportFileName(song)} a ukaž ho tátovi.`, 'ok');
   }
 
   async function copyJson(): Promise<void> {
@@ -858,14 +855,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     persistDraft();
   };
   [el.title, el.artist, el.category, el.difficulty, el.key, el.yt, el.tip].forEach((i) => i.addEventListener('input', onMetaInput));
-  el.bpm.addEventListener('input', () => {
-    el.bpm2.value = el.bpm.value;
-    onMetaInput();
-  });
-  el.bpm2.addEventListener('input', () => {
-    el.bpm.value = el.bpm2.value;
-    onMetaInput();
-  });
+  el.bpm.addEventListener('input', onMetaInput);
   $('rec-form').addEventListener('submit', (e) => {
     e.preventDefault();
     saveSong();

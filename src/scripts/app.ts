@@ -124,14 +124,22 @@ function init(): void {
       state.shownIdx = -1;
       updateSequenceUI(-1);
       setStage('Hotovo! Klepni na Spustit pro další opakování.');
+      announce('Hotovo! Klepni na Spustit pro další opakování.');
     },
     onStateChange: updatePlayButton
   });
   player.loop = state.loop;
   player.speed = state.speed;
 
+  // Čtečka hlásí jen začátek, konec a pauzu automatického přehrávání; hlášky z kroků
+  // (každý tón) jdou jen do vizuálního pole, ne do živé oblasti.
+  const isAutoPlaying = (): boolean => player.busy && !isStepMode();
+  const announce = (text: string): void => {
+    $('stage-live').textContent = typo(text);
+  };
   const setStage = (text: string): void => {
     $('stage-msg').textContent = typo(text);
+    if (!isAutoPlaying()) announce(text);
   };
 
   // ---------- zámek obrazovky (Screen Wake Lock) ----------
@@ -973,8 +981,13 @@ function init(): void {
         if (state.mode === 'mic' && !mic.active) void startMic();
         return;
       }
-      if (player.busy) stopPlayback();
-      else player.start();
+      if (player.busy) {
+        stopPlayback();
+        announce('Pozastaveno.');
+      } else {
+        player.start();
+        if (player.busy) announce('Přehrávání začíná.');
+      }
     });
     $('btn-stop').addEventListener('click', () => {
       stopPlayback();

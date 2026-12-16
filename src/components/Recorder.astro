@@ -55,7 +55,8 @@ const fmt = (n: number) => String(n).replace('.', ',');
         <div class="rec-fields-row">
           <label class="rec-field rec-field-sm">
             <span class="rec-lbl">Tempo (BPM)</span>
-            <input type="number" id="rec-bpm" class="rec-input mono" min="40" max="200" step="1" value="80" inputmode="numeric" />
+            <input type="number" id="rec-bpm" class="rec-input mono" min="40" max="200" step="1" value="80" inputmode="numeric" aria-describedby="rec-err-bpm" />
+            <small id="rec-err-bpm" class="rec-err" role="alert"></small>
           </label>
           <label class="rec-check">
             <input type="checkbox" id="rec-countin-on" checked />
@@ -149,11 +150,6 @@ const fmt = (n: number) => String(n).replace('.', ',');
           <option value="A moll">A&nbsp;moll</option>
         </select>
       </label>
-      <label class="rec-field">
-        <span class="rec-lbl">Tempo (BPM)</span>
-        <input type="number" id="rec-bpm2" class="rec-input mono" min="40" max="200" step="1" value="80" inputmode="numeric" aria-describedby="rec-err-bpm" />
-        <small id="rec-err-bpm" class="rec-err" role="alert"></small>
-      </label>
       <label class="rec-field rec-span-2">
         <span class="rec-lbl">ID videa na&nbsp;YouTube (nepovinné)</span>
         <input type="text" id="rec-yt" class="rec-input mono" maxlength="11" placeholder="např. dQw4w9WgXcQ" spellcheck="false" aria-describedby="rec-err-yt" />
@@ -177,7 +173,7 @@ const fmt = (n: number) => String(n).replace('.', ',');
       <textarea id="rec-fallback-text" class="rec-input mono" rows="8" readonly></textarea>
     </div>
     <p class="rec-hint">
-      Jak z&nbsp;nahrané skladby udělat trvalou součást aplikace, najdeš v&nbsp;souboru <code class="mono">README.md</code> (část „Vlastní skladba natrvalo“).
+      Chceš, aby tvoje skladba zůstala v&nbsp;aplikaci natrvalo? Stáhni ji jako soubor a&nbsp;ukaž ji tátovi – on ji může přidat do&nbsp;katalogu.
     </p>
   </form>
 
