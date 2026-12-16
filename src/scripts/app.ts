@@ -11,9 +11,11 @@ import { SKIN_IDS, type SkinId } from '../lib/config';
 import { CATEGORY_LABELS } from '../lib/categories';
 import { formatTime, typo } from '../lib/typo';
 import type { Song } from '../lib/songs';
+import { flashTongue as flashIn, findNode as findIn } from './drumDom';
+import { initRecorder, type RecorderApi } from './recorder';
 
 type Mode = 'conductor' | 'mic' | 'unison' | 'travel';
-type Tab = 'trainer' | 'catalog' | 'textbook';
+type Tab = 'trainer' | 'catalog' | 'textbook' | 'recorder';
 type LabelMode = 'numbers' | 'notes' | 'both';
 
 interface AppData {
@@ -30,7 +32,11 @@ const MODE_INFO: Record<Mode, string> = {
   travel: 'Záložní režim na cesty bez bubnu: klepáním přímo na jazyky na displeji hraješ krok za krokem.'
 };
 
-const TAB_HASH: Record<Tab, string> = { trainer: '', catalog: '#katalog', textbook: '#ucebnice' };
+const TAB_HASH: Record<Tab, string> = { trainer: '', catalog: '#katalog', textbook: '#ucebnice', recorder: '#moje' };
+
+function tabFromHash(h: string): Tab {
+  return h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : h === '#moje' ? 'recorder' : 'trainer';
+}
 
 function init(): void {
   const dataEl = document.getElementById('app-data');
@@ -51,11 +57,17 @@ function init(): void {
   const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document): T[] =>
     Array.from(root.querySelectorAll<T>(sel));
 
-  const songs = data.songs;
-  const songsBySlug = new Map<string, Song>(songs.map((s) => [s.slug, s]));
+  const builtinSongs = data.songs;
+  const builtinSlugs = new Set<string>(builtinSongs.map((s) => s.slug));
+  /** Vestavěné + uživatelské skladby (uživatelské jsou na konci). */
+  let songs: Song[] = [...builtinSongs];
+  let songsBySlug = new Map<string, Song>(songs.map((s) => [s.slug, s]));
   const isWarmup = (s: Song) => s.slug.startsWith('warmup-');
+  const isUser = (s: Song) => !builtinSlugs.has(s.slug) && !isWarmup(s);
   const base = data.base || '/';
-  const songPath = (slug: string) => `${base}skladba/${slug}/`;
+  // Uživatelské skladby nemají statickou stránku, proto zůstávají na adrese aplikace.
+  const songPath = (slug: string) => (builtinSlugs.has(slug) ? `${base}skladba/${slug}/` : base);
+  let recorder: RecorderApi | null = null;
 
   // ---------- stav ----------
   const storedSkin = getItem(KEYS.skin, 'gaming');
@@ -76,7 +88,7 @@ function init(): void {
     diff: 'all',
     mode: (['conductor', 'mic', 'unison', 'travel'].includes(storedMode) ? storedMode : 'conductor') as Mode,
     speed: [0.5, 0.75, 1].includes(storedSpeed) ? storedSpeed : 1,
-    song: songs[0],
+    song: builtinSongs[0],
     shownIdx: -1,
     urlPath: location.pathname,
     beatRaf: null as number | null
@@ -196,38 +208,13 @@ function init(): void {
   }
 
   // ---------- bubnu ----------
-  const findNode = (token: string): SVGGElement | null =>
-    document.querySelector<SVGGElement>(`.tongue-node[data-token="${CSS.escape(token)}"]`);
-
-  function spawnRipple(node: SVGGElement): void {
-    const layer = document.getElementById('ripple-layer');
-    if (!layer) return;
-    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    c.setAttribute('cx', node.getAttribute('data-cx') || '250');
-    c.setAttribute('cy', node.getAttribute('data-cy') || '250');
-    c.setAttribute('r', '14');
-    c.setAttribute('class', 'ripple-ring');
-    layer.appendChild(c);
-    window.setTimeout(() => c.remove(), 620);
-  }
-
-  const activeTimers = new WeakMap<Element, number>();
-  function flashTongue(token: string, ms = 420): void {
-    const el = findNode(token);
-    if (!el) return;
-    const prev = activeTimers.get(el);
-    if (prev !== undefined) window.clearTimeout(prev);
-    el.classList.add('is-active');
-    spawnRipple(el);
-    activeTimers.set(
-      el,
-      window.setTimeout(() => el.classList.remove('is-active'), ms)
-    );
-  }
+  // Trenažérový buben; druhý buben (editor skladeb) obsluhuje recorder.ts.
+  const trainerSvg = $('shamann-svg');
+  const flashTongue = (token: string, ms = 420): void => flashIn(trainerSvg, token, ms);
 
   function setCue(token: string | null): void {
     $$('.tongue-node.is-cue').forEach((n) => n.classList.remove('is-cue'));
-    if (token) findNode(token)?.classList.add('is-cue');
+    if (token) findIn(trainerSvg, token)?.classList.add('is-cue');
   }
 
   function hitTongueSynth(token: string, ms = 420): void {
@@ -269,7 +256,7 @@ function init(): void {
     btn.classList.toggle('is-on', state.mirrored);
     btn.setAttribute('aria-pressed', String(state.mirrored));
 
-    $$<SVGGElement>('#outer-tongues .tongue-node').forEach((node) => {
+    $$<SVGGElement>('.tongue-node[data-angle]').forEach((node) => {
       const orig = Number(node.getAttribute('data-angle') || '0');
       const ang = state.mirrored ? -orig : orig;
       const rad = ((ang - 90) * Math.PI) / 180;
@@ -284,6 +271,7 @@ function init(): void {
 
     rebuildNoteStrip();
     updateSequenceUI(player.busy || isStepMode() ? state.shownIdx : -1);
+    recorder?.refresh();
   }
 
   // ---------- HUD a notový pás ----------
@@ -535,7 +523,9 @@ function init(): void {
     $$('.cat-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
     let visible = 0;
     $$<HTMLAnchorElement>('#songs-grid .song-card').forEach((card) => {
-      const okCat = state.cat === 'all' || card.dataset.category === state.cat;
+      const okCat =
+        state.cat === 'all' ||
+        (state.cat === 'mine' ? card.dataset.mine === '1' : card.dataset.category === state.cat);
       const okDiff = state.diff === 'all' || card.dataset.difficulty === state.diff;
       const show = okCat && okDiff;
       card.hidden = !show;
@@ -546,8 +536,10 @@ function init(): void {
       if (stamp) stamp.hidden = !isDone;
     });
     $('catalog-empty').hidden = visible > 0;
-    const pct = Math.round((done.size / songs.length) * 100);
-    $('xp-text').textContent = `Pokrok: ${done.size} / ${songs.length} (${pct} %)`;
+    // Pokrok se počítá jen z vestavěných skladeb; vlastní jsou bonus.
+    const doneBuiltin = [...done].filter((s) => builtinSlugs.has(s)).length;
+    const pct = Math.round((doneBuiltin / builtinSongs.length) * 100);
+    $('xp-text').textContent = `Pokrok: ${doneBuiltin}\u00a0/\u00a0${builtinSongs.length} (${pct}\u00a0%)`;
     $('xp-fill').style.width = `${pct}%`;
   }
 
@@ -664,6 +656,7 @@ function init(): void {
       stopPlayback();
       if (mic.active) stopMic();
     }
+    if (tab !== 'recorder') recorder?.leave();
     if (tab === 'catalog') renderCatalog();
   }
 
@@ -688,9 +681,10 @@ function init(): void {
     }
 
     const cat = CATEGORY_LABELS[song.category] || CATEGORY_LABELS.hry;
+    const badge = isUser(song) ? `⭐ Moje skladby • ${cat.name}` : cat.badge;
     const stars = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
     $('trainer-meta').textContent = typo(
-      `${cat.badge} • ${song.artist} • ${song.key} • ${song.bpm} BPM • ${stars}`
+      `${badge} • ${song.artist} • ${song.key} • ${song.bpm} BPM • ${stars}`
     );
     $('trainer-title').textContent = typo(song.title);
     $('trainer-tip').textContent = typo(song.tip);
@@ -724,8 +718,98 @@ function init(): void {
       const song = songsBySlug.get(decodeURIComponent(m[1]));
       if (song && song.slug !== state.song.slug) loadSong(song);
     }
-    const h = location.hash;
-    showTab(h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : 'trainer');
+    showTab(tabFromHash(location.hash));
+  }
+
+  // ---------- uživatelské skladby ----------
+  function makeUserCard(song: Song): HTMLAnchorElement {
+    const a = document.createElement('a');
+    a.href = base;
+    a.className = 'card song-card';
+    a.dataset.category = song.category;
+    a.dataset.difficulty = String(song.difficulty);
+    a.dataset.slug = song.slug;
+    a.dataset.mine = '1';
+
+    const top = document.createElement('div');
+    top.className = 'song-top';
+    const badge = document.createElement('span');
+    badge.className = 'badge badge-mine';
+    badge.textContent = '⭐ Moje skladby';
+    const stars = document.createElement('span');
+    stars.className = 'stars';
+    stars.title = `Obtížnost ${song.difficulty}/3`;
+    stars.textContent = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
+    top.append(badge, stars);
+
+    const name = document.createElement('h3');
+    name.className = 'song-name';
+    name.textContent = typo(song.title);
+    const author = document.createElement('p');
+    author.className = 'song-author';
+    author.textContent = typo(song.artist);
+
+    const info = document.createElement('div');
+    info.className = 'song-info';
+    [song.key.replace(' ', '\u00a0'), `${song.bpm}\u00a0BPM`, `${song.notes.length}\u00a0tónů`].forEach((t, i) => {
+      if (i > 0) {
+        const dot = document.createElement('span');
+        dot.textContent = '•';
+        info.appendChild(dot);
+      }
+      const sp = document.createElement('span');
+      sp.textContent = t;
+      info.appendChild(sp);
+    });
+
+    const stamp = document.createElement('div');
+    stamp.className = 'done-stamp';
+    stamp.setAttribute('data-done-stamp', '');
+    stamp.hidden = true;
+    stamp.textContent = '✓ Zvládnuto';
+
+    a.append(top, name, author, info, stamp);
+    return a;
+  }
+
+  /** Po změně uživatelských skladeb přebuduje seznamy, katalog i rychlý výběr. */
+  function applyUserSongs(userSongs: Song[]): void {
+    const prevSlug = state.song.slug;
+    const prevSong = state.song;
+    songs = [...builtinSongs, ...userSongs.filter((s) => !builtinSlugs.has(s.slug))];
+    songsBySlug = new Map(songs.map((s) => [s.slug, s]));
+
+    // katalog
+    $$('#songs-grid .song-card[data-mine="1"]').forEach((c) => c.remove());
+    const grid = $('songs-grid');
+    userSongs.forEach((s) => grid.appendChild(makeUserCard(s)));
+    $('mine-count').textContent = String(userSongs.length);
+    $('all-count').textContent = String(builtinSongs.length + userSongs.length);
+
+    // rychlý výběr v trenažéru
+    const sel = $<HTMLSelectElement>('quick-song-select');
+    sel.querySelector('optgroup[data-mine]')?.remove();
+    if (userSongs.length > 0) {
+      const group = document.createElement('optgroup');
+      group.label = 'Moje skladby';
+      group.dataset.mine = '1';
+      userSongs.forEach((s) => {
+        const o = document.createElement('option');
+        o.value = s.slug;
+        o.textContent = typo(`${s.title} (${s.artist})`);
+        group.appendChild(o);
+      });
+      sel.appendChild(group);
+    }
+
+    // právě otevřená skladba mohla být smazána nebo upravena
+    if (!isWarmup(prevSong)) {
+      const current = songsBySlug.get(prevSlug);
+      if (!current) loadSong(builtinSongs[0]);
+      else if (current !== prevSong) loadSong(current);
+      else sel.value = prevSlug;
+    }
+    renderCatalog();
   }
 
   // ---------- události ----------
@@ -912,7 +996,7 @@ function init(): void {
       })
     );
     $('btn-first-song').addEventListener('click', () => {
-      const slug = $('btn-first-song').dataset.firstSlug || songs[0].slug;
+      const slug = $('btn-first-song').dataset.firstSlug || builtinSongs[0].slug;
       setMode('conductor');
       selectSong(slug, 'none');
       switchTab('trainer', false);
@@ -934,9 +1018,25 @@ function init(): void {
   }
 
   // ---------- start ----------
+  recorder = initRecorder({
+    getTimbre: () => state.timbre,
+    hand,
+    builtinSlugs: () => builtinSlugs,
+    onUserSongsChanged: applyUserSongs,
+    openInTrainer(slug) {
+      setMode('conductor');
+      selectSong(slug, 'none');
+      switchTab('trainer', false);
+      syncUrl(true);
+    }
+  });
+  songs = [...builtinSongs, ...recorder.getSongs()];
+  songsBySlug = new Map(songs.map((s) => [s.slug, s]));
+
   const pathMatch = location.pathname.match(/\/skladba\/([^/]+)\/?$/);
   const wantedSlug = data.initialSlug || (pathMatch ? decodeURIComponent(pathMatch[1]) : null) || getItem(KEYS.song, '');
-  state.song = (wantedSlug && songsBySlug.get(wantedSlug)) || songs[0];
+  state.song = (wantedSlug && songsBySlug.get(wantedSlug)) || builtinSongs[0];
+  applyUserSongs(recorder.getSongs());
 
   applySkin(state.skin);
   renderLabels();
@@ -950,8 +1050,7 @@ function init(): void {
   renderCatalog();
   bind();
 
-  const h = location.hash;
-  showTab(h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : 'trainer');
+  showTab(tabFromHash(location.hash));
 }
 
 try {

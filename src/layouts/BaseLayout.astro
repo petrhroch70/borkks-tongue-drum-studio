@@ -37,7 +37,7 @@ const base = import.meta.env.BASE_URL;
         var d = document.documentElement;
         try {
           var h = location.hash;
-          d.setAttribute('data-tab', h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : 'trainer');
+          d.setAttribute('data-tab', h === '#katalog' ? 'catalog' : h === '#ucebnice' ? 'textbook' : h === '#moje' ? 'recorder' : 'trainer');
         } catch (e) {}
         try {
           var s = localStorage.getItem('td_skin');

@@ -62,6 +62,17 @@ Povolené tokeny tónů (bez půltónů):
 
 **Původ zápisů:** přepisy melodií používej jen z děl ve veřejné doméně nebo z vlastních přepisů hráče. Nekopíruj cizí notové zápisy ani aranžmá chráněná autorským právem.
 
+## Vlastní skladba natrvalo
+
+V záložce „Moje skladby“ můžeš skladbu nahrát z bubnu (mikrofon) nebo naklikat na displeji. Uložené skladby jsou jen v prohlížeči (`localStorage`, klíč `td_user_songs`). Aby se z nahrané skladby stala trvalá součást aplikace:
+
+1. V editoru klikni na „Stáhnout JSON“ – stáhne se soubor `slug.json`.
+2. Přejmenuj ho na `NN-slug.json`, kde `NN` je další volné pořadové číslo (např. `15-moje-pisen.json`).
+3. Ulož ho do složky `src/data/songs/`.
+4. Commitni a pushni. CI (`npm run validate` a build) skladbu ověří stejnými pravidly, jaká používá editor (`src/lib/songSchema.mjs`).
+
+Soubor lze také načíst zpět do editoru tlačítkem „Načíst JSON“. Jádro editoru (kvantizace, vrácení změn, slug, validace) je v `src/lib` a testuje se příkazem `node scripts/test-recorder-core.mjs`.
+
 ## Nasazení (GitHub → Cloudflare)
 
 1. Kód je v GitHub repozitáři (klidně soukromém). Workflow `.github/workflows/validate-songs.yml` při každém pushi a pull requestu do `main` ověří skladby a sestaví web.

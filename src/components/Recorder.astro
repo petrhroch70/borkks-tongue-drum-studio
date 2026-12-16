@@ -1,0 +1,192 @@
+---
+import DrumSvg from './DrumSvg.astro';
+import { ALLOWED_DURATIONS } from '../lib/quantize';
+import { CATEGORY_LABELS } from '../lib/categories';
+
+const fmt = (n: number) => String(n).replace('.', ',');
+---
+
+<section id="view-recorder" class="view" aria-label="Moje skladby">
+  <div class="rec-head">
+    <span class="kicker">Nahrávač skladeb</span>
+    <h1 class="head-font page-title">Moje skladby</h1>
+    <p class="page-desc">
+      Zahraj melodii na&nbsp;skutečný buben a&nbsp;nech mikrofon zapsat tóny, nebo ji naklikej na&nbsp;displeji.
+      Hotovou skladbu ulož do&nbsp;prohlížeče, zahraj si ji v&nbsp;trenažéru, nebo ji stáhni jako soubor JSON.
+    </p>
+  </div>
+
+  <!-- Uložené skladby -->
+  <div class="card rec-list-card">
+    <div class="rec-list-head">
+      <h2 class="head-font rec-h2">Uložené skladby (<span id="rec-count">0</span>)</h2>
+      <div class="rec-row-actions">
+        <button type="button" id="rec-new" class="btn btn-accent">+ Nová skladba</button>
+        <button type="button" id="rec-import" class="btn">📂 Načíst JSON</button>
+        <input type="file" id="rec-file" accept=".json,application/json" hidden />
+      </div>
+    </div>
+    <p id="rec-list-empty" class="rec-hint">Zatím tu nic není. Nahraj nebo naklikej první skladbu a&nbsp;ulož ji.</p>
+    <ul id="rec-list" class="rec-list"></ul>
+  </div>
+
+  <!-- Editor: buben + nahrávání + notový pás -->
+  <div class="trainer-split rec-split">
+    <div class="card drum-card">
+      <div id="rec-stage" class="stage-msg" aria-live="polite">Klepej na&nbsp;jazyky a&nbsp;přidávej tóny.</div>
+      <div class="svg-box">
+        <DrumSvg svgId="rec-svg" />
+        <div id="rec-countin" class="countin-mask hidden" aria-live="assertive">
+          <div id="rec-countin-title" class="countin-title">Připrav paličky</div>
+          <div id="rec-countin-digit" class="countin-digit mono">4</div>
+        </div>
+      </div>
+      <div class="hand-legend">
+        <span class="hand-l">● Levá strana = L palička</span>
+        <span class="hand-s">● Střed = 3. (E3)</span>
+        <span class="hand-p">● Pravá strana = P palička</span>
+      </div>
+    </div>
+
+    <div class="card ctrl-card rec-ctrl">
+      <!-- Nahrávání z mikrofonu -->
+      <div class="rec-panel">
+        <h2 class="head-font rec-h2">🎙️ Nahrát z&nbsp;bubnu</h2>
+        <div class="rec-fields-row">
+          <label class="rec-field rec-field-sm">
+            <span class="rec-lbl">Tempo (BPM)</span>
+            <input type="number" id="rec-bpm" class="rec-input mono" min="40" max="200" step="1" value="80" inputmode="numeric" />
+          </label>
+          <label class="rec-check">
+            <input type="checkbox" id="rec-countin-on" checked />
+            <span>Odpočet 4&nbsp;doby s&nbsp;metronomem</span>
+          </label>
+        </div>
+        <div class="rec-row-actions">
+          <button type="button" id="rec-start" class="btn btn-accent">⏺ Nahrávat</button>
+          <button type="button" id="rec-stop" class="btn" disabled>■ Zastavit nahrávání</button>
+        </div>
+        <div class="mic-box rec-mic">
+          <span id="rec-mic-status" class="mic-status" aria-live="polite">🎙️ Mikrofon je vypnutý.</span>
+          <div class="mic-bar" role="meter" aria-label="Hlasitost z mikrofonu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rec-meter">
+            <div id="rec-meter-fill" class="mic-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notový pás -->
+      <div>
+        <div class="strip-head">
+          <span>Tvé tóny (klepnutím na&nbsp;tón ho vybereš):</span>
+          <span id="rec-counter" class="mono step-counter">0&nbsp;tónů</span>
+        </div>
+        <div id="rec-strip" class="note-strip rec-strip" aria-label="Zapsané tóny"></div>
+        <p id="rec-strip-hint" class="rec-hint"></p>
+      </div>
+
+      <!-- Úpravy -->
+      <div class="rec-panel">
+        <div class="rec-lbl" id="rec-dur-lbl">Délka tónu v&nbsp;dobách <span id="rec-dur-target"></span></div>
+        <div class="rec-dur-grid" role="group" aria-labelledby="rec-dur-lbl">
+          {ALLOWED_DURATIONS.map((d) => (
+            <button type="button" class="btn rec-dur-btn mono" data-dur={d} aria-pressed="false">{fmt(d)}</button>
+          ))}
+        </div>
+
+        <div id="rec-sel-tools" class="rec-sel-tools" hidden>
+          <div class="seg-box" role="group" aria-label="Co udělá klepnutí na jazýček">
+            <button type="button" class="seg-btn rec-tap-btn" data-tap="replace" aria-pressed="true">Nahradit tón</button>
+            <button type="button" class="seg-btn rec-tap-btn" data-tap="insert" aria-pressed="false">Vložit před</button>
+          </div>
+          <button type="button" id="rec-del" class="btn rec-danger">🗑 Smazat tón</button>
+          <button type="button" id="rec-desel" class="btn">Zrušit výběr</button>
+        </div>
+      </div>
+
+      <div class="rec-row-actions">
+        <button type="button" id="rec-undo" class="btn" disabled>↶ Zpět</button>
+        <button type="button" id="rec-redo" class="btn" disabled>↷ Vpřed</button>
+        <button type="button" id="rec-play" class="btn btn-accent">▶ Přehrát</button>
+        <button type="button" id="rec-clear" class="btn rec-danger">Vymazat vše</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metadata a ukládání -->
+  <form id="rec-form" class="card rec-form" novalidate autocomplete="off">
+    <h2 class="head-font rec-h2">Údaje o&nbsp;skladbě</h2>
+    <div class="rec-form-grid">
+      <label class="rec-field rec-span-2">
+        <span class="rec-lbl">Název *</span>
+        <input type="text" id="rec-title" class="rec-input" maxlength="80" required aria-describedby="rec-err-title rec-slug-line" />
+        <small id="rec-err-title" class="rec-err" role="alert"></small>
+        <small id="rec-slug-line" class="rec-hint">Slug: <code id="rec-slug" class="mono">moje-skladba</code></small>
+      </label>
+      <label class="rec-field rec-span-2">
+        <span class="rec-lbl">Autor / zdroj</span>
+        <input type="text" id="rec-artist" class="rec-input" maxlength="80" placeholder="Vlastní tvorba" />
+      </label>
+      <label class="rec-field">
+        <span class="rec-lbl">Kategorie</span>
+        <select id="rec-category" class="select-box rec-input">
+          <option value="hry">{CATEGORY_LABELS.hry.badge}</option>
+          <option value="filmy">{CATEGORY_LABELS.filmy.badge}</option>
+          <option value="rock">{CATEGORY_LABELS.rock.badge}</option>
+        </select>
+      </label>
+      <label class="rec-field">
+        <span class="rec-lbl">Obtížnost</span>
+        <select id="rec-difficulty" class="select-box rec-input">
+          <option value="1">★☆☆ Začátek</option>
+          <option value="2">★★☆ Střední</option>
+          <option value="3">★★★ Výzva</option>
+        </select>
+      </label>
+      <label class="rec-field">
+        <span class="rec-lbl">Tónina</span>
+        <select id="rec-key" class="select-box rec-input">
+          <option value="C dur">C&nbsp;dur</option>
+          <option value="A moll">A&nbsp;moll</option>
+        </select>
+      </label>
+      <label class="rec-field">
+        <span class="rec-lbl">Tempo (BPM)</span>
+        <input type="number" id="rec-bpm2" class="rec-input mono" min="40" max="200" step="1" value="80" inputmode="numeric" aria-describedby="rec-err-bpm" />
+        <small id="rec-err-bpm" class="rec-err" role="alert"></small>
+      </label>
+      <label class="rec-field rec-span-2">
+        <span class="rec-lbl">ID videa na&nbsp;YouTube (nepovinné)</span>
+        <input type="text" id="rec-yt" class="rec-input mono" maxlength="11" placeholder="např. dQw4w9WgXcQ" spellcheck="false" aria-describedby="rec-err-yt" />
+        <small id="rec-err-yt" class="rec-err" role="alert"></small>
+      </label>
+      <label class="rec-field rec-span-4">
+        <span class="rec-lbl">Tip pro hru</span>
+        <textarea id="rec-tip" class="rec-input" rows="2" maxlength="300" placeholder="Krátká rada, jak skladbu zahrát."></textarea>
+      </label>
+    </div>
+
+    <div class="rec-row-actions rec-save-row">
+      <button type="submit" id="rec-save" class="btn btn-accent">💾 Uložit do&nbsp;Mých skladeb</button>
+      <button type="button" id="rec-download" class="btn">⬇ Stáhnout JSON</button>
+      <button type="button" id="rec-copy" class="btn">📋 Kopírovat JSON</button>
+    </div>
+    <div id="rec-msg" class="rec-msg" role="status" aria-live="polite"></div>
+    <ul id="rec-errors" class="rec-errors" hidden></ul>
+    <div id="rec-fallback" class="rec-fallback" hidden>
+      <label for="rec-fallback-text" class="rec-lbl">Schránka není dostupná – označ text a&nbsp;zkopíruj ho ručně (Ctrl+C):</label>
+      <textarea id="rec-fallback-text" class="rec-input mono" rows="8" readonly></textarea>
+    </div>
+    <p class="rec-hint">
+      Jak z&nbsp;nahrané skladby udělat trvalou součást aplikace, najdeš v&nbsp;souboru <code class="mono">README.md</code> (část „Vlastní skladba natrvalo“).
+    </p>
+  </form>
+
+  <!-- Potvrzení přímo ve stránce (místo window.confirm) -->
+  <div id="rec-confirm" class="card rec-confirm" role="alertdialog" aria-labelledby="rec-confirm-text" hidden>
+    <p id="rec-confirm-text" class="rec-confirm-text"></p>
+    <div class="rec-row-actions">
+      <button type="button" id="rec-confirm-ok" class="btn rec-danger">Ano</button>
+      <button type="button" id="rec-confirm-cancel" class="btn">Zrušit</button>
+    </div>
+  </div>
+</section>

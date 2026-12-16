@@ -427,7 +427,7 @@ button, select, input {
 
     .nav-bar {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.35rem;
       width: 100%;
       order: 3;
@@ -442,6 +442,10 @@ button, select, input {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    @media (min-width: 560px) {
+      .nav-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
     @media (min-width: 980px) {
@@ -611,6 +615,7 @@ button, select, input {
     .badge-hry { color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
     .badge-filmy { color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
     .badge-rock { color: #f87171; background: rgba(248, 113, 113, 0.16); }
+    .badge-mine { color: #c4b5fd; background: rgba(167, 139, 250, 0.18); }
 
     .stars {
       color: #fbbf24;
@@ -1281,7 +1286,8 @@ button, select, input {
     .view { display: none; }
     html[data-tab="trainer"] #view-trainer,
     html[data-tab="catalog"] #view-catalog,
-    html[data-tab="textbook"] #view-textbook { display: block; }
+    html[data-tab="textbook"] #view-textbook,
+    html[data-tab="recorder"] #view-recorder { display: block; }
 
     html[data-banner="hidden"] #gift-banner { display: none; }
 
@@ -1429,3 +1435,120 @@ button, select, input {
     }
 
     [hidden] { display: none !important; }
+
+/* =========================================================================
+   10. MOJE SKLADBY (nahrávač a editor)
+   ========================================================================= */
+.rec-head { margin-top: 1.1rem; margin-bottom: 0.9rem; }
+.rec-h2 { margin: 0; font-size: 1rem; }
+.rec-hint { margin: 0.3rem 0 0; font-size: 0.76rem; color: var(--muted); }
+.rec-hint code, .rec-form code { color: var(--accent); }
+
+.rec-list-card { padding: 0.85rem; margin-bottom: 0.85rem; }
+.rec-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.rec-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.38rem; }
+.rec-list { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.45rem; }
+.rec-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.3);
+}
+.rec-item.is-editing { border-color: var(--accent); }
+.rec-item-info { display: flex; flex-direction: column; min-width: 0; flex: 1 1 180px; }
+.rec-item-info strong { overflow-wrap: anywhere; }
+
+.rec-split { margin-bottom: 0.85rem; }
+.rec-ctrl { justify-content: flex-start; }
+.rec-panel { display: flex; flex-direction: column; gap: 0.5rem; }
+.rec-fields-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.6rem 1rem; }
+.rec-field { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.rec-field-sm { width: 7.5rem; }
+.rec-lbl { font-size: 0.74rem; font-weight: 800; color: var(--muted); }
+.rec-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.4rem 0.6rem;
+  font-size: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+textarea.rec-input { resize: vertical; line-height: 1.35; }
+.rec-input:focus-visible, .rec-check input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.rec-check { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.rec-check input { width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+.rec-mic { padding: 0.5rem 0.65rem; }
+
+.rec-strip { min-height: 70px; align-items: center; }
+.note-chip.is-selected {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px var(--accent-2);
+}
+.note-chip:disabled { cursor: default; opacity: 1; }
+
+.rec-dur-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+  gap: 0.35rem;
+}
+.rec-dur-btn { padding: 0.3rem 0.2rem; min-height: 38px; }
+.rec-dur-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.rec-sel-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.rec-sel-tools[hidden] { display: none; }
+.rec-danger { border-color: #f87171; color: #fca5a5; }
+.rec-danger:hover { border-color: #fecaca; }
+.btn:disabled, .seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:hover { border-color: var(--border); }
+
+.rec-form { padding: 0.9rem; display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 0.85rem; }
+.rec-form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.65rem; }
+@media (min-width: 560px) {
+  .rec-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rec-span-2, .rec-span-4 { grid-column: span 2; }
+}
+@media (min-width: 900px) {
+  .rec-form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rec-span-4 { grid-column: span 4; }
+}
+.rec-err { min-height: 0; color: #fca5a5; font-size: 0.76rem; font-weight: 700; }
+.rec-err:empty { display: none; }
+.rec-msg { font-size: 0.84rem; font-weight: 800; }
+.rec-msg.is-ok { color: var(--accent-2); }
+.rec-msg.is-err { color: #fca5a5; }
+.rec-errors { margin: 0; padding-left: 1.2rem; color: #fca5a5; font-size: 0.8rem; }
+.rec-errors[hidden], .rec-fallback[hidden] { display: none; }
+.rec-fallback { display: flex; flex-direction: column; gap: 0.3rem; }
+
+.rec-confirm {
+  position: sticky;
+  bottom: 0.6rem;
+  z-index: 35;
+  padding: 0.75rem 0.9rem;
+  border-color: var(--accent);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.rec-confirm[hidden] { display: none; }
+.rec-confirm-text { margin: 0; font-size: 0.88rem; font-weight: 800; flex: 1 1 220px; }
+textarea.rec-input:not(.mono) { font-family: inherit; }

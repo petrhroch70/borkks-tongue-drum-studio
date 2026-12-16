@@ -15,7 +15,9 @@ export const KEYS = {
   mode: 'td_mode',
   song: 'td_song',
   mastered: 'td_mastered',
-  hideBanner: 'td_hide_banner'
+  hideBanner: 'td_hide_banner',
+  userSongs: 'td_user_songs',
+  recDraft: 'td_rec_draft'
 } as const;
 
 export function getItem(key: string, fallback: string): string {

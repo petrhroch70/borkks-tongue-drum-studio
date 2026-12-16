@@ -1,5 +1,5 @@
 ---
-import { SHAMANN_15_TONGUES } from '../lib/drumConfig';
+import DrumSvg from './DrumSvg.astro';
 import { SKIN_BANNERS, SKIN_IDS } from '../lib/config';
 import type { Song } from '../lib/songs';
 import { typo } from '../lib/typo';
@@ -9,16 +9,6 @@ interface Props {
 }
 const { songs } = Astro.props;
 
-const outer = SHAMANN_15_TONGUES.filter((t) => !t.isCenter).map((t) => {
-  const rad = ((t.angleDeg - 90) * Math.PI) / 180;
-  const r = 152;
-  const cx = 250 + r * Math.cos(rad);
-  const cy = 250 + r * Math.sin(rad);
-  const w = Math.round(42 * t.scale);
-  const h = Math.round(88 * t.scale);
-  return { ...t, cx: cx.toFixed(1), cy: cy.toFixed(1), w, h };
-});
-const center = SHAMANN_15_TONGUES.find((t) => t.isCenter)!;
 const base = import.meta.env.BASE_URL;
 ---
 
@@ -84,104 +74,7 @@ const base = import.meta.env.BASE_URL;
       <div id="stage-msg" class="stage-msg" aria-live="polite">Postav displej vedle bubnu a&nbsp;stiskni Spustit.</div>
 
       <div class="svg-box">
-        <svg
-          id="shamann-svg"
-          viewBox="0 0 500 500"
-          class="drum-svg"
-          role="group"
-          aria-label="Mapa tongue drumu Shamann 14 palců, 15 tónů C dur"
-        >
-          <defs>
-            <radialGradient id="drumBody" cx="38%" cy="30%" r="70%">
-              <stop offset="0%" style="stop-color: var(--drum-1);"></stop>
-              <stop offset="38%" style="stop-color: var(--drum-2);"></stop>
-              <stop offset="100%" style="stop-color: var(--drum-3);"></stop>
-            </radialGradient>
-            <radialGradient id="tongueIdle" cx="40%" cy="30%" r="70%">
-              <stop offset="0%" style="stop-color: var(--tongue-1);"></stop>
-              <stop offset="100%" style="stop-color: var(--tongue-2);"></stop>
-            </radialGradient>
-            <radialGradient id="tongueActive" cx="50%" cy="50%" r="65%">
-              <stop offset="0%" style="stop-color: var(--hit-1);"></stop>
-              <stop offset="100%" style="stop-color: var(--hit-2);"></stop>
-            </radialGradient>
-            <radialGradient id="tongueCue" cx="50%" cy="50%" r="65%">
-              <stop offset="0%" style="stop-color: var(--cue-1);"></stop>
-              <stop offset="100%" style="stop-color: var(--cue-2);"></stop>
-            </radialGradient>
-            <filter id="glow" x="-35%" y="-35%" width="170%" height="170%">
-              <feGaussianBlur stdDeviation="6" result="blur"></feGaussianBlur>
-              <feMerge>
-                <feMergeNode in="blur"></feMergeNode>
-                <feMergeNode in="SourceGraphic"></feMergeNode>
-              </feMerge>
-            </filter>
-          </defs>
-
-          <circle cx="250" cy="250" r="243" style="fill: var(--drum-rim); stroke: var(--border);" stroke-width="4"></circle>
-          <circle cx="250" cy="250" r="233" fill="url(#drumBody)" style="stroke: var(--accent);" stroke-width="2.2" stroke-opacity="0.55"></circle>
-
-          <!-- Ornament podle skinu (zobrazí CSS podle data-skin) -->
-          <g id="drum-ornament">
-            <g class="orn orn-gaming">
-              <circle cx="250" cy="250" r="219" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="14 6" opacity="0.35"></circle>
-            </g>
-            <g class="orn orn-minecraft">
-              <circle cx="250" cy="250" r="218" fill="none" stroke="#4aedf9" stroke-width="2" stroke-dasharray="10 6" opacity="0.45"></circle>
-              <rect x="206" y="206" width="88" height="88" fill="none" stroke="#65c43b" stroke-width="1.5" opacity="0.35" transform="rotate(45 250 250)"></rect>
-            </g>
-            <g class="orn orn-ozzy">
-              <circle cx="250" cy="250" r="219" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 9" opacity="0.65"></circle>
-              <polygon points="250,155 278,325 162,220 338,220 222,325" fill="none" stroke="#a855f7" stroke-width="1.4" opacity="0.32"></polygon>
-            </g>
-            <g class="orn orn-astral">
-              <circle cx="250" cy="250" r="218" fill="none" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="2 6" opacity="0.55"></circle>
-              <circle cx="250" cy="250" r="96" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.28"></circle>
-            </g>
-          </g>
-
-          <g id="outer-tongues">
-            {outer.map((t) => (
-              <g
-                class="tongue-node"
-                data-token={t.token}
-                data-angle={t.angleDeg}
-                data-cx={t.cx}
-                data-cy={t.cy}
-                transform={`translate(${t.cx}, ${t.cy})`}
-                role="button"
-                tabindex="0"
-                aria-label={`Jazýček ${t.token} (${t.czNote})`}
-              >
-                <g class="tongue-rotator" transform={`rotate(${t.angleDeg})`}>
-                  <rect x={-t.w / 2} y={-t.h / 2} width={t.w} height={t.h} rx={t.w / 2} class="tongue-shape"></rect>
-                  <circle cx="0" cy={-t.h / 2 + 12} r="3" fill="#090d16" opacity="0.75"></circle>
-                </g>
-                <text y="4" text-anchor="middle" class="t-main">{t.token}</text>
-                <text y="20" text-anchor="middle" class="t-sub"></text>
-              </g>
-            ))}
-          </g>
-
-          <g
-            id="center-tongue"
-            class="tongue-node"
-            data-token={center.token}
-            data-cx="250"
-            data-cy="250"
-            transform="translate(250, 250)"
-            role="button"
-            tabindex="0"
-            aria-label={`Střední jazýček ${center.token} (${center.czNote})`}
-          >
-            <circle r="55" class="tongue-shape"></circle>
-            <circle r="45" fill="none" style="stroke: var(--accent);" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.45"></circle>
-            <text y="6" text-anchor="middle" class="t-main t-center">{center.token}</text>
-            <text y="24" text-anchor="middle" class="t-sub"></text>
-          </g>
-
-          <g id="ripple-layer"></g>
-        </svg>
+        <DrumSvg svgId="shamann-svg" />
 
         <div id="countin-mask" class="countin-mask hidden" aria-live="assertive">
           <div class="countin-title">Připrav paličky</div>

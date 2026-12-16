@@ -26,6 +26,9 @@ jobs:
       - name: Kontrola formátu skladeb a rozsahu tónů E3–E5
         run: npm run validate
 
+      - name: Testy jádra záznamníku
+        run: npm test
+
       - name: Testovací sestavení Astro webu
         run: npm run build
 
