@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   validate-and-build:
@@ -13,16 +14,32 @@ jobs:
       - name: Stažení repozitáře
         uses: actions/checkout@v4
 
-      - name: Nastavení Node.js
+      - name: Nastavení Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
 
       - name: Instalace závislostí
-        run: npm install
+        run: npm ci
 
       - name: Kontrola formátu skladeb a rozsahu tónů E3–E5
         run: npm run validate
 
       - name: Testovací sestavení Astro webu
         run: npm run build
+
+  youtube:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Stažení repozitáře
+        uses: actions/checkout@v4
+
+      - name: Nastavení Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Kontrola dostupnosti YouTube videí
+        run: node scripts/check-youtube.mjs

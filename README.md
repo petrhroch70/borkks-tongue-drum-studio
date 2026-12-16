@@ -1,19 +1,74 @@
 # Tongue Drum Studio (`tonguedrum.berthroch.cz`)
 
-Interaktivní výuková webová aplikace (PWA) pro **Shamann 14" 15 Notes C-Major Silver** (`E3–E5`, 440 Hz).
+Interaktivní výuková webová aplikace pro ocelový tongue drum Shamann 14" (15 tónů, C dur, rozsah E3–E5, 440 Hz). Skladby se přehrávají v prohlížeči, mají kapitoly s časovými značkami a odkaz na video na YouTube.
 
-## Rychlé nasazení na GitHub a Cloudflare Pages
+## Lokální vývoj
 
-1. Rozbal tento ZIP archiv do prázdné složky.
-2. Na GitHubu vytvoř nový repozitář (klidně **Private**), např. `tonguedrum-berthroch`.
-3. Nahraj všechny rozbalené soubory a složky (včetně `.github`) do repozitáře.
-4. V Cloudflare Dashboardu otevři **Workers & Pages → Create → Pages → Connect to Git** a vyber tento repozitář.
-5. Nastav build:
-   - **Framework preset:** `Astro`
+Požadavky: Node.js 22 (verze je v souboru `.nvmrc`).
+
+```bash
+npm ci              # instalace závislostí podle package-lock.json
+npm run dev         # vývojový server na http://localhost:4321
+npm run validate    # kontrola všech skladeb v src/data/songs/
+npm run build       # validace + produkční sestavení do dist/
+```
+
+Volitelně lze spustit `node scripts/check-youtube.mjs`, které ověří, zda jsou videa z `youtubeId` dostupná. Chyby sítě jen vypíšou varování, nezastaví běh (při `STRICT=1` skončí s chybovým kódem).
+
+## Přidání skladby
+
+Každá skladba je jeden soubor `NN-nazev-skladby.json` ve složce `src/data/songs/`. Slug musí odpovídat názvu souboru bez prefixu `NN-` a přípony `.json`.
+
+```json
+{
+  "slug": "ukazka-skladby",
+  "title": "Ukázková skladba",
+  "artist": "Autor / zdroj",
+  "category": "hry",
+  "difficulty": 1,
+  "key": "C dur",
+  "bpm": 90,
+  "youtubeId": "",
+  "youtubeSearch": "hledaný dotaz na YouTube",
+  "chapters": [
+    { "time": 0, "label": "Úvod" },
+    { "time": 30, "label": "Hlavní motiv" }
+  ],
+  "tip": "Krátký praktický tip, jak pasáž zahrát.",
+  "notes": [
+    { "note": "1", "duration": 1 },
+    { "note": "3", "duration": 1 },
+    { "note": "5", "duration": 2 },
+    { "note": "3.", "duration": 0.5 }
+  ]
+}
+```
+
+Pravidla pro pole:
+
+- `category`: `hry`, `filmy` nebo `rock`; `difficulty`: 1, 2 nebo 3.
+- `bpm`: celé číslo 40–200.
+- `youtubeId`: prázdný řetězec, nebo přesně 11 znaků `A–Z a–z 0–9 _ -`.
+- `chapters`: časy v sekundách (číslo ≥ 0), vzestupně seřazené, každá kapitola s neprázdným `label`.
+- `notes[].note`: pouze tokeny níže. `notes[].duration`: délka v dobách (beats), kladné číslo; obvyklé hodnoty jsou 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4. Jiné hodnoty validátor jen označí jako varování.
+
+Povolené tokeny tónů (bez půltónů):
+
+- spodní oktáva: `3.` `4.` `5.` `6.` `7.`
+- střední oktáva: `1` `2` `3` `4` `5` `6` `7`
+- horní oktáva: `1°` `2°` `3°`
+
+Šablona pro generování skladeb pomocí AI je v souboru `AI_SONG_PROMPT.md`.
+
+**Původ zápisů:** přepisy melodií používej jen z děl ve veřejné doméně nebo z vlastních přepisů hráče. Nekopíruj cizí notové zápisy ani aranžmá chráněná autorským právem.
+
+## Nasazení (GitHub → Cloudflare)
+
+1. Kód je v GitHub repozitáři (klidně soukromém). Workflow `.github/workflows/validate-songs.yml` při každém pushi a pull requestu do `main` ověří skladby a sestaví web.
+2. V Cloudflare Dashboardu otevři **Workers & Pages → Create → Pages → Connect to Git** a vyber repozitář.
+3. Nastav build:
    - **Build command:** `npm run build`
    - **Build output directory:** `dist`
-6. V záložce **Custom domains** přidej **`tonguedrum.berthroch.cz`** (případně i `tonguedtum.berthroch.cz`).
-
-## Přidávání dalších skladeb
-
-Použij šablonu v souboru `AI_SONG_PROMPT.md` a výsledný `.json` vlož do složky `src/data/songs/`. GitHub Action automaticky ověří rozsah tónů `E3–E5` a Cloudflare Pages nasadí aktualizovaný web.
+   - **Environment variable:** `NODE_VERSION` = `22`
+4. V záložce **Custom domains** přidej `tonguedrum.berthroch.cz`. Doména `berthroch.cz` už je na Cloudflare, takže se DNS záznam vytvoří automaticky.
+5. Volitelně: pro soukromí webu zapni **Cloudflare Zero Trust → Access** a vytvoř aplikaci pro `tonguedrum.berthroch.cz` s pravidlem povolujícím vybrané e-maily. Bezplatný tarif pokrývá až 50 uživatelů.
