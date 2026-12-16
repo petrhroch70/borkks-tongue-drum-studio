@@ -10,7 +10,7 @@
     "validate": "node scripts/validate-songs.mjs",
     "typecheck": "tsc --noEmit",
     "check:youtube": "node scripts/check-youtube.mjs",
-    "test": "node scripts/test-recorder-core.mjs"
+    "test": "node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs"
   },
   "dependencies": {
     "astro": "^5.1.0"

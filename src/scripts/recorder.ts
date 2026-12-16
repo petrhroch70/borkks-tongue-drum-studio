@@ -7,6 +7,7 @@ import { ensureAudio, getAudioContext, playDrumNote, playMetronomeClick, type Ti
 import { MicPitchListener } from '../lib/pitch';
 import { Player } from '../lib/player';
 import { ALLOWED_DURATIONS, beatMs, onsetsToNotes, type TimedHit } from '../lib/quantize';
+import { fitToDrum, parse as parseNotation, shiftLabel } from '../lib/notationImport';
 import { UndoStack } from '../lib/undoStack';
 import { slugify, uniqueSlug } from '../lib/slug';
 import { VALID_NOTES, validateSongData } from '../lib/songSchema.mjs';
@@ -105,6 +106,9 @@ export function initRecorder(host: RecorderHost): RecorderApi {
   let playIdx = -1;
   const undo = new UndoStack<DraftNote[]>(100);
   let timers: number[] = [];
+  /** Vložení not z textu: null = posun se vybírá automaticky. */
+  let pasteShift: number | null = null;
+  let pasteCount = 0;
 
   // ---------- přehrávání vlastního náhledu ----------
   const player = new Player({
@@ -330,6 +334,8 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     $('rec-sel-tools').hidden = sel < 0 || busy;
     $$('.rec-tap-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tap === tapMode)));
     el.bpm.disabled = busy;
+    $('rec-paste-open').toggleAttribute('disabled', busy);
+    $('rec-paste-apply').toggleAttribute('disabled', busy || pasteCount === 0);
     $<HTMLInputElement>('rec-countin-on').disabled = busy;
 
     const target = $('rec-dur-target');
@@ -862,6 +868,154 @@ export function initRecorder(host: RecorderHost): RecorderApi {
   });
   $('rec-download').addEventListener('click', downloadJson);
   $('rec-copy').addEventListener('click', () => void copyJson());
+
+  // ---------- vložení not z textu ----------
+  const pasteBox = $('rec-paste');
+  const pasteText = $<HTMLTextAreaElement>('rec-paste-text');
+  const FORMAT_LABEL = { jianpu: 'číslovaný zápis', letters: 'písmenný zápis', mixed: 'smíšený zápis (číslice i písmena)', none: '' };
+  const PASTE_UI_SHIFT = 36;
+  let pasteFit: ReturnType<typeof fitToDrum> | null = null;
+
+  function fillChips(list: HTMLElement, items: { text: string; adj: boolean; label?: string }[], more: number): void {
+    list.replaceChildren();
+    for (const it of items) {
+      const li = document.createElement('li');
+      li.className = `rec-chip${it.adj ? ' is-adj' : ''}`;
+      li.textContent = it.text;
+      if (it.label) li.setAttribute('aria-label', it.label);
+      list.appendChild(li);
+    }
+    if (more > 0) {
+      const li = document.createElement('li');
+      li.className = 'rec-chip rec-chip-more';
+      li.textContent = typo(`… a dalších ${more}`);
+      list.appendChild(li);
+    }
+  }
+
+  function renderPaste(): void {
+    const info = $('rec-paste-info');
+    const warn = $('rec-paste-warn');
+    const adj = $('rec-paste-adj');
+    const pvWrap = $('rec-paste-pv-wrap');
+    const raw = pasteText.value;
+    warn.replaceChildren();
+    warn.hidden = true;
+    adj.hidden = true;
+    pvWrap.hidden = true;
+    pasteFit = null;
+    pasteCount = 0;
+    if (!raw.trim()) {
+      say(info, 'Vlož text s notami a hned uvidíš, jak ho buben zahraje.');
+      $('rec-paste-shift').textContent = '';
+    } else {
+      const parsed = parseNotation(raw);
+      if (parsed.warnings.length > 0) {
+        for (const w of parsed.warnings) {
+          const li = document.createElement('li');
+          li.textContent = typo(w);
+          warn.appendChild(li);
+        }
+        warn.hidden = false;
+      }
+      if (parsed.notes.length === 0) {
+        say(info, 'Nenašel jsem žádné noty. Zkus třeba „1 2 3 4 5“ nebo „C4 D4 E4“.');
+        $('rec-paste-shift').textContent = '';
+      } else {
+        const fit = fitToDrum(parsed.notes, pasteShift === null ? {} : { shift: pasteShift });
+        pasteFit = fit;
+        pasteCount = fit.notes.length;
+        say(
+          info,
+          `Rozpoznáno: ${FORMAT_LABEL[parsed.format]}, ${plural(fit.notes.length)}; na bubnu přesně sedí ${fit.exactCount}` +
+            (fit.adjusted.length > 0 ? `, ${fit.adjusted.length} jsem upravil na nejbližší tón.` : '.')
+        );
+        $('rec-paste-shift').textContent = typo(`${shiftLabel(fit.shift)}${pasteShift === null ? ' (automaticky)' : ''}`);
+        if (fit.adjusted.length > 0) {
+          $('rec-paste-adj-lbl').textContent = typo('Upravené tóny (pořadí: původní → na bubnu):');
+          fillChips(
+            $('rec-paste-adj-list'),
+            fit.adjusted.slice(0, 30).map((a) => ({
+              text: `${a.index + 1}: ${a.original} → ${a.token}`,
+              adj: true,
+              label: `Tón ${a.index + 1}: ${a.original} upraven na ${a.token}`
+            })),
+            fit.adjusted.length - 30
+          );
+          adj.hidden = false;
+        }
+        const adjIdx = new Set(fit.adjusted.map((a) => a.index));
+        const PV = 80;
+        fillChips(
+          $('rec-paste-pv'),
+          fit.notes.slice(0, PV).map((n, i) => ({ text: adjIdx.has(i) ? `≈${n.note}` : n.note, adj: adjIdx.has(i) })),
+          fit.notes.length - PV
+        );
+        pvWrap.hidden = false;
+      }
+    }
+    $<HTMLButtonElement>('rec-paste-down').disabled = pasteFit === null || pasteFit.shift <= -PASTE_UI_SHIFT;
+    $<HTMLButtonElement>('rec-paste-up').disabled = pasteFit === null || pasteFit.shift >= PASTE_UI_SHIFT;
+    $<HTMLButtonElement>('rec-paste-auto').disabled = pasteShift === null;
+    $('rec-paste-append-row').hidden = notes.length === 0;
+    updateUI();
+  }
+
+  function openPaste(): void {
+    if (recState !== 'idle') return;
+    stopPlayback();
+    pasteBox.hidden = false;
+    $('rec-paste-open').setAttribute('aria-expanded', 'true');
+    renderPaste();
+    pasteBox.scrollIntoView({ block: 'nearest' });
+    pasteText.focus({ preventScroll: true });
+  }
+
+  function closePaste(): void {
+    pasteBox.hidden = true;
+    $('rec-paste-open').setAttribute('aria-expanded', 'false');
+    $('rec-paste-open').focus({ preventScroll: true });
+  }
+
+  function nudgeShift(delta: number): void {
+    if (!pasteFit) return;
+    pasteShift = Math.max(-PASTE_UI_SHIFT, Math.min(PASTE_UI_SHIFT, pasteFit.shift + delta));
+    renderPaste();
+  }
+
+  function applyPaste(): void {
+    if (!pasteFit || pasteFit.notes.length === 0 || recState !== 'idle') return;
+    const add: DraftNote[] = pasteFit.notes.map((n) => ({ note: n.note, duration: n.duration }));
+    const append = $<HTMLInputElement>('rec-paste-append').checked && notes.length > 0;
+    commit(append ? [...notes, ...add] : add, -1);
+    const n = add.length;
+    pasteText.value = '';
+    pasteShift = null;
+    renderPaste();
+    pasteBox.hidden = true;
+    $('rec-paste-open').setAttribute('aria-expanded', 'false');
+    say($('rec-stage'), `Vloženo ${plural(n)}. Poslechni si je a dolaď rytmus – Zpět to vrátí.`);
+    message(`Vloženo ${plural(n)} z textu. Dolaď délky tónů a ulož skladbu.`, 'ok');
+    strip.scrollIntoView({ block: 'nearest' });
+  }
+
+  $('rec-paste-open').addEventListener('click', openPaste);
+  $('rec-paste-close').addEventListener('click', closePaste);
+  $('rec-paste-cancel').addEventListener('click', closePaste);
+  $('rec-paste-apply').addEventListener('click', applyPaste);
+  $('rec-paste-down').addEventListener('click', () => nudgeShift(-1));
+  $('rec-paste-up').addEventListener('click', () => nudgeShift(1));
+  $('rec-paste-auto').addEventListener('click', () => {
+    pasteShift = null;
+    renderPaste();
+  });
+  pasteText.addEventListener('input', () => {
+    pasteShift = null;
+    renderPaste();
+  });
+  pasteBox.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePaste();
+  });
 
   // ---------- start ----------
   restoreDraft();

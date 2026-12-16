@@ -110,6 +110,54 @@ const fmt = (n: number) => String(n).replace('.', ',');
         <button type="button" id="rec-play" class="btn btn-accent">▶ Přehrát</button>
         <button type="button" id="rec-clear" class="btn rec-danger">Vymazat vše</button>
       </div>
+      <div class="rec-row-actions">
+        <button type="button" id="rec-paste-open" class="btn" aria-expanded="false" aria-controls="rec-paste">📝 Vložit noty z&nbsp;textu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vložení not z textu (číslicový nebo písmenný zápis z internetu) -->
+  <div id="rec-paste" class="card rec-paste" role="region" aria-labelledby="rec-paste-h" hidden>
+    <div class="rec-paste-head">
+      <h2 id="rec-paste-h" class="head-font rec-h2">Vložit noty z&nbsp;textu</h2>
+      <button type="button" id="rec-paste-close" class="btn">✕ Zavřít</button>
+    </div>
+    <details class="rec-help">
+      <summary>Jak zápis napsat</summary>
+      <ul class="rec-help-list">
+        <li><strong>Číslice:</strong> <code class="mono">1 2 3 4 5 6 7 1°</code> – 1&nbsp;je střední C. Tečka za číslicí (<code class="mono">5.</code>) je o&nbsp;oktávu níž, <code class="mono">°</code> nebo <code class="mono">'</code> (<code class="mono">1°</code>) o&nbsp;oktávu výš.</li>
+        <li><strong>Písmena:</strong> <code class="mono">C4 D4 E4 F4</code> – také <code class="mono">F#3</code>, <code class="mono">Bb4</code>, <code class="mono">H4</code>. Bez čísla oktávy se bere&nbsp;4.</li>
+        <li><strong>Délka:</strong> výchozí je 1&nbsp;doba. Každá samostatná pomlčka u&nbsp;číslic přidá dobu (<code class="mono">5 - -</code>), nebo napiš <code class="mono">5:2</code>. Rytmus si pak dolaď v&nbsp;editoru.</li>
+        <li>Svislé čáry taktů se ignorují. Pomlky (<code class="mono">0</code>) a&nbsp;slova písně se přeskočí. Noty se samy posunou, aby co nejvíc tónů sedělo na&nbsp;buben v&nbsp;C&nbsp;dur.</li>
+      </ul>
+    </details>
+    <label class="rec-field">
+      <span class="rec-lbl">Text s&nbsp;notami</span>
+      <textarea id="rec-paste-text" class="rec-input mono" rows="5" maxlength="20000" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="1 2 3 4 5 6 7 1°"></textarea>
+    </label>
+    <p id="rec-paste-info" class="rec-paste-info" aria-live="polite"></p>
+    <div class="rec-paste-shift" role="group" aria-label="Posun výšky tónů">
+      <button type="button" id="rec-paste-down" class="btn" aria-label="Posunout o půltón níž">−</button>
+      <span id="rec-paste-shift" class="mono rec-paste-shift-lbl"></span>
+      <button type="button" id="rec-paste-up" class="btn" aria-label="Posunout o půltón výš">+</button>
+      <button type="button" id="rec-paste-auto" class="btn">Automaticky</button>
+    </div>
+    <ul id="rec-paste-warn" class="rec-paste-warn" hidden></ul>
+    <div id="rec-paste-adj" class="rec-paste-adj" hidden>
+      <div class="rec-lbl" id="rec-paste-adj-lbl"></div>
+      <ul id="rec-paste-adj-list" class="rec-paste-chips" aria-labelledby="rec-paste-adj-lbl"></ul>
+    </div>
+    <div id="rec-paste-pv-wrap" hidden>
+      <div class="rec-lbl">Náhled tónů (zvýrazněné jsou upravené)</div>
+      <ul id="rec-paste-pv" class="rec-paste-chips rec-paste-pv" aria-label="Náhled tónů"></ul>
+    </div>
+    <label id="rec-paste-append-row" class="rec-check" hidden>
+      <input type="checkbox" id="rec-paste-append" />
+      <span>Připojit za stávající tóny (jinak je nahradí)</span>
+    </label>
+    <div class="rec-row-actions">
+      <button type="button" id="rec-paste-apply" class="btn btn-accent" disabled>Použít</button>
+      <button type="button" id="rec-paste-cancel" class="btn">Zrušit</button>
     </div>
   </div>
 

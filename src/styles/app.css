@@ -1558,3 +1558,41 @@ textarea.rec-input { resize: vertical; line-height: 1.35; }
 .rec-confirm[hidden] { display: none; }
 .rec-confirm-text { margin: 0; font-size: 0.88rem; font-weight: 800; flex: 1 1 220px; }
 textarea.rec-input:not(.mono) { font-family: inherit; }
+
+/* ---- vložení not z textu ---- */
+.rec-paste {
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  min-width: 0;
+}
+.rec-paste[hidden] { display: none; }
+.rec-paste-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.rec-help { font-size: 0.82rem; color: var(--muted); }
+.rec-help summary { cursor: pointer; font-weight: 800; color: var(--text); min-height: 32px; display: flex; align-items: center; }
+.rec-help-list { margin: 0.3rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+.rec-help code { color: var(--accent); overflow-wrap: anywhere; }
+.rec-paste-info { margin: 0; font-size: 0.84rem; font-weight: 700; overflow-wrap: anywhere; }
+.rec-paste-shift { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.rec-paste-shift-lbl { font-size: 0.82rem; min-width: 0; overflow-wrap: anywhere; flex: 1 1 8rem; text-align: center; }
+.rec-paste-warn { margin: 0; padding-left: 1.2rem; color: #fcd34d; font-size: 0.78rem; overflow-wrap: anywhere; }
+.rec-paste-warn[hidden], .rec-paste-adj[hidden], #rec-paste-pv-wrap[hidden], .rec-check[hidden] { display: none; }
+.rec-paste-chips { list-style: none; margin: 0.3rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.3rem; max-height: 8.5rem; overflow-y: auto; }
+.rec-chip {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.rec-chip.is-adj { border-color: #fbbf24; color: #fcd34d; background: rgba(251, 191, 36, 0.12); }
+.rec-chip-more { color: var(--muted); font-family: inherit; }
+@media (pointer: coarse) {
+  .rec-paste .btn { min-width: 44px; }
+  .rec-paste .rec-check, .rec-help summary { min-height: 44px; }
+  .rec-paste .rec-input { min-height: 44px; }
+}
