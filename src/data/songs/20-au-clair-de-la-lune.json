@@ -1,0 +1,67 @@
+{
+  "slug": "au-clair-de-la-lune",
+  "title": "Au clair de la lune",
+  "artist": "Lidová melodie (Francie)",
+  "category": "klasika",
+  "difficulty": 1,
+  "key": "C dur",
+  "bpm": 92,
+  "youtubeId": "",
+  "youtubeSearch": "Au clair de la lune tongue drum",
+  "chapters": [],
+  "tip": "Klidná melodie v rozsahu 1 až 3. Dlouhé tóny nech doznít, poslední 1 drží celé čtyři doby.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Francouzská lidová píseň, 18. století (volné dílo)",
+    "tempoNote": "výukové tempo, ne změřené tempo konkrétní nahrávky",
+    "keyOriginal": "C dur",
+    "transposeToC": "bez transpozice",
+    "sourceNotes": "Volné dílo; zapsáno podle běžné výukové verze z paměti, ověř poslechem nebo podle volných not (IMSLP, Mutopia)."
+  },
+  "notes": [
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 4
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "slug": "mary-had-a-little-lamb",
+  "title": "Mary Had a Little Lamb",
+  "artist": "Lidová melodie (1830)",
+  "category": "klasika",
+  "difficulty": 1,
+  "key": "C dur",
+  "bpm": 100,
+  "youtubeId": "",
+  "youtubeSearch": "Mary Had a Little Lamb tongue drum",
+  "chapters": [],
+  "tip": "Osm taktů, tóny 1 až 5. Opakované tóny střídej levou a pravou paličkou.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Americká lidová melodie, 19. století (volné dílo)",
+    "tempoNote": "výukové tempo, ne změřené tempo konkrétní nahrávky",
+    "keyOriginal": "C dur",
+    "transposeToC": "bez transpozice",
+    "sourceNotes": "Volné dílo; zapsáno podle běžné výukové verze z paměti, ověř poslechem nebo podle volných not (IMSLP, Mutopia)."
+  },
+  "notes": [
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 4
+    }
+  ]
+}
