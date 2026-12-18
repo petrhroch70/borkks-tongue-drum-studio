@@ -2,6 +2,8 @@
  * Sekvencer skladby (bez DOM): odpočet, automatické kroky, krokový režim,
  * smyčka a tempo. Zvuk a vykreslení obstarává volající přes handlery.
  */
+import { buildTimeline, type TempoSegment, type TimelineStep } from './timeline.mjs';
+
 export interface PlayerNote {
   note: string;
   duration: number;
@@ -14,6 +16,8 @@ export interface StepInfo {
   durationMs: number;
   /** Je to „první doba“ (každý čtvrtý krok) – pro akcent metronomu. */
   accent: boolean;
+  /** Tempo (BPM, bez vlivu rychlosti přehrávání) platné při tomto úderu – u skladeb s mapou tempa. */
+  bpm: number;
 }
 
 export interface PlayerHandlers {
@@ -38,6 +42,7 @@ export class Player {
   playing = false;
   countingIn = false;
 
+  private steps: TimelineStep[] = [];
   private timer: number | null = null;
   private handlers: PlayerHandlers;
 
@@ -49,10 +54,11 @@ export class Player {
     return this.playing || this.countingIn;
   }
 
-  setSong(notes: PlayerNote[], bpm: number): void {
+  setSong(notes: PlayerNote[], bpm: number, tempoMap?: TempoSegment[]): void {
     this.stop();
     this.notes = notes;
     this.bpm = bpm;
+    this.steps = buildTimeline(notes, tempoMap, bpm).steps;
     this.idx = 0;
   }
 
@@ -61,7 +67,10 @@ export class Player {
     return 60 / (this.bpm * this.speed);
   }
 
+  /** Trvání kroku v ms: respektuje mapu tempa (integruje přes úseky) a rychlost přehrávání. */
   stepMs(i: number): number {
+    const st = this.steps[i];
+    if (st) return (st.seconds * 1000) / this.speed;
     const n = this.notes[i];
     return n ? n.duration * this.beatSec() * 1000 : 0;
   }
@@ -139,7 +148,7 @@ export class Player {
     const i = this.idx;
     const item = this.notes[i];
     const ms = this.stepMs(i);
-    this.handlers.onStep?.({ idx: i, note: item.note, durationMs: ms, accent: i % 4 === 0 });
+    this.handlers.onStep?.({ idx: i, note: item.note, durationMs: ms, accent: i % 4 === 0, bpm: this.steps[i]?.bpm ?? this.bpm });
     this.idx++;
     this.schedule(at + ms, () => this.runStep(at + ms));
   }

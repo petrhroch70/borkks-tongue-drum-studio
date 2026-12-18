@@ -1,0 +1,271 @@
+{
+  "slug": "oda-na-radost",
+  "title": "Óda na radost",
+  "artist": "Ludwig van Beethoven (9. symfonie, finále)",
+  "category": "klasika",
+  "difficulty": 2,
+  "key": "C dur",
+  "bpm": 100,
+  "youtubeId": "",
+  "youtubeSearch": "Beethoven Ode to Joy theme",
+  "chapters": [],
+  "tip": "Čtyři fráze: A, A, B, A. Tečkovaný rytmus (dlouhý–krátký) na konci frází počítej „1 – a“. Příprava na filmové fanfáry.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Ludwig van Beethoven, 9. symfonie, 4. věta (1824, volné dílo)",
+    "tempoNote": "výukové tempo, ne změřené tempo konkrétní nahrávky",
+    "keyOriginal": "C dur",
+    "transposeToC": "bez transpozice",
+    "sourceNotes": "Volné dílo; zapsáno podle běžné výukové verze z paměti (šestnáct taktů), ověř poslechem nebo podle volných not (IMSLP)."
+  },
+  "notes": [
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1.5
+    },
+    {
+      "note": "2",
+      "duration": 0.5
+    },
+    {
+      "note": "2",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 2
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 0.5
+    },
+    {
+      "note": "4",
+      "duration": 0.5
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 0.5
+    },
+    {
+      "note": "4",
+      "duration": 0.5
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "5.",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1.5
+    },
+    {
+      "note": "1",
+      "duration": 0.5
+    },
+    {
+      "note": "1",
+      "duration": 2
+    }
+  ]
+}

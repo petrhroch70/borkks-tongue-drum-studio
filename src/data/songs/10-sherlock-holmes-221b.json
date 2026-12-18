@@ -15,6 +15,14 @@
     }
   ],
   "tip": "Rychlejší houslový rozklad přes celý buben od 6. až po 2°. Začni v tempu 0.5× a střídej důsledně levou a pravou ruku.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Úvodní znělka seriálu Granada TV (1984–1994), Patrick Gowers",
+    "tempoNote": "zdroje se rozcházejí: 148 BPM (c moll) vs. 150 BPM (D dur) – změřit z TV znělky",
+    "keyOriginal": "c moll nebo D dur (rozpor zdrojů)",
+    "transposeToC": "po změření",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "6.",

@@ -1,0 +1,151 @@
+{
+  "slug": "bratre-jakube",
+  "title": "Bratře Jakube (Frère Jacques)",
+  "artist": "Lidová melodie",
+  "category": "klasika",
+  "difficulty": 1,
+  "key": "C dur",
+  "bpm": 100,
+  "youtubeId": "",
+  "youtubeSearch": "Bratře Jakube tongue drum",
+  "chapters": [],
+  "tip": "Každá čtyřtónová fráze se hraje dvakrát. Poslední fráze jde dolů na spodní 5. a končí na 1.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Lidová melodie (volné dílo)",
+    "tempoNote": "výukové tempo, ne změřené tempo konkrétní nahrávky",
+    "keyOriginal": "C dur",
+    "transposeToC": "bez transpozice",
+    "sourceNotes": "Melodie ve volném dílu; zapsáno podle běžné výukové verze z paměti, ověř poslechem."
+  },
+  "notes": [
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "2",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "4",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 2
+    },
+    {
+      "note": "5",
+      "duration": 0.5
+    },
+    {
+      "note": "6",
+      "duration": 0.5
+    },
+    {
+      "note": "5",
+      "duration": 0.5
+    },
+    {
+      "note": "4",
+      "duration": 0.5
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "5",
+      "duration": 0.5
+    },
+    {
+      "note": "6",
+      "duration": 0.5
+    },
+    {
+      "note": "5",
+      "duration": 0.5
+    },
+    {
+      "note": "4",
+      "duration": 0.5
+    },
+    {
+      "note": "3",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "5.",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 2
+    },
+    {
+      "note": "1",
+      "duration": 1
+    },
+    {
+      "note": "5.",
+      "duration": 1
+    },
+    {
+      "note": "1",
+      "duration": 2
+    }
+  ]
+}

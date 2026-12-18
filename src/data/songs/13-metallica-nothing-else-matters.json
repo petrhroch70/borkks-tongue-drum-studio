@@ -19,6 +19,14 @@
     }
   ],
   "tip": "Klasický rozklad zdola nahoru a zpět. Všechny tóny nech volně doznívat dohromady jako při hře na prázdné struny.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Metallica – Metallica (1991), Nothing Else Matters",
+    "tempoNote": "metrum 6/8: osmina asi 142, tečkovaná čtvrťová asi 47 – mřížka v osminách",
+    "keyOriginal": "e moll",
+    "transposeToC": "+5 půltónů (na a moll)",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "6.",

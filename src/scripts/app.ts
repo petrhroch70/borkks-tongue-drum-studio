@@ -11,6 +11,7 @@ import { SKIN_IDS, type SkinId } from '../lib/config';
 import { CATEGORY_LABELS } from '../lib/categories';
 import { formatTime, typo } from '../lib/typo';
 import type { Song } from '../lib/songs';
+import { bpmLabel, statusNote } from '../lib/songMeta';
 import { flashTongue as flashIn, findNode as findIn } from './drumDom';
 import { initRecorder, type RecorderApi } from './recorder';
 
@@ -716,7 +717,7 @@ function init(): void {
   function loadSong(song: Song): void {
     stopPlayback();
     state.song = song;
-    player.setSong(song.notes, song.bpm);
+    player.setSong(song.notes, song.bpm, song.tempoMap);
 
     if (!isWarmup(song)) {
       setItem(KEYS.song, song.slug);
@@ -729,7 +730,7 @@ function init(): void {
     const badge = isUser(song) ? `⭐ Moje skladby • ${cat.name}` : cat.badge;
     const stars = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
     $('trainer-meta').textContent = typo(
-      `${badge} • ${song.artist} • ${song.key} • ${song.bpm} BPM • ${stars}`
+      `${badge} • ${song.artist} • ${song.key} • ${bpmLabel(song)} • ${stars}${statusNote(song) ? ` • ${statusNote(song)}` : ''}`
     );
     $('trainer-title').textContent = typo(song.title);
     $('trainer-tip').textContent = typo(song.tip);

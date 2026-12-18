@@ -58,3 +58,9 @@ export function onsetsToNotes(
     return { note: h.token, duration };
   });
 }
+
+/** Délka tónu včetně následující pomlky: nejbližší násobek 1/4 doby, nejméně 1/4, nejvíce 16 dob. */
+export function quantizeLong(beats: number): number {
+  if (!Number.isFinite(beats) || beats <= 0) return ALLOWED_DURATIONS[0];
+  return Math.min(16, Math.max(0.25, Math.round(beats * 4) / 4));
+}

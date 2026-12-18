@@ -13,7 +13,7 @@
  *     - Délka: výchozí 1 doba; každá samostatná pomlčka „-“ (nebo pomlčka přilepená
  *       za číslicí) přidá dobu: „5 - -“ = 3 doby. Výslovně: „5:2“, „3.:0,5“.
  *     - Křížek před číslicí: #4 (o půltón výš). „b4“ je vždy písmenný zápis.
- *     - „0“ je pomlka: vynechá se (s upozorněním).
+ *     - „0“ je pomlka: prodlouží předchozí tón (čeká se, neuhodí se); na začátku se vynechá.
  *  2) Písmenný: C D E F G A B/H s # nebo b a číslem oktávy: C4 F#3 Bb4 H4, i malými.
  *     Bez čísla oktávy se bere oktáva 4. Odděluje se mezerou, čárkou, středníkem,
  *     lomítkem nebo pomlčkou (C4-D4-E4). Výslovná délka: „C4:2“. Samostatná pomlčka
@@ -24,7 +24,7 @@
  *     60 % slov, se bere jako text a přeskočí se celý.
  */
 import { SHAMANN_15_TONGUES, type NoteToken } from './drumConfig';
-import { quantizeBeats } from './quantize';
+import { quantizeBeats, quantizeLong } from './quantize';
 
 export interface ParsedNote {
   /** MIDI číslo, C4 = 60. */
@@ -69,6 +69,8 @@ interface Entry {
   oct?: number;
   raw: number;
   explicit: boolean;
+  /** Pomlka (0): drží čas, ale neuhodí tón. */
+  rest?: boolean;
 }
 
 interface ChunkResult {
@@ -128,6 +130,7 @@ function parseJianpuChunk(chunk: string, commaIsMark: boolean): ChunkResult | nu
     }
     if (digit === 0) {
       hasRest = true;
+      entries.push({ fmt: 'jianpu', midi: 0, raw: explicit ?? 1 + dashes, explicit: explicit !== null, rest: true });
       continue;
     }
     entries.push({
@@ -239,7 +242,21 @@ export function parse(text: string): ParseResult {
   let lt = 0;
   const notes: ParsedNote[] = [];
   let rounded = 0;
+  // pomlky (P1): prodlouží čekání za předchozím tónem; pomlka na začátku se vynechá
+  let leadRest = 0;
+  const restAfter = new Map<number, number>(); // index tónu → dodatečné doby
+  {
+    let n = 0;
+    for (const e of entries) {
+      if (e.rest) {
+        if (n === 0) leadRest += e.raw;
+        else restAfter.set(n - 1, (restAfter.get(n - 1) ?? 0) + e.raw);
+      } else n++;
+    }
+  }
+  let noteNo = 0;
   for (const e of entries) {
+    if (e.rest) continue;
     if (notes.length >= MAX_IMPORT_NOTES) {
       warnings.push(`Víc než ${MAX_IMPORT_NOTES} tónů – zbytek je ořezaný.`);
       break;
@@ -253,13 +270,16 @@ export function parse(text: string): ParseResult {
     } else {
       jp++;
     }
-    const duration = quantizeBeats(e.raw);
-    if (Math.abs(duration - e.raw) > 1e-9) rounded++;
+    const extra = restAfter.get(noteNo) ?? 0;
+    const duration = extra > 0 ? quantizeLong(e.raw + extra) : quantizeBeats(e.raw);
+    if (Math.abs(duration - (e.raw + extra)) > 1e-9) rounded++;
     notes.push({ midi, duration });
+    noteNo++;
   }
 
   if (czechH && notes.length > 0) warnings.push('V textu je H, takže „B“ je brané jako Bb.');
-  if (rests > 0) warnings.push('Pomlky (0) jsou vynechané – rytmus si případně dolaď v editoru.');
+  if (rests > 0) warnings.push('Pomlky (0) jsou započítané jako čekání za předchozím tónem (rytmus zůstává).');
+  if (leadRest > 0) warnings.push('Pomlka na začátku je vynechaná – odpočet ji nahrazuje.');
   if (rounded > 0) warnings.push(`Délky u ${rounded} tónů jsou zaokrouhlené na povolené hodnoty (0,25 až 4 doby).`);
   if (skippedLines > 0) warnings.push(`Přeskočeno ${skippedLines} řádků, které vypadají jako text.`);
   if (skipped.length > 0) {
@@ -370,11 +390,11 @@ export function fitToDrum(notes: readonly ParsedNote[], opts: FitOptions = {}): 
     const exact = DRUM_BY_MIDI.get(m);
     if (exact) {
       exactCount++;
-      out.push({ note: exact, duration: quantizeBeats(n.duration) });
+      out.push({ note: exact, duration: quantizeLong(n.duration) });
     } else {
       const d = nearestDrum(m);
       adjusted.push({ index, original: noteName(m), token: d.token });
-      out.push({ note: d.token, duration: quantizeBeats(n.duration) });
+      out.push({ note: d.token, duration: quantizeLong(n.duration) });
     }
   });
   return { notes: out, shift, exactCount, adjusted };

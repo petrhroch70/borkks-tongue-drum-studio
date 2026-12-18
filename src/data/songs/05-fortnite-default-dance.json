@@ -15,6 +15,14 @@
     }
   ],
   "tip": "Krátký rytmický motiv na spodních jazycích (5., 6., 1, 2). Po krátkých osminách nech poslední 6. výrazně vyznít.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Fortnite – Dance Moves (audio emote, smyčka asi 10 s)",
+    "tempoNote": "tempo nezměřeno – změřit z nahrávky",
+    "keyOriginal": "neověřeno",
+    "transposeToC": "určit po změření",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "6.",

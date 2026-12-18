@@ -11,7 +11,18 @@ export const VALID_NOTES = new Set([
   '1', '2', '3', '4', '5', '6', '7',
   '1°', '2°', '3°'
 ]);
-export const VALID_CATEGORIES = new Set(['hry', 'filmy', 'rock']);
+export const VALID_CATEGORIES = new Set(['hry', 'filmy', 'rock', 'klasika']);
+import { isOnGrid } from './timeline.mjs';
+
+export const VALID_STATUSES = new Set([
+  'verified_original',
+  'verified_arrangement',
+  'adapted_diatonic',
+  'needs_review',
+  'source_needed',
+  'blocked_instrument',
+  'blocked_rights'
+]);
 export const NICE_DURATIONS = new Set([0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4]);
 export const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const YOUTUBE_RE = /^[A-Za-z0-9_-]{11}$/;
@@ -69,7 +80,7 @@ export function validateSongData(data, options = {}) {
   }
 
   if (!VALID_CATEGORIES.has(data.category)) {
-    error(`Neplatná kategorie "${data.category}" (povoleno: hry, filmy, rock)`);
+    error(`Neplatná kategorie "${data.category}" (povoleno: hry, filmy, rock, klasika)`);
   }
 
   if (![1, 2, 3].includes(data.difficulty)) {
@@ -100,6 +111,37 @@ export function validateSongData(data, options = {}) {
     });
   }
 
+  // volitelná pole formátu v2
+  if (data.tempoMap !== undefined) {
+    if (!Array.isArray(data.tempoMap) || data.tempoMap.length === 0) {
+      error('"tempoMap" musí být neprázdné pole {beat, bpm}');
+    } else {
+      let prev = -1;
+      data.tempoMap.forEach((seg, i) => {
+        const okBeat = seg && typeof seg.beat === 'number' && Number.isFinite(seg.beat) && seg.beat >= 0;
+        const okBpm = seg && typeof seg.bpm === 'number' && Number.isFinite(seg.bpm) && seg.bpm >= 30 && seg.bpm <= 260;
+        if (!okBeat || !okBpm) error(`[tempoMap #${i + 1}]: "beat" musí být číslo ≥ 0 a "bpm" číslo 30–260`);
+        else {
+          if (i === 0 && seg.beat !== 0) error('[tempoMap #1]: první úsek musí začínat v době 0');
+          if (seg.beat <= prev) error(`[tempoMap #${i + 1}]: doby musí růst`);
+          prev = seg.beat;
+        }
+      });
+    }
+  }
+  if (data.status !== undefined && !VALID_STATUSES.has(data.status)) {
+    error(`Neplatný "status" "${data.status}"`);
+  }
+  if (data.deviations !== undefined) {
+    if (!Array.isArray(data.deviations)) error('"deviations" musí být pole');
+    else
+      data.deviations.forEach((d, i) => {
+        if (!d || typeof d.beat !== 'number' || !['density', 'pitch', 'range'].includes(d.type) || !isNonEmptyString(d.reason) || typeof d.approved !== 'boolean') {
+          error(`[odchylka #${i + 1}]: očekává se {beat, type: density|pitch|range, reason, approved}`);
+        }
+      });
+  }
+
   if (!Array.isArray(data.notes) || data.notes.length === 0) {
     error('Pole "notes" nesmí být prázdné');
     return { errors, warnings, toneCount: 0 };
@@ -115,8 +157,10 @@ export function validateSongData(data, options = {}) {
     }
     if (typeof n.duration !== 'number' || !Number.isFinite(n.duration) || n.duration <= 0) {
       error(`[tón #${idx + 1}]: Neplatná délka "${n.duration}"`);
-    } else if (!NICE_DURATIONS.has(n.duration)) {
-      warn(`[tón #${idx + 1}]: Netypická délka ${n.duration} (obvyklé: 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4)`);
+    } else if (!isOnGrid(n.duration)) {
+      error(`[tón #${idx + 1}]: Délka ${n.duration} neleží na mřížce 1/480 doby (povolené jsou i trioly a 1/16)`);
+    } else if (Math.abs(n.duration * 4 - Math.round(n.duration * 4)) > 1e-9) {
+      warn(`[tón #${idx + 1}]: Jemná délka ${n.duration} (triola nebo kratší než 1/4 doby) – ověř poslechem`);
     }
   });
 

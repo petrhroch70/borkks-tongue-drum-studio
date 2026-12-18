@@ -1,5 +1,6 @@
 ---
 import { CATEGORY_LABELS, type Song } from '../lib/songs';
+import { bpmLabel, statusNote } from '../lib/songMeta';
 import { typo } from '../lib/typo';
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 const { song } = Astro.props;
 const stars = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
 const cat = CATEGORY_LABELS[song.category];
+const note = statusNote(song);
 const href = `${import.meta.env.BASE_URL}skladba/${song.slug}/`;
 ---
 
@@ -29,9 +31,11 @@ const href = `${import.meta.env.BASE_URL}skladba/${song.slug}/`;
 
   <div class="song-info">
     <span>{song.key.replace(' ', '\u00a0')}</span><span>•</span>
-    <span>{song.bpm}&nbsp;BPM</span><span>•</span>
+    <span>{bpmLabel(song).replace(' ', '\u00a0')}</span><span>•</span>
     <span>{song.notes.length}&nbsp;tónů</span>
   </div>
+
+  {note && <div class="song-status">{note}</div>}
 
   <div class="done-stamp" data-done-stamp hidden>✓ Zvládnuto</div>
 </a>

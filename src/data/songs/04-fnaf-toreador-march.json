@@ -15,6 +15,14 @@
     }
   ],
   "tip": "Kovový zvuk tongue drumu zní přesně jako Freddyho hrací skříňka. Hraj špičkami paliček pro jasný cinkavý tón.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Herní audio music boxu z FNaF 1 (rip dodá Petr); melodie Toréador z Bizetovy Carmen (1875, volné dílo)",
+    "tempoNote": "tempo nezměřeno – změřit z nahrávky",
+    "keyOriginal": "neověřeno",
+    "transposeToC": "určit po změření",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "5",

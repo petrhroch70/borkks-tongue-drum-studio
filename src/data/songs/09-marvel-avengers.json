@@ -15,6 +15,18 @@
     }
   ],
   "tip": "Základní tón 6. (A3) tvoří pevnou kotvu celého motivu. Hraj ho důrazně a rytmicky přesně.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Alan Silvestri – The Avengers OST (2012), The Avengers",
+    "tempoCandidate": {
+      "bpm": 119,
+      "confidence": "PROBABLE",
+      "note": "Tunebat 119, SongBPM 119/114"
+    },
+    "keyOriginal": "G dur",
+    "transposeToC": "+5 půltónů",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "6.",

@@ -614,6 +614,7 @@ button, select, input {
 
     .badge-hry { color: #38bdf8; background: rgba(56, 189, 248, 0.16); }
     .badge-filmy { color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+    .badge-klasika { color: #86efac; background: rgba(134, 239, 172, 0.16); }
     .badge-rock { color: #f87171; background: rgba(248, 113, 113, 0.16); }
     .badge-mine { color: #c4b5fd; background: rgba(167, 139, 250, 0.18); }
 
@@ -1595,4 +1596,10 @@ textarea.rec-input:not(.mono) { font-family: inherit; }
   .rec-paste .btn { min-width: 44px; }
   .rec-paste .rec-check, .rec-help summary { min-height: 44px; }
   .rec-paste .rec-input { min-height: 44px; }
+}
+
+.song-status {
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  opacity: 0.8;
 }

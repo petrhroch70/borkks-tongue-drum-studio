@@ -15,6 +15,18 @@
     }
   ],
   "tip": "Těžký riff na hlubokých jazycích 6., 1 a 2. Rychlé střídání 5–4 uprostřed hraj lehkým odrazem paliček.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Black Sabbath – Paranoid (1970), Iron Man",
+    "tempoCandidate": {
+      "bpm": 77,
+      "confidence": "PROBABLE",
+      "note": "GetSongBPM"
+    },
+    "keyOriginal": "e moll",
+    "transposeToC": "+5 půltónů (na a moll)",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "6.",

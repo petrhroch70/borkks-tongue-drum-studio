@@ -83,3 +83,18 @@ Soubor lze také načíst zpět do editoru tlačítkem „Načíst JSON“. Jád
    - **Environment variable:** `NODE_VERSION` = `22`
 4. V záložce **Custom domains** přidej `tonguedrum.berthroch.cz`. Doména `berthroch.cz` už je na Cloudflare, takže se DNS záznam vytvoří automaticky.
 5. Volitelně: pro soukromí webu zapni **Cloudflare Zero Trust → Access** a vytvoř aplikaci pro `tonguedrum.berthroch.cz` s pravidlem povolujícím vybrané e-maily. Bezplatný tarif pokrývá až 50 uživatelů.
+
+## Věrné skladby: stavy, tempo a převodník
+
+- **Stav kvality** (`status` ve skladbě): `verified_original`, `verified_arrangement`, `adapted_diatonic`, `needs_review`, `source_needed`, `blocked_instrument`, `blocked_rights`. Bez ověřeného stavu se u karty zobrazuje „Neověřeno vůči originálu“. Všech 14 původních skladeb je `needs_review` (noty z prvního návrhu nejsou ověřené).
+- **`reference`**: nahrávka, kandidát na tempo (`tempoCandidate`, jistota PROBABLE/UNKNOWN), původní tónina, transpozice. Kandidát na tempo se **nepřehrává**, dokud se tempo nezměří z nahrávky a neschválí.
+- **Délka tónu** = čas od úderu do dalšího úderu v dobách; pomlka je proto delší čekání za předchozím tónem (import `0`, `0:2`, `0 - -` ji započítá). Mřížka je 1/480 doby: trioly (1/3), 1/16 i 1/32 jsou povolené.
+- **`tempoMap`**: `[{ "beat": 0, "bpm": 75 }, { "beat": 8, "bpm": 194 }]` – přehrávač počítá délky tónů přes změny tempa. Bez ní platí konstantní `bpm`.
+- **`deviations`**: `{ beat, type: density|pitch|range, reason, approved }` – každá vědomá odchylka od originálu, ke schválení.
+- **Převodník** `tools/song_converter.py` (Python, `pip install mido`): z dodaného MIDI vytvoří JSON skladby. Nic nevymýšlí, bez podkladu skončí s výzvou. Tón mimo C dur nebo mimo rozsah E3–E5 zastaví převod; s `"adapt": true` / `"foldOctaves": true` se upraví a zapíše do `deviations`.
+
+  ```bash
+  python3 tools/song_converter.py podklad.mid --config nastaveni.json --out src/data/songs/ --prefix 18-
+  ```
+  Nastavení: `id`, `title`, `artist`, `category` (`hry|filmy|rock|klasika`), `difficulty`, `track`, `transpose`, `grid` (0.25 nebo 0.3333333), `foldOctaves`, `adapt`, `polyphony` (`highest|lowest`), `fromBeat`, `toBeat`, `recording`, `license`.
+- Ověření: `npm test` (časování, tempová mapa, pomlky, převodník), `npm run validate`.

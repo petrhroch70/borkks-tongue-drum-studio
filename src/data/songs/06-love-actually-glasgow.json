@@ -15,6 +15,18 @@
     }
   ],
   "tip": "Originál je v C dur a celá melodie se krásně rozlévá po střední a horní části bubnu. Ideální na hraní prsty.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Craig Armstrong – Love Actually OST (2003), Glasgow Love Theme",
+    "tempoCandidate": {
+      "bpm": 78,
+      "confidence": "PROBABLE",
+      "note": "zdroje 77–79; rubato, patří spíš do mapy tempa"
+    },
+    "keyOriginal": "A dur",
+    "transposeToC": "+3 půltóny",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "3",

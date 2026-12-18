@@ -15,6 +15,18 @@
     }
   ],
   "tip": "Tato melodie patří mezi nejvděčnější skladby pro tongue drum. Hraj zpěvně a plynule bez zbytečného tlumení.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Howard Shore – The Fellowship of the Ring OST (2001), Concerning Hobbits",
+    "tempoCandidate": {
+      "bpm": 104,
+      "confidence": "PROBABLE",
+      "note": "Tunebat/GetSongBPM; Hooktheory: úvod 103, sloka 108"
+    },
+    "keyOriginal": "D dur",
+    "transposeToC": "−2 půltóny",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "1",

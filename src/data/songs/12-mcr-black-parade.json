@@ -19,6 +19,18 @@
     }
   ],
   "tip": "Slavné 12tónové intro sedí na Shamann buben na tón přesně – využívá i nejvyšší jazyk 3° (E5) úplně nahoře vpravo!",
+  "status": "needs_review",
+  "reference": {
+    "recording": "My Chemical Romance – The Black Parade (2006), Welcome to the Black Parade",
+    "tempoCandidate": {
+      "bpm": 75,
+      "confidence": "PROBABLE",
+      "note": "začíná asi 75 BPM a přechází na asi 194 (pocitově 97) – vyžaduje mapu tempa"
+    },
+    "keyOriginal": "D dur",
+    "transposeToC": "−2 půltóny",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "1°",

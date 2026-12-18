@@ -62,10 +62,16 @@ t('jianpu: délky se kvantizují a trvání nad 4 se ořízne', () => {
   assert.deepEqual(durs(r), [2, 4, 0.25]);
   assert.ok(r.warnings.some((w) => /zaokrouhlen/.test(w)));
 });
-t('jianpu: pomlka 0 se vynechá a varuje; takty | se ignorují', () => {
+t('jianpu: pomlka 0 prodlouží předchozí tón (rytmus drží); takty | se ignorují', () => {
   const r = N.parse('1 2 | 0 3 | 4');
   assert.deepEqual(midis(r), [60, 62, 64, 65]);
+  assert.deepEqual(durs(r), [1, 2, 1, 1]);
   assert.ok(r.warnings.some((w) => /Pomlk/.test(w)));
+  assert.deepEqual(durs(N.parse('1 0:2 2')), [3, 1]);
+  assert.deepEqual(durs(N.parse('1 0 - - 2')), [4, 1]);
+  assert.deepEqual(durs(N.parse('0 0 1 2')), [1, 1]);
+  assert.ok(N.parse('0 1').warnings.some((w) => /začátku/.test(w)));
+  assert.deepEqual(durs(N.parse('1:4 0:4 0:4 2')), [12, 1]);
   assert.deepEqual(midis(N.parse('1|2|3')), [60, 62, 64]);
 });
 t('jianpu: posuvky před číslicí', () => {
@@ -224,7 +230,7 @@ t('fitToDrum: výstup projde validátorem skladeb (tokeny i délky)', () => {
   assert.ok(f.shift >= N.MIN_SHIFT && f.shift <= N.MAX_SHIFT);
   for (const x of f.notes) {
     assert.ok(schema.VALID_NOTES.has(x.note));
-    assert.ok(schema.NICE_DURATIONS.has(x.duration));
+    assert.ok(x.duration >= 0.25 && x.duration <= 16 && Math.abs(x.duration * 4 - Math.round(x.duration * 4)) < 1e-9);
   }
   assert.equal(f.exactCount + f.adjusted.length, 200);
 });

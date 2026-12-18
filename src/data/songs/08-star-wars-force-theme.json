@@ -15,6 +15,18 @@
     }
   ],
   "tip": "Začínáš přímo na velkém středovém jazyku 3. (E3). Dej mu silný, plný úhoz, aby zněl jako lesní roh.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "John Williams – Star Wars: A New Hope OST (1977), Binary Sunset (albová stopa)",
+    "tempoCandidate": {
+      "bpm": 64,
+      "confidence": "PROBABLE",
+      "note": "z not (Wookieepedia); filmová verze je rubato"
+    },
+    "keyOriginal": "c moll",
+    "transposeToC": "−3 půltóny (na a moll)",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "3.",

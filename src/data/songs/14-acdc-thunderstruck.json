@@ -19,6 +19,18 @@
     }
   ],
   "tip": "Levá ruka drží stálý základ 6. (A3), zatímco pravá ruka postupně stoupá po melodických tónéch 7., 1, 2, 3.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "AC/DC – The Razors Edge (1990), Thunderstruck",
+    "tempoCandidate": {
+      "bpm": 134,
+      "confidence": "PROBABLE",
+      "note": "SongBPM; 16tiny při tomto tempu jsou pro buben příliš hustá řada"
+    },
+    "keyOriginal": "neověřeno (možný mixolydický charakter)",
+    "transposeToC": "po poslechu",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "6.",

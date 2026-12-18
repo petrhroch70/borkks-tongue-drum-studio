@@ -15,6 +15,18 @@
     }
   ],
   "tip": "Střídej pravou paličku na tónu 3 a levou na hlubším 7. – získáš tím plynulý efekt hrací skříňky.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "Toby Fox – UNDERTALE Soundtrack (2015), Fallen Down (hlavní verze, ne Reprise)",
+    "tempoCandidate": {
+      "bpm": 110,
+      "confidence": "PROBABLE",
+      "note": "Tunebat/SongBPM"
+    },
+    "keyOriginal": "D dur",
+    "transposeToC": "−2 půltóny",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "3",

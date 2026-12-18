@@ -23,6 +23,18 @@
     }
   ],
   "tip": "Nech každý tón dlouho doznít a nespěchej. Hluboké basy 6. a 7. hraj měkčím úhozem do středu jazyku.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "C418 – Minecraft Volume Alpha (2011), stopa Sweden",
+    "tempoCandidate": {
+      "bpm": 88,
+      "confidence": "PROBABLE",
+      "note": "Tunebat; změřit z nahrávky"
+    },
+    "keyOriginal": "D dur",
+    "transposeToC": "−2 půltóny",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "5",

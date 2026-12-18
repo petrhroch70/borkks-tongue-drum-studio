@@ -15,6 +15,18 @@
     }
   ],
   "tip": "Skladba je přímo v originálním ladění C dur. Ve druhé polovině si pohlídej skok z tónu 6 na horní 1°.",
+  "status": "needs_review",
+  "reference": {
+    "recording": "DELTARUNE Chapter 1 OST (2018), Don't Forget",
+    "tempoCandidate": {
+      "bpm": 78,
+      "confidence": "PROBABLE",
+      "note": "deltarune.wiki; originál je přibližně o 30 centů rozladěný"
+    },
+    "keyOriginal": "B dur",
+    "transposeToC": "+1 půltón",
+    "sourceNotes": "Noty pocházejí z prvotního návrhu (Gemini) a nejsou ověřené vůči originální nahrávce."
+  },
   "notes": [
     {
       "note": "5",

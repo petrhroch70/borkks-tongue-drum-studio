@@ -249,7 +249,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     const meta: SongMeta = {
       title: typeof m.title === 'string' ? m.title : '',
       artist: typeof m.artist === 'string' ? m.artist : '',
-      category: (['hry', 'filmy', 'rock'] as const).includes(m.category as SongCategory) ? m.category : base.category,
+      category: (['hry', 'filmy', 'rock', 'klasika'] as const).includes(m.category as SongCategory) ? m.category : base.category,
       difficulty: ([1, 2, 3] as const).includes(m.difficulty as 1 | 2 | 3) ? m.difficulty : base.difficulty,
       key: m.key === 'A moll' ? 'A moll' : 'C dur',
       bpm: Number.isInteger(m.bpm) && (m.bpm as number) >= MIN_BPM && (m.bpm as number) <= MAX_BPM ? (m.bpm as number) : base.bpm,
