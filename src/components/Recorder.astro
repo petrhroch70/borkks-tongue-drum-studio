@@ -22,7 +22,7 @@ const fmt = (n: number) => String(n).replace('.', ',');
       <h2 class="head-font rec-h2">Uložené skladby (<span id="rec-count">0</span>)</h2>
       <div class="rec-row-actions">
         <button type="button" id="rec-new" class="btn btn-accent">+ Nová skladba</button>
-        <button type="button" id="rec-import" class="btn">📂 Načíst JSON</button>
+        <button type="button" id="rec-import" class="btn">Načíst JSON</button>
         <input type="file" id="rec-file" accept=".json,application/json" hidden />
       </div>
     </div>
@@ -51,7 +51,7 @@ const fmt = (n: number) => String(n).replace('.', ',');
     <div class="card ctrl-card rec-ctrl">
       <!-- Nahrávání z mikrofonu -->
       <div class="rec-panel">
-        <h2 class="head-font rec-h2">🎙️ Nahrát z&nbsp;bubnu</h2>
+        <h2 class="head-font rec-h2">Nahrát z&nbsp;bubnu</h2>
         <div class="rec-fields-row">
           <label class="rec-field rec-field-sm">
             <span class="rec-lbl">Tempo (BPM)</span>
@@ -68,7 +68,7 @@ const fmt = (n: number) => String(n).replace('.', ',');
           <button type="button" id="rec-stop" class="btn" disabled>■ Zastavit nahrávání</button>
         </div>
         <div class="mic-box rec-mic">
-          <span id="rec-mic-status" class="mic-status" aria-live="polite">🎙️ Mikrofon je vypnutý.</span>
+          <span id="rec-mic-status" class="mic-status" aria-live="polite">Mikrofon je vypnutý.</span>
           <div class="mic-bar" role="meter" aria-label="Hlasitost z mikrofonu" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="rec-meter">
             <div id="rec-meter-fill" class="mic-bar-fill"></div>
           </div>
@@ -99,7 +99,7 @@ const fmt = (n: number) => String(n).replace('.', ',');
             <button type="button" class="seg-btn rec-tap-btn" data-tap="replace" aria-pressed="true">Nahradit tón</button>
             <button type="button" class="seg-btn rec-tap-btn" data-tap="insert" aria-pressed="false">Vložit před</button>
           </div>
-          <button type="button" id="rec-del" class="btn rec-danger">🗑 Smazat tón</button>
+          <button type="button" id="rec-del" class="btn rec-danger">Smazat tón</button>
           <button type="button" id="rec-desel" class="btn">Zrušit výběr</button>
         </div>
       </div>
@@ -111,7 +111,7 @@ const fmt = (n: number) => String(n).replace('.', ',');
         <button type="button" id="rec-clear" class="btn rec-danger">Vymazat vše</button>
       </div>
       <div class="rec-row-actions">
-        <button type="button" id="rec-paste-open" class="btn" aria-expanded="false" aria-controls="rec-paste">📝 Vložit noty z&nbsp;textu</button>
+        <button type="button" id="rec-paste-open" class="btn" aria-expanded="false" aria-controls="rec-paste">Vložit noty z&nbsp;textu</button>
       </div>
     </div>
   </div>
@@ -211,9 +211,9 @@ const fmt = (n: number) => String(n).replace('.', ',');
     </div>
 
     <div class="rec-row-actions rec-save-row">
-      <button type="submit" id="rec-save" class="btn btn-accent">💾 Uložit do&nbsp;Mých skladeb</button>
+      <button type="submit" id="rec-save" class="btn btn-accent">Uložit do&nbsp;Mých skladeb</button>
       <button type="button" id="rec-download" class="btn">⬇ Stáhnout JSON</button>
-      <button type="button" id="rec-copy" class="btn">📋 Kopírovat JSON</button>
+      <button type="button" id="rec-copy" class="btn">Kopírovat JSON</button>
     </div>
     <div id="rec-msg" class="rec-msg" role="status" aria-live="polite"></div>
     <ul id="rec-errors" class="rec-errors" hidden></ul>

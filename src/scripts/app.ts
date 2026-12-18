@@ -190,7 +190,7 @@ function init(): void {
     },
     onHeard(match) {
       const status = $('mic-status');
-      status.textContent = '🎙️ Slyším tón: ';
+      status.textContent = 'Slyším tón: ';
       const b = document.createElement('b');
       b.textContent = `${match.tongue.token} (${match.tongue.czNote})`;
       status.appendChild(b);
@@ -218,29 +218,29 @@ function init(): void {
     updateMicButton();
     $('mic-bar-fill').style.width = '0%';
     if (message) $('mic-status').textContent = message;
-    else if (was) $('mic-status').textContent = '🎙️ Mikrofon vypnut';
+    else if (was) $('mic-status').textContent = 'Mikrofon vypnut';
   }
 
   async function startMic(): Promise<void> {
     if (mic.active) return;
     const status = $('mic-status');
-    status.textContent = '🎙️ Čekám na povolení mikrofonu…';
+    status.textContent = 'Čekám na povolení mikrofonu…';
     ensureAudio();
     const result = await mic.start();
     updateMicButton();
     switch (result) {
       case 'ok':
-        status.textContent = '🎙️ Naslouchám bubnu – udeř paličkou na zvýrazněný jazýček…';
+        status.textContent = 'Naslouchám bubnu – udeř paličkou na zvýrazněný jazýček…';
         break;
       case 'unsupported':
         status.textContent =
-          '⚠️ Mikrofon není v tomto prohlížeči dostupný (potřebuje https) – použij tlačítko „Další tón“ nebo mezerník.';
+          'Mikrofon není v tomto prohlížeči dostupný (potřebuje https) – použij tlačítko „Další tón“ nebo mezerník.';
         break;
       case 'denied':
-        status.textContent = '⚠️ Přístup k mikrofonu nebyl povolen – postupuj tlačítkem „Další tón“ nebo mezerníkem.';
+        status.textContent = 'Přístup k mikrofonu nebyl povolen – postupuj tlačítkem „Další tón“ nebo mezerníkem.';
         break;
       default:
-        status.textContent = '⚠️ Zvukový engine prohlížeče se nepodařilo spustit – použij tlačítko „Další tón“.';
+        status.textContent = 'Zvukový engine prohlížeče se nepodařilo spustit – použij tlačítko „Další tón“.';
     }
     // uživatel mezitím mohl opustit režim
     if (mic.active && (state.mode !== 'mic' || state.tab !== 'trainer')) stopMic();
@@ -534,7 +534,7 @@ function init(): void {
     const btn = $('btn-loop');
     btn.classList.toggle('is-on', state.loop);
     btn.setAttribute('aria-pressed', String(state.loop));
-    btn.textContent = state.loop ? '🔁 Smyčka: ZAP' : '🔁 Smyčka: VYP';
+    btn.textContent = state.loop ? 'Smyčka: ZAP' : 'Smyčka: VYP';
   }
 
   function updateMetroUI(): void {
@@ -727,7 +727,7 @@ function init(): void {
     }
 
     const cat = CATEGORY_LABELS[song.category] || CATEGORY_LABELS.hry;
-    const badge = isUser(song) ? `⭐ Moje skladby • ${cat.name}` : cat.badge;
+    const badge = isUser(song) ? `Moje skladby • ${cat.name}` : cat.badge;
     const stars = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
     $('trainer-meta').textContent = typo(
       `${badge} • ${song.artist} • ${song.key} • ${bpmLabel(song)} • ${stars}${statusNote(song) ? ` • ${statusNote(song)}` : ''}`
@@ -781,7 +781,7 @@ function init(): void {
     top.className = 'song-top';
     const badge = document.createElement('span');
     badge.className = 'badge badge-mine';
-    badge.textContent = '⭐ Moje skladby';
+    badge.textContent = 'Moje skladby';
     const stars = document.createElement('span');
     stars.className = 'stars';
     stars.title = `Obtížnost ${song.difficulty}/3`;
@@ -1063,7 +1063,7 @@ function init(): void {
       if (document.hidden) {
         syncWakeLock();
         stopPlayback();
-        if (mic.active) stopMic('🎙️ Mikrofon se vypnul, protože stránka je na pozadí.');
+        if (mic.active) stopMic('Mikrofon se vypnul, protože stránka je na pozadí.');
       }
     });
     window.addEventListener('popstate', applyLocation);

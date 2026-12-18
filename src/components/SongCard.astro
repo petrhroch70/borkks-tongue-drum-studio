@@ -11,6 +11,28 @@ const { song } = Astro.props;
 const stars = '★'.repeat(song.difficulty) + '☆'.repeat(3 - song.difficulty);
 const cat = CATEGORY_LABELS[song.category];
 const note = statusNote(song);
+
+// obrázek melodie: výška tónů z reálných not (index tónu na bubnu 0–14), délky = vodorovná osa
+const PITCH: Record<string, number> = {
+  '3.': 0, '4.': 1, '5.': 2, '6.': 3, '7.': 4,
+  '1': 5, '2': 6, '3': 7, '4': 8, '5': 9, '6': 10, '7': 11,
+  '1°': 12, '2°': 13, '3°': 14
+};
+const W = 160, H = 40, PAD = 4;
+const totalBeats = song.notes.reduce((a, n) => a + n.duration, 0) || 1;
+let at = 0;
+const idxs = song.notes.map((n) => PITCH[n.note] ?? 0);
+const lo = Math.min(...idxs);
+const hi = Math.max(...idxs);
+const span = Math.max(hi - lo, 4); // krátké rozpětí se nenatahuje na celou výšku
+const pts = song.notes.map((n, i) => {
+  const x = PAD + (at / totalBeats) * (W - 2 * PAD);
+  at += n.duration;
+  const y = H / 2 + ((lo + hi) / 2 - idxs[i]) * ((H - 2 * PAD) / span);
+  return { x: +x.toFixed(1), y: +y.toFixed(1) };
+});
+const contour = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ');
+const dots = pts.length <= 48 ? pts : [];
 const href = `${import.meta.env.BASE_URL}skladba/${song.slug}/`;
 ---
 
@@ -23,8 +45,13 @@ const href = `${import.meta.env.BASE_URL}skladba/${song.slug}/`;
 >
   <div class="song-top">
     <span class={`badge badge-${song.category}`}>{cat.badge}</span>
-    <span class="stars" title={`Obtížnost ${song.difficulty}/3`}>{stars}</span>
+    <span class="stars" title={`Obtížnost ${song.difficulty}/3`} aria-label={`Obtížnost ${song.difficulty} ze 3`}>{stars}</span>
   </div>
+
+  <svg class="song-contour" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+    <path d={contour} fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.55"></path>
+    {dots.map((p) => <circle cx={p.x} cy={p.y} r="1.7" fill="currentColor"></circle>)}
+  </svg>
 
   <h3 class="song-name">{typo(song.title)}</h3>
   <p class="song-author">{typo(song.artist)}</p>

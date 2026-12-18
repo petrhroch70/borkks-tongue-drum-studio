@@ -161,7 +161,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
       flashTongue(svg, match.tongue.token, 260);
       renderStrip();
       strip.scrollLeft = strip.scrollWidth;
-      say($('rec-mic-status'), `🎙️ Nahrávám – zapsáno ${plural(hits.length)}`);
+      say($('rec-mic-status'), `Nahrávám – zapsáno ${plural(hits.length)}`);
     }
   });
 
@@ -386,8 +386,8 @@ export function initRecorder(host: RecorderHost): RecorderApi {
       };
       actions.append(
         mk('▶ Hrát', '', () => host.openInTrainer(s.slug), 'Hrát v trenažéru'),
-        mk('✏️ Upravit', '', () => void editSong(s.slug), 'Upravit skladbu'),
-        mk('🗑 Smazat', 'rec-danger', () => void deleteSong(s.slug), 'Smazat skladbu')
+        mk('Upravit', '', () => void editSong(s.slug), 'Upravit skladbu'),
+        mk('Smazat', 'rec-danger', () => void deleteSong(s.slug), 'Smazat skladbu')
       );
       li.append(info, actions);
       list.appendChild(li);
@@ -533,7 +533,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     if (recState !== 'idle') return;
     const bpmNum = Number(el.bpm.value);
     if (!Number.isInteger(bpmNum) || bpmNum < MIN_BPM || bpmNum > MAX_BPM) {
-      say($('rec-mic-status'), `⚠️ Tempo musí být celé číslo ${MIN_BPM}–${MAX_BPM}.`);
+      say($('rec-mic-status'), `Tempo musí být celé číslo ${MIN_BPM}–${MAX_BPM}.`);
       el.bpm.focus();
       return;
     }
@@ -543,7 +543,7 @@ export function initRecorder(host: RecorderHost): RecorderApi {
       if (!ok) return;
     }
     const status = $('rec-mic-status');
-    say(status, '🎙️ Čekám na povolení mikrofonu…');
+    say(status, 'Čekám na povolení mikrofonu…');
     ensureAudio();
     recState = 'countin'; // zablokuje dvojí spuštění během čekání na povolení
     updateUI();
@@ -559,10 +559,10 @@ export function initRecorder(host: RecorderHost): RecorderApi {
       say(
         status,
         result === 'denied'
-          ? '⚠️ Přístup k mikrofonu nebyl povolen. Tóny můžeš zadávat klepáním na jazyky na displeji.'
+          ? 'Přístup k mikrofonu nebyl povolen. Tóny můžeš zadávat klepáním na jazyky na displeji.'
           : result === 'unsupported'
-            ? '⚠️ Mikrofon není v tomto prohlížeči dostupný (potřebuje https). Tóny můžeš zadávat klepáním na jazyky na displeji.'
-            : '⚠️ Zvukový engine prohlížeče se nepodařilo spustit. Tóny můžeš zadávat klepáním na jazyky na displeji.'
+            ? 'Mikrofon není v tomto prohlížeči dostupný (potřebuje https). Tóny můžeš zadávat klepáním na jazyky na displeji.'
+            : 'Zvukový engine prohlížeče se nepodařilo spustit. Tóny můžeš zadávat klepáním na jazyky na displeji.'
       );
       say($('rec-stage'), 'Mikrofon nejde použít – klepej na jazyky a přidávej tóny ručně.');
       return;
@@ -578,12 +578,12 @@ export function initRecorder(host: RecorderHost): RecorderApi {
       hits = [];
       $('rec-countin').classList.add('hidden');
       say($('rec-stage'), 'Nahrávám – hraj na buben!');
-      say(status, '🎙️ Nahrávám – udeř do bubnu, zapíšu každý tón.');
+      say(status, 'Nahrávám – udeř do bubnu, zapíšu každý tón.');
       renderStrip();
       updateUI();
     };
     if ($<HTMLInputElement>('rec-countin-on').checked) {
-      say(status, '🎙️ Odpočet…');
+      say(status, 'Odpočet…');
       for (let i = 0; i < 4; i++) {
         timers.push(
           window.setTimeout(() => {
@@ -614,10 +614,10 @@ export function initRecorder(host: RecorderHost): RecorderApi {
     if (wasRecording && got.length > 0) {
       const converted = onsetsToNotes(got, bpm).map((n) => ({ note: n.note as NoteToken, duration: n.duration }));
       commit(converted, -1);
-      say($('rec-mic-status'), `🎙️ Hotovo – zapsáno ${plural(converted.length)}. Délky jsem zaokrouhlil na doby; uprav je níže.`);
+      say($('rec-mic-status'), `Hotovo – zapsáno ${plural(converted.length)}. Délky jsem zaokrouhlil na doby; uprav je níže.`);
       say($('rec-stage'), 'Nahrávka je v pásu. Zkontroluj ji přehráním.');
     } else {
-      say($('rec-mic-status'), wasRecording ? '🎙️ Nic jsem neslyšel – zkus hrát blíž k mikrofonu a hlasitěji.' : '🎙️ Mikrofon je vypnutý.');
+      say($('rec-mic-status'), wasRecording ? 'Nic jsem neslyšel – zkus hrát blíž k mikrofonu a hlasitěji.' : 'Mikrofon je vypnutý.');
       renderStrip();
       updateUI();
     }

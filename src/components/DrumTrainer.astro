@@ -26,14 +26,14 @@ const base = import.meta.env.BASE_URL;
       </p>
     </div>
     <div class="banner-actions">
-      <a href={`${base}#ucebnice`} id="btn-go-textbook" class="btn btn-accent" data-tab-link="textbook">📖 Prvních 5&nbsp;minut s&nbsp;bubnem</a>
+      <a href={`${base}#ucebnice`} id="btn-go-textbook" class="btn btn-accent" data-tab-link="textbook">Prvních 5&nbsp;minut s&nbsp;bubnem</a>
       <button type="button" id="btn-close-banner" class="btn btn-close" aria-label="Skrýt uvítání">✕</button>
     </div>
   </div>
 
   <div class="trainer-head">
     <div class="trainer-title-box">
-      <a href={`${base}#katalog`} id="btn-back-catalog" class="btn code-accent" data-tab-link="catalog">🎵 Všech {songs.length}&nbsp;skladeb</a>
+      <a href={`${base}#katalog`} id="btn-back-catalog" class="btn code-accent" data-tab-link="catalog">Všech {songs.length}&nbsp;skladeb</a>
       <div class="trainer-title-wrap">
         <div id="trainer-meta" class="trainer-sub"></div>
         <h2 id="trainer-title" class="head-font trainer-h1"></h2>
@@ -61,8 +61,8 @@ const base = import.meta.env.BASE_URL;
     </button>
 
     <div class="seg-box" role="group" aria-label="Zvuk syntezátoru">
-      <button type="button" data-timbre="mallet" class="seg-btn timbre-btn" aria-pressed="true">🥁 Paličky</button>
-      <button type="button" data-timbre="finger" class="seg-btn timbre-btn" aria-pressed="false">✋ Prsty</button>
+      <button type="button" data-timbre="mallet" class="seg-btn timbre-btn" aria-pressed="true">Paličky</button>
+      <button type="button" data-timbre="finger" class="seg-btn timbre-btn" aria-pressed="false">Prsty</button>
     </div>
 
     <button type="button" id="btn-mastered" class="btn toolbar-btn" aria-pressed="false">☆ Zvládnuto</button>
@@ -93,10 +93,10 @@ const base = import.meta.env.BASE_URL;
     <div class="card ctrl-card">
       <div>
         <div class="modes-grid" role="group" aria-label="Režim">
-          <button type="button" data-mode="conductor" class="btn mode-btn" aria-pressed="true">🥁 Vizuální dirigent</button>
-          <button type="button" data-mode="mic" class="btn mode-btn" aria-pressed="false">🎙️ Naslouchat bubnu</button>
-          <button type="button" data-mode="unison" class="btn mode-btn" aria-pressed="false">🎧 Poslech</button>
-          <button type="button" data-mode="travel" class="btn mode-btn" aria-pressed="false">✈️ Na cesty</button>
+          <button type="button" data-mode="conductor" class="btn mode-btn" aria-pressed="true">Vizuální dirigent</button>
+          <button type="button" data-mode="mic" class="btn mode-btn" aria-pressed="false">Naslouchat bubnu</button>
+          <button type="button" data-mode="unison" class="btn mode-btn" aria-pressed="false">Poslech</button>
+          <button type="button" data-mode="travel" class="btn mode-btn" aria-pressed="false">Na cesty</button>
         </div>
         <p id="mode-info" class="mode-info"></p>
       </div>
@@ -104,7 +104,7 @@ const base = import.meta.env.BASE_URL;
       <div class="hud-cards">
         <div class="hud-col">
           <div class="hud-top">
-            <span class="hud-lbl">TEĎ UDEŘ:</span>
+            <span class="hud-lbl">Teď udeř</span>
             <span id="hud-hand" class="hand-pill hp-s">Střed</span>
           </div>
           <div class="hud-val-row">
@@ -118,7 +118,7 @@ const base = import.meta.env.BASE_URL;
 
         <div class="hud-col">
           <div class="hud-top">
-            <span class="hud-lbl">DALŠÍ:</span>
+            <span class="hud-lbl">Další</span>
             <span id="hud-next-hand" class="hand-pill hp-l">L palička</span>
           </div>
           <div class="hud-val-row">
@@ -132,7 +132,7 @@ const base = import.meta.env.BASE_URL;
       <!-- Panel mikrofonu (aktivní v režimu Naslouchat bubnu) -->
       <div id="mic-box" class="mic-box hidden">
         <div class="mic-top">
-          <span id="mic-status" class="mic-status" aria-live="polite">🎙️ Mikrofon připraven – klepni na Zapnout</span>
+          <span id="mic-status" class="mic-status" aria-live="polite">Mikrofon připraven – klepni na Zapnout</span>
           <div class="mic-actions">
             <button type="button" id="btn-mic-toggle" class="btn btn-accent">Zapnout mikrofon</button>
             <button type="button" id="btn-mic-next" class="btn">Další tón →</button>
@@ -151,7 +151,7 @@ const base = import.meta.env.BASE_URL;
       <div class="transport">
         <button type="button" id="btn-play" class="btn btn-accent btn-play">▶ Spustit</button>
         <button type="button" id="btn-stop" class="btn">■ Stop</button>
-        <button type="button" id="btn-loop" class="btn" title="Opakuje skladbu pořád dokola">🔁 Smyčka: ZAP</button>
+        <button type="button" id="btn-loop" class="btn" title="Opakuje skladbu pořád dokola">Smyčka: ZAP</button>
         <button type="button" id="btn-metro" class="btn" aria-pressed="false" title="Jemné tikání do rytmu">⏱ Metronom</button>
 
         <div class="speed-box" role="group" aria-label="Tempo">
@@ -172,7 +172,7 @@ const base = import.meta.env.BASE_URL;
       </div>
 
       <div class="tip-box">
-        <strong>💡 Tip pro hru na skutečný buben:</strong>
+        <strong>Tip pro hru na skutečný buben:</strong>
         <p id="trainer-tip"></p>
       </div>
     </div>
@@ -181,7 +181,7 @@ const base = import.meta.env.BASE_URL;
   <!-- Video a pasáže skladby -->
   <div class="card yt-section">
     <div class="yt-head">
-      <h2 class="head-font">🎬 Video průvodce a&nbsp;originální skladba</h2>
+      <h2 class="head-font">Video průvodce a&nbsp;originální skladba</h2>
       <a id="yt-search-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-accent">
         Otevřít tutoriály a&nbsp;covery na YouTube ↗
       </a>

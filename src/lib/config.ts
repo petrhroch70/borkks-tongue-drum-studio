@@ -13,8 +13,8 @@ export const SKIN_IDS = ['gaming', 'minecraft', 'ozzy', 'astral'] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 
 export const SKIN_BANNERS: Record<SkinId, string> = {
-  gaming: `🎮 GAMING ARENA • ${BIRTHDAY_TEXT}`,
-  minecraft: `⛏️ MINECRAFT CRAFT • ${BIRTHDAY_TEXT}`,
-  ozzy: `🦇 NÁVŠTĚVA U OZZYHO • ${BIRTHDAY_TEXT}`,
-  astral: `✨ ASTRAL STEEL • ${BIRTHDAY_TEXT}`
+  gaming: BIRTHDAY_TEXT,
+  minecraft: BIRTHDAY_TEXT,
+  ozzy: BIRTHDAY_TEXT,
+  astral: BIRTHDAY_TEXT
 };
