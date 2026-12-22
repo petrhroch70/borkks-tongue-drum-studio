@@ -1,0 +1,10 @@
+# Konfigurace Cloudflare Pages (web a Functions ve functions/). Sestavení nastavuje administrace: npm run build, výstup dist.
+name = "tonguedrum-berthroch"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tonguedrum"
+database_id = "a1e07f94-dc21-4f68-b64c-b9b2a8ca5b34"
+migrations_dir = "migrations"

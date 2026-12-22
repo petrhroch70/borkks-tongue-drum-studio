@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tonguedrum-v4';
+const CACHE_NAME = 'tonguedrum-v5';
 const CORE_ASSETS = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -32,6 +32,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // YouTube a další se nikdy nekešují
+  if (url.pathname.startsWith('/api/')) return; // účty a postup vždy ze sítě, nikdy z keše
 
   const store = (res) => {
     if (res && res.status === 200) {

@@ -3,3 +3,6 @@ dist/
 node_modules/
 .DS_Store
 reference-gemini.html
+.wrangler/
+__pycache__/
+*.pyc

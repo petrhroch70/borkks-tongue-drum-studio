@@ -16,6 +16,7 @@ pip install mido     # pro testy převodníku
 npm run dev          # http://localhost:4321
 npm run validate
 npm test
+npm run test:ucty
 npm run build
 ```
 
@@ -25,6 +26,7 @@ npm run build
 - Noty nepiš z paměti, podkladem je dodané MIDI nebo MusicXML.
 - Buben má jen 15 tónů C dur, E3–E5. Odchylky zapisuj do `deviations`.
 - Aplikaci používá dítě: žádný e-mail ani skutečné jméno.
+- Ostrou databázi účtů měň jen se souhlasem Petra.
 
 ## Postup práce
 
