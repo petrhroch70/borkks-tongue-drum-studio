@@ -4,6 +4,7 @@ import Catalog from './Catalog.astro';
 import Textbook from './Textbook.astro';
 import Recorder from './Recorder.astro';
 import DrumDefs from './DrumDefs.astro';
+import Account from './Account.astro';
 import { getAllSongs } from '../lib/songs';
 import { WARMUPS } from '../lib/warmups';
 
@@ -29,6 +30,7 @@ const payload = JSON.stringify({
 <Catalog songs={songs} />
 <Textbook firstSong={songs[0]} />
 <Recorder />
+<Account />
 
 <script type="application/json" id="app-data" set:html={payload} />
 <script>

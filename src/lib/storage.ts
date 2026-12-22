@@ -17,7 +17,10 @@ export const KEYS = {
   mastered: 'td_mastered',
   hideBanner: 'td_hide_banner',
   userSongs: 'td_user_songs',
-  recDraft: 'td_rec_draft'
+  recDraft: 'td_rec_draft',
+  syncUser: 'td_sync_user',
+  syncBase: 'td_sync_base',
+  settingsAt: 'td_settings_at'
 } as const;
 
 export function getItem(key: string, fallback: string): string {
@@ -31,12 +34,28 @@ export function getItem(key: string, fallback: string): string {
   return m !== undefined ? m : fallback;
 }
 
+/** Posluchači změn uloženého postupu (synchronizace s účtem). */
+const listeners = new Set<(key: string) => void>();
+export function onStorageChange(fn: (key: string) => void): void {
+  listeners.add(fn);
+}
+
 export function setItem(key: string, value: string): void {
   mem.set(key, value);
   try {
     window.localStorage.setItem(key, value);
   } catch {
     /* zůstává jen v paměti */
+  }
+  listeners.forEach((fn) => fn(key));
+}
+
+export function removeItem(key: string): void {
+  mem.delete(key);
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* úložiště nedostupné */
   }
 }
 

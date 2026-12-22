@@ -10,7 +10,8 @@
     "validate": "node scripts/validate-songs.mjs",
     "typecheck": "tsc --noEmit",
     "check:youtube": "node scripts/check-youtube.mjs",
-    "test": "node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs && node scripts/test-timeline.mjs && python3 scripts/test_converter.py"
+    "test": "node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs && node scripts/test-timeline.mjs && node scripts/test-account.mjs && python3 scripts/test_converter.py",
+    "test:ucty": "node scripts/test-account-e2e.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

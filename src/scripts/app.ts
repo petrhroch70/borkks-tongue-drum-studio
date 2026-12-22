@@ -14,6 +14,7 @@ import type { Song } from '../lib/songs';
 import { bpmLabel, statusNote } from '../lib/songMeta';
 import { flashTongue as flashIn, findNode as findIn } from './drumDom';
 import { initRecorder, type RecorderApi } from './recorder';
+import { initAccount } from './account';
 
 type Mode = 'conductor' | 'mic' | 'unison' | 'travel';
 type Tab = 'trainer' | 'catalog' | 'textbook' | 'recorder';
@@ -1103,6 +1104,7 @@ function init(): void {
   bind();
 
   showTab(tabFromHash(location.hash));
+  void initAccount({ isPractising: () => (player.busy || mic.active) && !document.hidden });
 }
 
 try {

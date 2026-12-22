@@ -39,6 +39,11 @@ const base = import.meta.env.BASE_URL;
       </a>
     </nav>
 
+    <button type="button" class="btn account-btn" id="btn-account" aria-haspopup="dialog" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"></circle><path d="M4.8 19.5c1-3.6 3.8-5.4 7.2-5.4s6.2 1.8 7.2 5.4"></path></svg>
+      <span id="account-label">Přihlásit</span>
+    </button>
+
     <div class="skin-bar" role="group" aria-label="Vzhled aplikace">
       <button type="button" data-skin-btn="gaming" class="btn skin-btn" title="Gaming Neon" aria-label="Vzhled Gaming" aria-pressed="false"><span class="skin-dot" aria-hidden="true"></span><span class="skin-txt">Gaming</span></button>
       <button type="button" data-skin-btn="minecraft" class="btn skin-btn" title="Minecraft Craft" aria-label="Vzhled Minecraft" aria-pressed="false"><span class="skin-dot" aria-hidden="true"></span><span class="skin-txt">Minecraft</span></button>

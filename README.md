@@ -73,6 +73,23 @@ V záložce „Moje skladby“ můžeš skladbu nahrát z bubnu (mikrofon) nebo 
 
 Soubor lze také načíst zpět do editoru tlačítkem „Načíst JSON“. Jádro editoru (kvantizace, vrácení změn, slug, validace) je v `src/lib` a testuje se příkazem `node scripts/test-recorder-core.mjs`.
 
+## Účty hráčů
+
+Nepovinné. Bez účtu aplikace funguje stejně, postup zůstává v zařízení. S účtem se zvládnuté skladby, vlastní skladby, nastavení a doba cvičení ukládají na server.
+
+- **Server:** `functions/api/*` (Cloudflare Pages Functions), databáze D1 `tonguedrum`, vazba `DB` ve `wrangler.toml`, schéma `migrations/0001_ucty.sql`.
+- **Klient:** `src/scripts/account.ts`, `src/lib/account.ts`, slučování postupu `src/lib/progressMerge.mjs`.
+- **Soukromí:** jen přezdívka. Heslo prohlížeč neopustí, server dostane klíč odvozený z hesla (PBKDF2, 600 000 iterací) a uloží jeho osolený otisk. Zapomenuté heslo nejde obnovit.
+- **Registrace** jen na pozvánku z tabulky `invites`.
+- **Zapnutí:** dokud v databázi nejsou tabulky, tlačítko Přihlásit se neukáže.
+
+  ```bash
+  npx wrangler d1 migrations apply tonguedrum --remote
+  npx wrangler d1 execute tonguedrum --remote --command "INSERT INTO invites (code, uses_left, note) VALUES ('VYMYSLI-KOD', 1, 'pro koho')"
+  ```
+- **Místně:** `npm run build`, potom `npx wrangler d1 migrations apply tonguedrum --local` a `npx wrangler pages dev`.
+- **Testy:** `node scripts/test-account.mjs` (slučování), `npm run test:ucty` (server proti databázi v paměti).
+
 ## Nasazení (GitHub → Cloudflare)
 
 1. Kód je v GitHub repozitáři (klidně soukromém). Workflow `.github/workflows/validate-songs.yml` při každém pushi a pull requestu do `main` ověří skladby a sestaví web.
