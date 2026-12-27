@@ -1,6 +1,6 @@
 [package]
 name = "borkks-tongue-drum-studio"
-version = "2.0.0"
+version = "2.1.0"
 description = "BORKK'S TONGUE DRUM STUDIO — Interactive 15-note Shamann 14-inch C-Major Tongue Drum Studio"
 authors = ["Borkk"]
 edition = "2021"

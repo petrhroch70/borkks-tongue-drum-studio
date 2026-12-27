@@ -2,6 +2,17 @@
 
 Všechny významné změny v **BORKK'S TONGUE DRUM STUDIO**.
 
+## [2.1.0] - 2026-12-27
+
+### Přidáno
+- Výukový režim ve stylu **„Hudebního Duolinga“** (`LearnView`): výchozí obrazovka **Moje Cesta** s motivační lištou (zlaté hvězdy, Streak, XP, hodnost, tlačítko *Pokračovat v lekci #N*) a 5 tematickými kapitolami.
+- **20 ručně aranžovaných lekcí** v 5 kapitolách přesně pro 15 tónů Shamann 14″ C dur (`curriculumLibrary.ts`), včetně 1-větných tipů učitele s L/P střídáním paliček a **souzvuků oběma paličkami (2 jazýčky najednou)** v Kapitole 4 (*Tetris*, *Labutí jezero*, *Carol of the Bells*, *Drunken Sailor*).
+- Celoobrazovkové 3-krokové pódium (*1. Poslechni* → *2. Krok za krokem* se zlatými pulzujícími bublinami nad cílovými jazýčky → *3. Výzva v tempu 3 ★* s odpočtem `3-2-1-TEĎ!`, prstenci, komby a oslavnou kartou) a kompaktní šuplík `⚙ Možnosti`.
+- Automatický Vitest test integrity všech 20 lekcí (`curriculum.test.ts`) + 100 % CZ/EN parita.
+
+### Opraveno a vylepšeno
+- Audio engine (`TongueDrumEngine`): přepnutí `AudioContext` na `latencyHint: 'balanced'` a důsledná inicializace `gain.value = 0` před všemi obálkami proti praskání zvuku na noteboocích a mobilech.
+
 ## [2.0.0] - 2026-12-27
 
 ### Přidáno

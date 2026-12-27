@@ -5,7 +5,7 @@ fn get_runtime_info() -> serde_json::Value {
     serde_json::json!({
         "platform": std::env::consts::OS,
         "arch": std::env::consts::ARCH,
-        "version": "2.0.0",
+        "version": "2.1.0",
         "app": "BORKK'S TONGUE DRUM STUDIO"
     })
 }
