@@ -1,117 +1,118 @@
-# Tongue Drum Studio (`tonguedrum.berthroch.cz`)
+# BORKK'S TONGUE DRUM STUDIO
 
-Interaktivní výuková webová aplikace pro ocelový tongue drum Shamann 14" (15 tónů, C dur, rozsah E3–E5, 440 Hz). Skladby se přehrávají v prohlížeči, mají kapitoly s časovými značkami a odkaz na video na YouTube.
+[![Live Web PWA](https://img.shields.io/badge/web-tonguedrum.berthroch.cz-22d3ee?style=flat-square)](https://tonguedrum.berthroch.cz/)
+[![CI](https://img.shields.io/github/actions/workflow/status/petrhroch70/borkks-tongue-drum-studio/validate-songs.yml?branch=main&label=CI&style=flat-square)](https://github.com/petrhroch70/borkks-tongue-drum-studio/actions/workflows/validate-songs.yml)
+[![Release](https://img.shields.io/github/v/release/petrhroch70/borkks-tongue-drum-studio?label=Windows%20.exe&color=10b981&style=flat-square)](https://github.com/petrhroch70/borkks-tongue-drum-studio/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-a855f7?style=flat-square)](LICENSE)
 
-## Lokální vývoj
+Interaktivní výukové a herní studio pro **15tónový ocelový tongue drum Shamann 14″ C dur** (`E3–E5`, ladění `440 Hz` / `432 Hz`). Běží jako blesková **webová PWA** i jako nativní **Windows aplikace (`.exe` / `.msi`)** postavená na Tauri v2.
 
-Požadavky: Node.js 22 (verze je v souboru `.nvmrc`).
+> **English summary:** Interactive learning studio and arcade trainer for the **15-note Shamann 14″ C-Major steel tongue drum** (`E3–E5`). Includes a physics-based modal steel audio engine (`−1 dB` hard limiter + True-Bypass spatial reverb), optional custom real-drum sample import, real-time NSDF microphone pitch detection for playing your physical drum with mallets, 100% CZ/EN localization, offline PWA support, and native Windows `.exe`/`.msi` installers.
+
+---
+
+## Rychlý start / Ke stažení
+
+- **Web (PWA, funguje i offline):** [https://tonguedrum.berthroch.cz/](https://tonguedrum.berthroch.cz/)
+- **Windows desktop instalátor (`.exe` / `.msi`):** [GitHub Releases (Latest)](https://github.com/petrhroch70/borkks-tongue-drum-studio/releases/latest)
+
+---
+
+## Hlavní funkce
+
+- **Realistický zvuk ocelového bubnu (`TongueDrumEngine`):**
+  - 8-složkový fyzikální modální model ocelového jazyka (dvojitý rezonanční základ s přirozeným *beatingem*, oktávový podtón se *swellem*, Euler-Bernoulli mód `2,756×`, Helmholtzova dutinová rezonance kotle, ráz gumové paličky, sympatická rezonance ostatních jazýčků a body EQ).
+  - 3 akustické profily: **Paličky** (*Mallet*), **Prsty** (*Finger*), **Handpan** (*Ethereal*).
+  - **True-Bypass Space Reverb** (časné odrazy + *Pokoj / Sál / Chrám*) a **povinný tvrdý limiter `−1 dB`**.
+  - Možnost nahrát **vlastní reálné `.wav`/`.ogg`/`.mp3` údery** pro jednotlivé jazýčky konkrétního fyzického kusu (uloženo offline v IndexedDB).
+- **Živý poslech fyzického bubnu (`MicPitchEngine`):**
+  - NSDF (McLeod) detekce výšky tónu `140–720 Hz` s výběrem mikrofonu, šumovou bránou, tolerancí v centech, oktávovou ochranou a kompenzací latence.
+- **5 obrazovek:**
+  1. **HRÁT:** Interaktivní mapa Shamann 14″ (myš, multidotyk i 15 kláves PC klávesnice), zrcadlení L/P strany, 4 režimy popisků, 4 ornamenty, metronom a živá ladička.
+  2. **VÝUKA:** Katalog 20 skladeb + rozcvičky + vlastní skladby. Režimy **Arkáda** (`3-2-1-GO`, approach prstence na jazýčcích, `PERFECT/GREAT/GOOD/MISS`, komba, 0–3 zlaté hvězdy, XP), **Trénink** (Wait Mode, tempo `40–120 %`, A–B smyčka), **Ukázka** a **Dirigent**.
+  3. **UČEBNICE:** Prvních 5 minut se Shamann 14″, 3 rozcvičky na 1 klik, 6 XP misí a ověřené odkazy na video tutoriály.
+  4. **MOJE SKLADBY:** Nahrávač z mikrofonu/displeje, Undo/Redo, textový import not s auto-transpozicí do C dur a **AI Generátor (JSON)** s živou validací (`AI_SONG_PROMPT.md`).
+  5. **PROFIL:** Lokální profily bez e-mailu a skutečného jména (výchozí **Borkk**), neonové akcenty, 6 hodností, Streak, Daily Spark a JSON záloha.
+- **100 % CZ / EN lokalizace** s automatickým testem parity klíčů (`localesParity.test.ts`).
+
+---
+
+## Tónová mapa nástroje (Shamann 14″, 15 tónů C dur)
+
+| Oktáva | Tokeny (tón / frekvence při 440 Hz) |
+|---|---|
+| **Spodní (střed + basy)** | `3.` (E3 · 164,81 Hz — *střed*), `4.` (F3), `5.` (G3), `6.` (A3), `7.` (H3) |
+| **Střední** | `1` (C4), `2` (D4), `3` (E4), `4` (F4), `5` (G4), `6` (A4), `7` (H4) |
+| **Horní** | `1°` (C5), `2°` (D5), `3°` (E5 · 659,25 Hz) |
+
+Ovládání na PC klávesnici:
+- **Levá ruka:** `Z` (`4.`), `A` (`6.`), `S` (`1`), `D` (`3`), `F` (`5`), `W` (`7`), `E` (`2°`)
+- **Střed (`3.`):** `Mezerník`
+- **Pravá ruka:** `M` (`5.`), `L` (`7.`), `K` (`2`), `J` (`4`), `H` (`6`), `O` (`1°`), `I` (`3°`)
+
+---
+
+## Architektura
+
+```text
+src/
+├── core/                  # Čisté doménové jádro bez závislosti na Reactu
+│   ├── audio/             # TongueDrumEngine (modal + limiter -1 dB) + CustomSampleBank
+│   ├── config/            # Nastavení, klávesová mapa a distribuční odkazy
+│   ├── gamification/      # XP, 6 hodností, Streak, Daily Spark, akademické mise
+│   ├── learn/             # Časování (tempoMap), hodnocení přesnosti, hvězdy
+│   ├── pitch/             # MicPitchEngine (NSDF 140–720 Hz)
+│   ├── runtime/           # DrumStudioRuntime (fasáda mezi jádrem a UI)
+│   ├── storage/           # StorageAdapter (localStorage + migrace v1) + desktopBridge
+│   └── __tests__/         # Vitest testy (CZ/EN parita, audio, pitch, learn, gamification)
+├── components/            # Sdílené UI (Header, TongueDrumCanvas, SettingsModal, HelpTooltip…)
+├── features/              # 5 obrazovek: play, learn, guide, create, profile
+├── data/songs/            # 20 skladeb v JSON schématu (validováno v CI)
+├── lib/                   # Sdílené moduly (drumConfig, songSchema, timeline, notationImport…)
+├── locales/               # cs.json, en.json (100 % parita klíčů)
+└── store/                 # Zustand stavy (useStudioStore, useProfileStore)
+src-tauri/                 # Tauri v2 obal pro Windows (.exe / .msi)
+functions/                 # Volitelné Cloudflare Pages Functions (D1 účty, ve výchozím stavu vypnuté)
+tools/song_converter.py    # Převodník MIDI → JSON
+```
+
+---
+
+## Lokální vývoj a testy
+
+Požadavky: **Node.js 22** (viz `.nvmrc`). Pro Python test převodníku navíc `pip install mido`.
 
 ```bash
-npm ci              # instalace závislostí podle package-lock.json
-npm run dev         # vývojový server na http://localhost:4321
-npm run validate    # kontrola všech skladeb v src/data/songs/
-npm run build       # validace + produkční sestavení do dist/
+npm ci                # instalace závislostí
+npm run dev           # vývojový server na http://localhost:4321
+npm run typecheck     # TypeScript (strict) kontrola
+npm run validate      # validace všech skladeb v src/data/songs/
+npm run test:unit     # Vitest testy (včetně CZ/EN parity)
+npm test              # kompletní sada testů (Vitest + jádro + převodník)
+npm run test:ucty     # e2e testy serveru účtů proti SQLite v paměti
+npm run build         # validace + produkční build do dist/
 ```
 
-Volitelně lze spustit `node scripts/check-youtube.mjs`, které ověří, zda jsou videa z `youtubeId` dostupná. Chyby sítě jen vypíšou varování, nezastaví běh (při `STRICT=1` skončí s chybovým kódem).
+### Sestavení Windows aplikace (Tauri v2)
 
-## Přidání skladby
-
-Každá skladba je jeden soubor `NN-nazev-skladby.json` ve složce `src/data/songs/`. Slug musí odpovídat názvu souboru bez prefixu `NN-` a přípony `.json`.
-
-```json
-{
-  "slug": "ukazka-skladby",
-  "title": "Ukázková skladba",
-  "artist": "Autor / zdroj",
-  "category": "hry",
-  "difficulty": 1,
-  "key": "C dur",
-  "bpm": 90,
-  "youtubeId": "",
-  "youtubeSearch": "hledaný dotaz na YouTube",
-  "chapters": [
-    { "time": 0, "label": "Úvod" },
-    { "time": 30, "label": "Hlavní motiv" }
-  ],
-  "tip": "Krátký praktický tip, jak pasáž zahrát.",
-  "notes": [
-    { "note": "1", "duration": 1 },
-    { "note": "3", "duration": 1 },
-    { "note": "5", "duration": 2 },
-    { "note": "3.", "duration": 0.5 }
-  ]
-}
+```bash
+npm run tauri:build
 ```
 
-Pravidla pro pole:
+Automatický build a publikace instalátorů (`.exe` a `.msi`) do GitHub Releases probíhá přes workflow `.github/workflows/build-windows.yml` při vytvoření tagu `v*` (nebo ručním spuštěním v záložce Actions).
 
-- `category`: `hry`, `filmy` nebo `rock`; `difficulty`: 1, 2 nebo 3.
-- `bpm`: celé číslo 40–200.
-- `youtubeId`: prázdný řetězec, nebo přesně 11 znaků `A–Z a–z 0–9 _ -`.
-- `chapters`: časy v sekundách (číslo ≥ 0), vzestupně seřazené, každá kapitola s neprázdným `label`.
-- `notes[].note`: pouze tokeny níže. `notes[].duration`: délka v dobách (beats), kladné číslo; obvyklé hodnoty jsou 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4. Jiné hodnoty validátor jen označí jako varování.
+### Přidávání skladeb
 
-Povolené tokeny tónů (bez půltónů):
+1. Každá skladba je soubor `NN-nazev-skladby.json` ve složce `src/data/songs/`.
+2. Pravidla formátu vynucuje `src/lib/songSchema.mjs` a kontroluje `npm run validate`.
+3. Šablona pro návrh skladeb pomocí AI je v [AI_SONG_PROMPT.md](AI_SONG_PROMPT.md), převodník MIDI → JSON v `tools/song_converter.py`.
 
-- spodní oktáva: `3.` `4.` `5.` `6.` `7.`
-- střední oktáva: `1` `2` `3` `4` `5` `6` `7`
-- horní oktáva: `1°` `2°` `3°`
+---
 
-Šablona pro generování skladeb pomocí AI je v souboru `AI_SONG_PROMPT.md`.
+## Soukromí
 
-**Původ zápisů:** přepisy melodií používej jen z děl ve veřejné doméně nebo z vlastních přepisů hráče. Nekopíruj cizí notové zápisy ani aranžmá chráněná autorským právem.
+Aplikace **neshromažďuje e-maily, skutečná jména ani analytiku**. Veškerý postup, hvězdy, vlastní skladby i nahrané samply zůstávají lokálně v prohlížeči nebo v desktopové aplikaci.
 
-## Vlastní skladba natrvalo
+## Licence
 
-V záložce „Moje skladby“ můžeš skladbu nahrát z bubnu (mikrofon) nebo naklikat na displeji. Uložené skladby jsou jen v prohlížeči (`localStorage`, klíč `td_user_songs`). Aby se z nahrané skladby stala trvalá součást aplikace:
-
-1. V editoru klikni na „Stáhnout JSON“ – stáhne se soubor `slug.json`.
-2. Přejmenuj ho na `NN-slug.json`, kde `NN` je další volné pořadové číslo (např. `15-moje-pisen.json`).
-3. Ulož ho do složky `src/data/songs/`.
-4. Commitni a pushni. CI (`npm run validate` a build) skladbu ověří stejnými pravidly, jaká používá editor (`src/lib/songSchema.mjs`).
-
-Soubor lze také načíst zpět do editoru tlačítkem „Načíst JSON“. Jádro editoru (kvantizace, vrácení změn, slug, validace) je v `src/lib` a testuje se příkazem `node scripts/test-recorder-core.mjs`.
-
-## Účty hráčů
-
-Nepovinné. Bez účtu aplikace funguje stejně, postup zůstává v zařízení. S účtem se zvládnuté skladby, vlastní skladby, nastavení a doba cvičení ukládají na server.
-
-- **Server:** `functions/api/*` (Cloudflare Pages Functions), databáze D1 `tonguedrum`, vazba `DB` ve `wrangler.toml`, schéma `migrations/0001_ucty.sql`.
-- **Klient:** `src/scripts/account.ts`, `src/lib/account.ts`, slučování postupu `src/lib/progressMerge.mjs`.
-- **Soukromí:** jen přezdívka. Heslo prohlížeč neopustí, server dostane klíč odvozený z hesla (PBKDF2, 600 000 iterací) a uloží jeho osolený otisk. Zapomenuté heslo nejde obnovit.
-- **Registrace** jen na pozvánku z tabulky `invites`.
-- **Zapnutí:** dokud v databázi nejsou tabulky, tlačítko Přihlásit se neukáže.
-
-  ```bash
-  npx wrangler d1 migrations apply tonguedrum --remote
-  npx wrangler d1 execute tonguedrum --remote --command "INSERT INTO invites (code, uses_left, note) VALUES ('VYMYSLI-KOD', 1, 'pro koho')"
-  ```
-- **Místně:** `npm run build`, potom `npx wrangler d1 migrations apply tonguedrum --local` a `npx wrangler pages dev`.
-- **Testy:** `node scripts/test-account.mjs` (slučování), `npm run test:ucty` (server proti databázi v paměti).
-
-## Nasazení (GitHub → Cloudflare)
-
-1. Kód je v GitHub repozitáři (klidně soukromém). Workflow `.github/workflows/validate-songs.yml` při každém pushi a pull requestu do `main` ověří skladby a sestaví web.
-2. V Cloudflare Dashboardu otevři **Workers & Pages → Create → Pages → Connect to Git** a vyber repozitář.
-3. Nastav build:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - **Environment variable:** `NODE_VERSION` = `22`
-4. V záložce **Custom domains** přidej `tonguedrum.berthroch.cz`. Doména `berthroch.cz` už je na Cloudflare, takže se DNS záznam vytvoří automaticky.
-5. Volitelně: pro soukromí webu zapni **Cloudflare Zero Trust → Access** a vytvoř aplikaci pro `tonguedrum.berthroch.cz` s pravidlem povolujícím vybrané e-maily. Bezplatný tarif pokrývá až 50 uživatelů.
-
-## Věrné skladby: stavy, tempo a převodník
-
-- **Stav kvality** (`status` ve skladbě): `verified_original`, `verified_arrangement`, `adapted_diatonic`, `needs_review`, `source_needed`, `blocked_instrument`, `blocked_rights`. Bez ověřeného stavu se u karty zobrazuje „Neověřeno vůči originálu“. Všech 14 původních skladeb je `needs_review` (noty z prvního návrhu nejsou ověřené).
-- **`reference`**: nahrávka, kandidát na tempo (`tempoCandidate`, jistota PROBABLE/UNKNOWN), původní tónina, transpozice. Kandidát na tempo se **nepřehrává**, dokud se tempo nezměří z nahrávky a neschválí.
-- **Délka tónu** = čas od úderu do dalšího úderu v dobách; pomlka je proto delší čekání za předchozím tónem (import `0`, `0:2`, `0 - -` ji započítá). Mřížka je 1/480 doby: trioly (1/3), 1/16 i 1/32 jsou povolené.
-- **`tempoMap`**: `[{ "beat": 0, "bpm": 75 }, { "beat": 8, "bpm": 194 }]` – přehrávač počítá délky tónů přes změny tempa. Bez ní platí konstantní `bpm`.
-- **`deviations`**: `{ beat, type: density|pitch|range, reason, approved }` – každá vědomá odchylka od originálu, ke schválení.
-- **Převodník** `tools/song_converter.py` (Python, `pip install mido`): z dodaného MIDI vytvoří JSON skladby. Nic nevymýšlí, bez podkladu skončí s výzvou. Tón mimo C dur nebo mimo rozsah E3–E5 zastaví převod; s `"adapt": true` / `"foldOctaves": true` se upraví a zapíše do `deviations`.
-
-  ```bash
-  python3 tools/song_converter.py podklad.mid --config nastaveni.json --out src/data/songs/ --prefix 18-
-  ```
-  Nastavení: `id`, `title`, `artist`, `category` (`hry|filmy|rock|klasika`), `difficulty`, `track`, `transpose`, `grid` (0.25 nebo 0.3333333), `foldOctaves`, `adapt`, `polyphony` (`highest|lowest`), `fromBeat`, `toBeat`, `recording`, `license`.
-- Ověření: `npm test` (časování, tempová mapa, pomlky, převodník), `npm run validate`.
+Tento projekt je licencován pod [MIT License](LICENSE). Poznámka k repertoáru: hudební zápisy v `src/data/songs/` mají informativní/výukový charakter (viz stav `status: "needs_review"` v jednotlivých souborech).
