@@ -408,6 +408,137 @@
       }
     }
   },
+  "duolingo": {
+    "tabs": {
+      "path": "My Path",
+      "library": "More Songs"
+    },
+    "stats": {
+      "stars": "Stars",
+      "streak": "Streak",
+      "xp": "XP"
+    },
+    "continueBtn": "Continue Lesson #{{num}}",
+    "allDoneBtn": "Replay Finale #20",
+    "backToPath": "Path",
+    "step1Listen": "1. Listen",
+    "step2Practice": "2. Step-by-step",
+    "step3Challenge": "3. Tempo Challenge (3 ★)",
+    "optionsBtn": "Options",
+    "readyToPractice": "Start step-by-step",
+    "readyForChallenge": "Try tempo challenge",
+    "listenDoneHint": "Nice listen! Now play the melody at your own pace in Step 2.",
+    "chordHint": "Strike both glowing tongues at the same time!",
+    "practiceDoneTitle": "Awesome! Lesson completed!",
+    "challengeDoneTitle": "Challenge complete!",
+    "nextLessonBtn": "Next Lesson →",
+    "libraryTitle": "More Songs & My Creations",
+    "libraryHint": "Includes your custom recorded songs and AI-imported JSON melodies.",
+    "chapters": {
+      "c1": {
+        "title": "Chapter 1 · First 4 Tongues",
+        "subtitle": "Warmup & instant success alternating L/R mallets"
+      },
+      "c2": {
+        "title": "Chapter 2 · Famous Melodies & Mood",
+        "subtitle": "Timeless folk songs and cinematic atmosphere"
+      },
+      "c3": {
+        "title": "Chapter 3 · Pop & Rock Grooves",
+        "subtitle": "Magic chords, canon, and relaxing arpeggio flow"
+      },
+      "c4": {
+        "title": "Chapter 4 · Two-Mallet Hits & Chords",
+        "subtitle": "Iconic melodies striking 2 tongues at once!"
+      },
+      "c5": {
+        "title": "Chapter 5 · Meditative & Concert Mastery",
+        "subtitle": "Cinematic ambience, tremolo, and full-drum flow"
+      }
+    },
+    "lessons": {
+      "l01": {
+        "title": "First Mallet Steps (L / R)",
+        "tip": "Alternate your left (L) and right (R) mallet and let each bounce right off the steel."
+      },
+      "l02": {
+        "title": "Ode to Joy",
+        "tip": "Classic Beethoven melody — keep both hands relaxed as you move up and down."
+      },
+      "l03": {
+        "title": "Jingle Bells",
+        "tip": "Stay loose on the repeated 3 tongue and let the long notes ring clearly."
+      },
+      "l04": {
+        "title": "Ovčáci, čtveráci (Czech Folk)",
+        "tip": "A cheerful folk tune that builds accuracy between 1, 3, and 5 on your drum."
+      },
+      "l05": {
+        "title": "Bella Ciao",
+        "tip": "Flow through the opening 3. (center) → 6. → 7. → 1 as one smooth phrase."
+      },
+      "l06": {
+        "title": "Amazing Grace",
+        "tip": "Take your time and enjoy the warm metallic sustain on every long note."
+      },
+      "l07": {
+        "title": "Scarborough Fair",
+        "tip": "A haunting English ballad in A minor — feel a gentle 1-2-3 waltz pulse."
+      },
+      "l08": {
+        "title": "Greensleeves",
+        "tip": "Move smoothly between the low octave (5., 6., 7.) and middle tongues like a harp."
+      },
+      "l09": {
+        "title": "4 Magic Pop Chords (I–V–vi–IV)",
+        "tip": "Hundreds of pop and rock anthems are built on this exact C–G–Am–F progression!"
+      },
+      "l10": {
+        "title": "Pachelbel's Canon",
+        "tip": "Anchor the calm bass progression first, then glide through the upper melody."
+      },
+      "l11": {
+        "title": "When the Saints Go Marching In",
+        "tip": "Keep a lively, steady march groove alternating left and right mallets."
+      },
+      "l12": {
+        "title": "Relaxing Arpeggio Groove",
+        "tip": "Relax into the wave-like L/R motion sweeping around the rim of the drum."
+      },
+      "l13": {
+        "title": "Tetris (Korobeiniki)",
+        "tip": "Your first two-mallet chords! Hit the bass and melody tongues precisely together."
+      },
+      "l14": {
+        "title": "Swan Lake",
+        "tip": "Play the dramatic 3 + 6. opening softly yet confidently with both mallets."
+      },
+      "l15": {
+        "title": "Carol of the Bells",
+        "tip": "Play the repeating 1 – 7. – 1 – 6. motif lightly from your wrists to stay effortless."
+      },
+      "l16": {
+        "title": "Drunken Sailor",
+        "tip": "Great energy builder for crisp, tight two-mallet hits at tempo."
+      },
+      "l17": {
+        "title": "Moonlight Flow (Ambient)",
+        "tip": "Keep the deep bass warm and let the high 1°–3° tones shimmer above."
+      },
+      "l18": {
+        "title": "Starlight Cathedral",
+        "tip": "Try Hall or Cathedral reverb in Settings to enjoy the lush spatial decay."
+      },
+      "l19": {
+        "title": "Steel Rain (Tremolo Etude)",
+        "tip": "Even, swift L–R–L–R alternation creates a sparkling rain-like resonance."
+      },
+      "l20": {
+        "title": "Concert Finale (C Major)",
+        "tip": "Use all 15 tongues and two-mallet chords — you are playing a real concert piece!"
+      }
+    }
+  },
   "common": {
     "close": "Close",
     "cancel": "Cancel",

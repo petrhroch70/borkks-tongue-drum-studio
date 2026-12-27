@@ -292,6 +292,7 @@ export class TongueDrumEngine {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    gain.gain.value = 0;
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(accent ? 1160 : 820, now);
     osc.frequency.exponentialRampToValueAtTime(accent ? 620 : 460, now + 0.03);
@@ -320,6 +321,7 @@ export class TongueDrumEngine {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
+    g.gain.value = 0;
     osc.type = 'sine';
     osc.frequency.setValueAtTime(cue === 'go' ? 880 : 587.33, now);
     g.gain.setValueAtTime(0.0001, now);
@@ -381,7 +383,7 @@ export class TongueDrumEngine {
     const AC = w.AudioContext ?? w.webkitAudioContext;
     if (!AC) return null;
 
-    const ctx = new AC({ latencyHint: 'interactive' });
+    const ctx = new AC({ latencyHint: 'balanced' });
     this.ctx = ctx;
 
     this.voiceBus = ctx.createGain();
@@ -581,6 +583,7 @@ export class TongueDrumEngine {
     src.playbackRate.value = this.concertPitchHz / 440;
 
     const gain = ctx.createGain();
+    gain.gain.value = 0;
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(Math.pow(vel, 1.2) * 0.9, now + 0.004);
 
@@ -670,6 +673,7 @@ export class TongueDrumEngine {
       if (peak <= 0.0005) return;
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
+      g.gain.value = 0;
       osc.type = type;
       osc.frequency.setValueAtTime(fStart, now);
       if (fStart !== fEnd) {
@@ -769,6 +773,7 @@ export class TongueDrumEngine {
       bp.Q.value = 2.1;
 
       const ng = ctx.createGain();
+      ng.gain.value = 0;
       ng.gain.setValueAtTime(0.0001, now);
       ng.gain.linearRampToValueAtTime(p.strikeNoiseGain * velCurve, now + 0.002);
       ng.gain.exponentialRampToValueAtTime(0.0001, now + (timbre === 'finger' ? 0.02 : 0.013));

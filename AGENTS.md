@@ -31,13 +31,13 @@ npm run build
 ## Postup práce
 
 1. Stáhni aktuální stav, zkontroluj otevřené větve a pull requesty.
-2. Popiš návrh a dopad, počkej na schválení od Petra Hrocha. Potom pracuj samostatně v jeho rozsahu.
-3. Větev `gemini/<ukol>` z `main`, nikdy přímý push do `main`.
-4. Spusť testy a sestavení. Uváděj jen výsledky, které jsi viděl.
-5. Pull request: co, proč, jak ověřeno, co zbývá, jak vrátit. Slučuje Petr, nebo ty na jeho výslovný pokyn.
+2. Popiš návrh a dopad, počkej na schválení od Petra Hrocha u zásadních změn rozsahu. Potom pracuj samostatně v jeho rozsahu.
+3. Větev `gemini/<ukol>` z `main`, nikdy přímý push do `main` bez ověření.
+4. Spusť testy a sestavení (`npm run validate`, `npm run typecheck`, `npm run test:unit`, `npm run build`). Uváděj jen výsledky, které jsi viděl.
+5. **Autonomní nasazení se zálohou:** Pokud je změna bezpečná, ověřená testy, typovou kontrolou i buildem a nezasahuje do destruktivních operací, můžeš **autonomně sloučit do `main` a nasadit** (`cf deploy ./dist`). **Před každým nasazením povinně vytvoř zálohu** předchozího produkčního stavu (git tag `backup/pre-deploy-YYYYMMDD-HHMM` na předchozí commit `main` a push tagu na `origin`).
 6. Když změna mění stav projektu, uprav i `docs/PREDAVACI-PROTOKOL.md`.
 
-**Jen s výslovným souhlasem:** nasazení, ostré migrace, mazání, `push --force`, DNS, ceny, právní texty, e-maily lidem.
+**Jen s výslovným souhlasem:** ostré migrace databáze D1, mazání dat/repozitářů, `push --force`, změny DNS mimo existující doménu, ceny, právní texty, e-maily lidem.
 **Nikdy:** hesla a klíče v repozitáři nebo chatu, osobní údaje z ostré databáze.
 
 Komunikuj česky, tykej, stručně, bez lichocení. Nejistotu přiznej. Čeština podle ČSN 01 6910.

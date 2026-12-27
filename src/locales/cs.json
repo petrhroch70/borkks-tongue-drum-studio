@@ -408,6 +408,137 @@
       }
     }
   },
+  "duolingo": {
+    "tabs": {
+      "path": "Moje Cesta",
+      "library": "Další skladby"
+    },
+    "stats": {
+      "stars": "Hvězdy",
+      "streak": "Streak",
+      "xp": "XP"
+    },
+    "continueBtn": "Pokračovat v lekci #{{num}}",
+    "allDoneBtn": "Opakovat finále #20",
+    "backToPath": "Cesta",
+    "step1Listen": "1. Poslechni",
+    "step2Practice": "2. Krok za krokem",
+    "step3Challenge": "3. Výzva v tempu (3 ★)",
+    "optionsBtn": "Možnosti",
+    "readyToPractice": "Jdu na krok za krokem",
+    "readyForChallenge": "Zkusit výzvu v tempu",
+    "listenDoneHint": "Skvělý poslech! Teď si melodii vyzkoušej vlastním tempem v kroku 2.",
+    "chordHint": "Udeř oba zvýrazněné jazýčky najednou!",
+    "practiceDoneTitle": "Skvělé! Lekce zvládnuta!",
+    "challengeDoneTitle": "Výzva dokončena!",
+    "nextLessonBtn": "Další lekce →",
+    "libraryTitle": "Další skladby & moje tvorba",
+    "libraryHint": "Sem patří i tvé vlastní skladby z editoru nebo importované z AI JSON.",
+    "chapters": {
+      "c1": {
+        "title": "Kapitola 1 · První 4 jazýčky",
+        "subtitle": "Rozehřátí & okamžitý úspěch se střídáním paliček L/P"
+      },
+      "c2": {
+        "title": "Kapitola 2 · Známé melodie a atmosféra",
+        "subtitle": "Nadčasové písně a filmová nálada na 15 tónech"
+      },
+      "c3": {
+        "title": "Kapitola 3 · Pop & Rock rytmy",
+        "subtitle": "Chytlavé akordy, kánon a relaxační groove"
+      },
+      "c4": {
+        "title": "Kapitola 4 · Oběma paličkami (souzvuky)",
+        "subtitle": "Slavné melodie s dvěma jazýčky najednou!"
+      },
+      "c5": {
+        "title": "Kapitola 5 · Meditativní & koncertní mistrovství",
+        "subtitle": "Filmové plochy, tremolo a volný tok přes celý buben"
+      }
+    },
+    "lessons": {
+      "l01": {
+        "title": "První kroky paličkami (L / P)",
+        "tip": "Střídej levou (L) a pravou (P) paličku a nech ji hned po úderu lehce odskočit."
+      },
+      "l02": {
+        "title": "Óda na radost",
+        "tip": "Klidná Beethovenova melodie — hraj levou 3 a pravou 4, ať se ruce plynule střídají."
+      },
+      "l03": {
+        "title": "Rolničky (Jingle Bells)",
+        "tip": "U opakované 3 zůstaň uvolněný, dlouhé tóny nech pěkně doznít."
+      },
+      "l04": {
+        "title": "Ovčáci, čtveráci",
+        "tip": "Česká lidovka krásně procvičí skoky mezi 1 (L), 3 (L) a 5 (L) s pravou na 2, 4 a 6."
+      },
+      "l05": {
+        "title": "Bella Ciao",
+        "tip": "Začátek 3. (střed) → 6. → 7. → 1 zahraj plynule jako jeden dech."
+      },
+      "l06": {
+        "title": "Amazing Grace",
+        "tip": "Nespěchej a užij si dlouhé dozvuky ocelového bubnu na každém dlouhém tónu."
+      },
+      "l07": {
+        "title": "Scarborough Fair",
+        "tip": "Tajemná anglická balada v A moll — drž rovnoměrný valčíkový tep 1-2-3."
+      },
+      "l08": {
+        "title": "Greensleeves",
+        "tip": "Střídej spodní oktávu (5., 6., 7.) se středem a hraj lehce, jako na harfu."
+      },
+      "l09": {
+        "title": "4 magické popové akordy (I–V–vi–IV)",
+        "tip": "Na těchto 4 rozkladech (C–G–Am–F) stojí stovky moderních popových i rockových hitů!"
+      },
+      "l10": {
+        "title": "Pachelbelův Kánon",
+        "tip": "Sleduj pomalou basovou linku a pak ji rozezvuč rychlejším rozkladem."
+      },
+      "l11": {
+        "title": "When the Saints Go Marching In",
+        "tip": "Svižný pochod — drž pevný rytmus a nechej pravou ruku na 4 a levou na 3/5."
+      },
+      "l12": {
+        "title": "Relaxační arpeggio groove",
+        "tip": "Zavři na chvíli oči a nech vlny L/P úderů přelévat po obvodu celého bubnu."
+      },
+      "l13": {
+        "title": "Tetris (Korobeiniki)",
+        "tip": "První souzvuky oběma paličkami! Udeř bas (spodní oktáva) a melodii přesně zároveň."
+      },
+      "l14": {
+        "title": "Labutí jezero (Swan Lake)",
+        "tip": "Dramatický začátek 3 + 6. zahraj měkce, ale jistě oběma paličkami najednou."
+      },
+      "l15": {
+        "title": "Carol of the Bells",
+        "tip": "Stále se vracející motiv 1 – 7. – 1 – 6. hraj lehce zápěstím, ať nebolí ruce."
+      },
+      "l16": {
+        "title": "Drunken Sailor",
+        "tip": "Skvělé cvičení na energii a přesné dvojúdery v rychlejším tempu."
+      },
+      "l17": {
+        "title": "Měsíční řeka (Ambient Flow)",
+        "tip": "Hluboké basy drž tiše a nech vysoké 1°–3° zazářit nad nimi."
+      },
+      "l18": {
+        "title": "Hvězdný chrám",
+        "tip": "Zapni si v Nastavení reverb Sál nebo Chrám a vychutnej si dlouhou rezonanci."
+      },
+      "l19": {
+        "title": "Ocelový déšť (Tremolo etuda)",
+        "tip": "Rychlé a vyrovnané střídání L–P–L–P vytvoří nádherný třpytivý zvuk deště."
+      },
+      "l20": {
+        "title": "Koncertní finále (C dur)",
+        "tip": "Využij všech 15 jazýčků i souzvuky oběma paličkami — tohle už je skutečný koncert!"
+      }
+    }
+  },
   "common": {
     "close": "Zavřít",
     "cancel": "Zrušit",
