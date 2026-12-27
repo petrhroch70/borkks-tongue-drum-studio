@@ -1,42 +1,51 @@
 import {
+  ArrowLeft,
   Award,
   CheckCircle2,
   ChevronRight,
-  ExternalLink,
+  Compass,
   Flame,
   FlipHorizontal2,
-  Gamepad2,
-  GraduationCap,
   Headphones,
+  Lightbulb,
   Mic,
   MicOff,
+  Music2,
   Pause,
   Play,
   Repeat,
   RotateCcw,
   Search,
+  SlidersHorizontal,
+  Sparkles,
   Star,
   Timer,
   Trophy,
-  Wand2,
+  Turtle,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { handFor, TONGUE_BY_TOKEN, type NoteToken } from '../../lib/drumConfig';
 import type { Song } from '../../lib/songs';
 import {
-  buildScheduledNotes,
+  CURRICULUM_CHAPTERS,
+  DUOLINGO_CURRICULUM,
+  scheduleCurriculumLesson,
+  type CurriculumEvent,
+  type CurriculumLesson,
+} from '../../core/learn/curriculumLibrary';
+import {
   computeAccuracyPercent,
   computeSessionXp,
   gradeTimingDelta,
   scoreForGrade,
   starsForAccuracy,
   type HitGrade,
-  type LearnMode,
   type LearnSessionResult,
 } from '../../core/learn/LearnEngine';
+import { getRankForXp } from '../../core/gamification/gamificationEngine';
+import type { LabelMode } from '../../core/config/appSettings';
 import { getDrumRuntime } from '../../core/runtime/DrumStudioRuntime';
-import { HelpTooltip } from '../../components/HelpTooltip';
 import {
   TongueDrumCanvas,
   type ActiveApproachRing,
@@ -44,9 +53,64 @@ import {
 import { ACCENT_THEMES, useProfileStore } from '../../store/useProfileStore';
 import { useStudioStore } from '../../store/useStudioStore';
 
-type CatFilter = 'all' | 'hry' | 'filmy' | 'rock' | 'klasika' | 'user';
+type LearnSubTab = 'path' | 'library';
+type LessonStep = 'listen' | 'practice' | 'challenge';
+
+interface ActiveLessonData {
+  id: string;
+  lessonNumber?: number;
+  title: string;
+  subtitle: string;
+  tip: string;
+  bpm: number;
+  events: CurriculumEvent[];
+  isCurriculum: boolean;
+}
 
 const APPROACH_WINDOW_SEC = 1.35;
+const CHORD_WINDOW_SEC = 0.55;
+
+function songToActiveLesson(song: Song): ActiveLessonData {
+  return {
+    id: song.slug,
+    title: song.title,
+    subtitle: `${song.artist} • ${song.key} • ${song.bpm} BPM`,
+    tip: song.tip,
+    bpm: song.bpm,
+    events: song.notes.map((n) => ({ tokens: [n.note], duration: n.duration })),
+    isCurriculum: false,
+  };
+}
+
+function curriculumToActiveLesson(
+  lesson: CurriculumLesson,
+  t: (k: string) => string
+): ActiveLessonData {
+  return {
+    id: lesson.id,
+    lessonNumber: lesson.lessonNumber,
+    title: t(lesson.titleKey),
+    subtitle: `${lesson.artist} • ${lesson.keyLabel} • ${lesson.bpm} BPM`,
+    tip: t(lesson.tipKey),
+    bpm: lesson.bpm,
+    events: lesson.events,
+    isCurriculum: true,
+  };
+}
+
+function scheduleLessonEvents(events: CurriculumEvent[], bpm: number) {
+  const beatSec = 60 / bpm;
+  let curSec = 0;
+  let curBeat = 0;
+  const items = events.map((e, index) => {
+    const startSec = curSec;
+    const durationSec = e.duration * beatSec;
+    curSec += durationSec;
+    curBeat += e.duration;
+    return { index, tokens: e.tokens, durationBeats: e.duration, startSec, durationSec };
+  });
+  return { items, totalSec: curSec, totalBeats: curBeat };
+}
 
 export function LearnView() {
   const { t } = useTranslation();
@@ -55,117 +119,137 @@ export function LearnView() {
   const warmups = useStudioStore((s) => s.warmups);
   const userSongs = useStudioStore((s) => s.userSongs);
   const selectedSongSlug = useStudioStore((s) => s.selectedSongSlug);
-  const preferredLearnMode = useStudioStore((s) => s.preferredLearnMode);
   const records = useStudioStore((s) => s.records);
+  const gamification = useStudioStore((s) => s.gamification);
   const snap = useStudioStore((s) => s.snapshot);
   const settings = snap.settings;
 
-  const selectSongForLearn = useStudioStore((s) => s.selectSongForLearn);
   const strikeToken = useStudioStore((s) => s.strikeToken);
   const unlockAudio = useStudioStore((s) => s.unlockAudio);
   const updateSettings = useStudioStore((s) => s.updateSettings);
   const toggleMic = useStudioStore((s) => s.toggleMic);
   const recordLearnSession = useStudioStore((s) => s.recordLearnSession);
-  const toggleMastered = useStudioStore((s) => s.toggleMastered);
 
   const activeProfile = useProfileStore(
     (s) => s.profiles.find((p) => p.id === s.activeProfileId) ?? s.profiles[0]!
   );
   const theme = ACCENT_THEMES[activeProfile.accent];
+  const rank = getRankForXp(gamification.xp);
 
-  // Catalog filters
-  const [catFilter, setCatFilter] = useState<CatFilter>('all');
-  const [diffFilter, setDiffFilter] = useState<0 | 1 | 2 | 3>(0);
+  // Navigation: Duolingo Path vs More Songs Library vs Full-screen Stage
+  const [subTab, setSubTab] = useState<LearnSubTab>('path');
+  const [stageOpen, setStageOpen] = useState(false);
+  const [activeLesson, setActiveLesson] = useState<ActiveLessonData>(() =>
+    curriculumToActiveLesson(DUOLINGO_CURRICULUM[0]!, t)
+  );
+  const [lessonStep, setLessonStep] = useState<LessonStep>('practice');
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [search, setSearch] = useState('');
 
-  // Playback / Learn state
-  const [mode, setMode] = useState<LearnMode>(preferredLearnMode);
+  // Compact Options inside ⚙ Možnosti drawer
   const [speedPct, setSpeedPct] = useState(100);
-  const [loopAll, setLoopAll] = useState(false);
   const [metronomeOn, setMetronomeOn] = useState(false);
   const [abSelecting, setAbSelecting] = useState(false);
   const [loopA, setLoopA] = useState<number | null>(null);
   const [loopB, setLoopB] = useState<number | null>(null);
 
+  // Live playback & grading state
   const [running, setRunning] = useState(false);
   const [countdown, setCountdown] = useState<string | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
+  const [remainingChordTokens, setRemainingChordTokens] = useState<NoteToken[]>([]);
   const [approachRings, setApproachRings] = useState<ActiveApproachRing[]>([]);
-  const [flashState, setFlashState] = useState<{ token: NoteToken | null; seq: number }>({
-    token: null,
+  const [flashState, setFlashState] = useState<{ tokens: NoteToken[]; seq: number }>({
+    tokens: [],
     seq: 0,
   });
-
-  // Arcade & Practice live score
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
-  const [counts, setCounts] = useState({ perfect: 0, great: 0, good: 0, miss: 0 });
   const [lastGrade, setLastGrade] = useState<{ grade: HitGrade; id: number } | null>(null);
   const [sessionResult, setSessionResult] = useState<LearnSessionResult | null>(null);
+  const [listenFinished, setListenFinished] = useState(false);
 
   const noteStripRef = useRef<HTMLDivElement | null>(null);
 
-  // Sync preferred mode when navigated from Guide warmups
+  // Path progress stats
+  const pathStats = useMemo(() => {
+    let earnedStars = 0;
+    let completed = 0;
+    let nextLesson: CurriculumLesson = DUOLINGO_CURRICULUM[0]!;
+    let foundNext = false;
+
+    for (const l of DUOLINGO_CURRICULUM) {
+      const rec = records[l.id];
+      const st = rec?.stars ?? 0;
+      earnedStars += st;
+      if (st >= 1) {
+        completed += 1;
+      } else if (!foundNext) {
+        nextLesson = l;
+        foundNext = true;
+      }
+    }
+    return {
+      earnedStars,
+      maxStars: DUOLINGO_CURRICULUM.length * 3,
+      completed,
+      total: DUOLINGO_CURRICULUM.length,
+      nextLesson,
+      allDone: !foundNext && completed === DUOLINGO_CURRICULUM.length,
+    };
+  }, [records]);
+
+  // If navigated directly to a warmup/legacy song from Guide/Create
+  const lastExternalSlugRef = useRef<string | null>(null);
   useEffect(() => {
-    setMode(preferredLearnMode);
-  }, [preferredLearnMode]);
+    if (!selectedSongSlug || selectedSongSlug === lastExternalSlugRef.current) return;
+    lastExternalSlugRef.current = selectedSongSlug;
+    const isWarmup = warmups.some((w) => w.slug === selectedSongSlug);
+    if (isWarmup) {
+      const found = warmups.find((w) => w.slug === selectedSongSlug);
+      if (found) {
+        setActiveLesson(songToActiveLesson(found));
+        setLessonStep('practice');
+        setStageOpen(true);
+      }
+    }
+  }, [selectedSongSlug, warmups]);
 
-  const allSelectableSongs = useMemo<Song[]>(
-    () => [...userSongs, ...builtinSongs, ...warmups],
-    [userSongs, builtinSongs, warmups]
+  const schedule = useMemo(
+    () => scheduleLessonEvents(activeLesson.events, activeLesson.bpm),
+    [activeLesson]
   );
-
-  const catalogSongs = useMemo<Song[]>(() => {
-    const q = search.trim().toLowerCase();
-    const list: Song[] = catFilter === 'user' ? userSongs : [...userSongs, ...builtinSongs];
-    return list.filter((s) => {
-      if (catFilter !== 'all' && catFilter !== 'user' && s.category !== catFilter) return false;
-      if (diffFilter > 0 && s.difficulty !== diffFilter) return false;
-      if (q && !`${s.title} ${s.artist}`.toLowerCase().includes(q)) return false;
-      return true;
-    });
-  }, [builtinSongs, userSongs, catFilter, diffFilter, search]);
-
-  const activeSong = useMemo<Song>(() => {
-    return (
-      allSelectableSongs.find((s) => s.slug === selectedSongSlug) ??
-      builtinSongs[0]!
-    );
-  }, [allSelectableSongs, selectedSongSlug, builtinSongs]);
-
-  const schedule = useMemo(() => buildScheduledNotes(activeSong), [activeSong]);
 
   const rangeStart = loopA !== null && loopB !== null ? Math.min(loopA, loopB) : 0;
   const rangeEnd =
     loopA !== null && loopB !== null
-      ? Math.min(schedule.notes.length - 1, Math.max(loopA, loopB))
-      : Math.max(0, schedule.notes.length - 1);
+      ? Math.min(schedule.items.length - 1, Math.max(loopA, loopB))
+      : Math.max(0, schedule.items.length - 1);
 
-  // Refs for real-time 60 FPS loop & mic/pointer event handlers
+  // Refs for 60 FPS loop and event handlers
   const runningRef = useRef(false);
   const countdownRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
-  const songClockRef = useRef(0); // song seconds at 100% speed
+  const songClockRef = useRef(0);
   const lastFrameMsRef = useRef(0);
   const resolvedSetRef = useRef<Set<number>>(new Set());
-  const triggeredDemoSetRef = useRef<Set<number>>(new Set());
+  const triggeredListenSetRef = useRef<Set<number>>(new Set());
   const lastMetronomeBeatRef = useRef(-1);
+  const chordPendingRef = useRef<{ idx: number; remaining: Set<NoteToken>; firstHitAt: number } | null>(null);
 
   const scoreRef = useRef(0);
   const comboRef = useRef(0);
   const maxComboRef = useRef(0);
   const countsRef = useRef({ perfect: 0, great: 0, good: 0, miss: 0 });
   const currentIdxRef = useRef(0);
-  const modeRef = useRef(mode);
+  const stepRef = useRef<LessonStep>(lessonStep);
   const speedRef = useRef(speedPct / 100);
-  const loopAllRef = useRef(loopAll);
   const metronomeRef = useRef(metronomeOn);
   const rangeRef = useRef({ start: rangeStart, end: rangeEnd });
   const micLatencyRef = useRef(settings.micLatencyOffsetMs / 1000);
 
-  modeRef.current = mode;
+  stepRef.current = lessonStep;
   speedRef.current = speedPct / 100;
-  loopAllRef.current = loopAll;
   metronomeRef.current = metronomeOn;
   rangeRef.current = { start: rangeStart, end: rangeEnd };
   micLatencyRef.current = settings.micLatencyOffsetMs / 1000;
@@ -187,14 +271,19 @@ export function LearnView() {
       const startI = rangeRef.current.start;
       currentIdxRef.current = startI;
       setCurrentIdx(startI);
-      songClockRef.current = schedule.notes[startI]?.startSec ?? 0;
+      const item = schedule.items[startI];
+      chordPendingRef.current = item
+        ? { idx: startI, remaining: new Set(item.tokens), firstHitAt: 0 }
+        : null;
+      setRemainingChordTokens(item ? [...item.tokens] : []);
+      songClockRef.current = item?.startSec ?? 0;
       resolvedSetRef.current.clear();
-      triggeredDemoSetRef.current.clear();
+      triggeredListenSetRef.current.clear();
       lastMetronomeBeatRef.current = -1;
     }
-  }, [schedule.notes]);
+  }, [schedule.items]);
 
-  // Reset when changing song
+  // Reset metrics when active lesson changes
   useEffect(() => {
     stopPlayback(true);
     setLoopA(null);
@@ -202,18 +291,15 @@ export function LearnView() {
     setAbSelecting(false);
     setScore(0);
     setCombo(0);
-    setCounts({ perfect: 0, great: 0, good: 0, miss: 0 });
     setLastGrade(null);
     setSessionResult(null);
+    setListenFinished(false);
     scoreRef.current = 0;
     comboRef.current = 0;
     maxComboRef.current = 0;
     countsRef.current = { perfect: 0, great: 0, good: 0, miss: 0 };
-    currentIdxRef.current = 0;
-    setCurrentIdx(0);
-  }, [activeSong.slug, stopPlayback]);
+  }, [activeLesson.id, stopPlayback]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       stopPlayback(false);
@@ -221,17 +307,17 @@ export function LearnView() {
     };
   }, [stopPlayback]);
 
-  // Keep expected token synced for MicPitchEngine octave-error protection
+  // Sync expected token for MicPitchEngine octave protection
   useEffect(() => {
     const runtime = getDrumRuntime();
     runtime.setExpectedMicTokenGetter(() => {
-      const note = schedule.notes[currentIdxRef.current];
-      return note?.note;
+      const cur = schedule.items[currentIdxRef.current];
+      return cur?.tokens[0];
     });
     return () => runtime.setExpectedMicTokenGetter(null);
-  }, [schedule.notes]);
+  }, [schedule.items]);
 
-  // Scroll note strip horizontally inside its own container only (never scrolls window!)
+  // Scroll note strip horizontally inside its own container only
   useEffect(() => {
     const strip = noteStripRef.current;
     if (!strip) return;
@@ -241,29 +327,48 @@ export function LearnView() {
     strip.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
   }, [currentIdx]);
 
+  const registerGrade = useCallback((grade: HitGrade) => {
+    const nextCounts = { ...countsRef.current };
+    if (grade === 'perfect') nextCounts.perfect += 1;
+    else if (grade === 'great') nextCounts.great += 1;
+    else if (grade === 'good') nextCounts.good += 1;
+    else nextCounts.miss += 1;
+    countsRef.current = nextCounts;
+
+    const nextCombo = grade === 'miss' ? 0 : comboRef.current + 1;
+    comboRef.current = nextCombo;
+    setCombo(nextCombo);
+    if (nextCombo > maxComboRef.current) maxComboRef.current = nextCombo;
+
+    scoreRef.current += scoreForGrade(grade, nextCombo);
+    setScore(scoreRef.current);
+    setLastGrade({ grade, id: Date.now() + Math.random() });
+  }, []);
+
   const finishSession = useCallback(
-    (playedMode: LearnMode) => {
+    (playedStep: LessonStep) => {
       stopPlayback(false);
-      if (playedMode === 'demo') return;
+      if (playedStep === 'listen') {
+        setListenFinished(true);
+        return;
+      }
 
       const totalNotes = Math.max(1, rangeRef.current.end - rangeRef.current.start + 1);
       const c = countsRef.current;
-      const accuracyPercent =
-        playedMode === 'conductor'
-          ? 100
-          : computeAccuracyPercent({
-              perfectCount: c.perfect,
-              greatCount: c.great,
-              goodCount: c.good,
-              totalNotes,
-            });
+      const accuracyPercent = computeAccuracyPercent({
+        perfectCount: c.perfect,
+        greatCount: c.great,
+        goodCount: c.good,
+        totalNotes,
+      });
       const stars = starsForAccuracy(accuracyPercent);
-      const xpEarned = computeSessionXp(accuracyPercent, totalNotes, playedMode);
+      const modeMap = playedStep === 'challenge' ? 'arcade' : 'practice';
+      const xpEarned = computeSessionXp(accuracyPercent, totalNotes, modeMap);
 
       const res: LearnSessionResult = {
-        songSlug: activeSong.slug,
-        songTitle: activeSong.title,
-        mode: playedMode,
+        songSlug: activeLesson.id,
+        songTitle: activeLesson.title,
+        mode: modeMap,
         score: scoreRef.current,
         accuracyPercent,
         stars,
@@ -280,40 +385,15 @@ export function LearnView() {
 
       const { isNewRecord } = recordLearnSession(res);
       setSessionResult({ ...res, isNewRecord });
-      if (stars >= 2) {
-        getDrumRuntime().playUiCue('fanfare');
-      }
+      if (stars >= 1) getDrumRuntime().playUiCue('fanfare');
     },
-    [activeSong.slug, activeSong.title, recordLearnSession, stopPlayback]
+    [activeLesson.id, activeLesson.title, recordLearnSession, stopPlayback]
   );
 
-  const registerGrade = useCallback((grade: HitGrade) => {
-    const nextCounts = { ...countsRef.current };
-    if (grade === 'perfect') nextCounts.perfect += 1;
-    else if (grade === 'great') nextCounts.great += 1;
-    else if (grade === 'good') nextCounts.good += 1;
-    else nextCounts.miss += 1;
-    countsRef.current = nextCounts;
-    setCounts(nextCounts);
-
-    const nextCombo = grade === 'miss' ? 0 : comboRef.current + 1;
-    comboRef.current = nextCombo;
-    setCombo(nextCombo);
-
-    if (nextCombo > maxComboRef.current) {
-      maxComboRef.current = nextCombo;
-    }
-
-    const pts = scoreForGrade(grade, nextCombo);
-    scoreRef.current += pts;
-    setScore(scoreRef.current);
-    setLastGrade({ grade, id: Date.now() + Math.random() });
-  }, []);
-
-  // Main 60 FPS loop for Arcade, Demo, and Conductor
+  // 60 FPS loop for Step 1 (Listen) & Step 3 (Challenge)
   const runClockLoop = useCallback(() => {
     const runtime = getDrumRuntime();
-    const notes = schedule.notes;
+    const items = schedule.items;
 
     const frame = (nowMs: number) => {
       if (!runningRef.current) return;
@@ -323,85 +403,83 @@ export function LearnView() {
 
       const tSong = songClockRef.current;
       const { start, end } = rangeRef.current;
-      const curMode = modeRef.current;
+      const curStep = stepRef.current;
 
-      // Metronome pulse
       if (metronomeRef.current && tSong >= 0) {
-        const beatIdx = Math.floor((tSong * activeSong.bpm) / 60);
+        const beatIdx = Math.floor((tSong * activeLesson.bpm) / 60);
         if (beatIdx !== lastMetronomeBeatRef.current) {
           lastMetronomeBeatRef.current = beatIdx;
           runtime.playMetronome(beatIdx % 4 === 0);
         }
       }
 
-      if (curMode === 'arcade') {
+      if (curStep === 'challenge') {
         const rings: ActiveApproachRing[] = [];
         let firstUnresolved = end + 1;
 
         for (let i = start; i <= end; i += 1) {
-          const item = notes[i];
-          if (!item) continue;
-          if (resolvedSetRef.current.has(i)) continue;
+          const item = items[i];
+          if (!item || resolvedSetRef.current.has(i)) continue;
           if (firstUnresolved > end) firstUnresolved = i;
 
           const timeUntil = (item.startSec - tSong) / speedRef.current;
-          if (timeUntil < -0.35) {
-            // Missed note
+          if (timeUntil < -0.38) {
             resolvedSetRef.current.add(i);
             registerGrade('miss');
           } else if (timeUntil <= APPROACH_WINDOW_SEC && timeUntil >= -0.25) {
             const prog = Math.max(0, Math.min(1, 1 - timeUntil / APPROACH_WINDOW_SEC));
-            rings.push({ token: item.note, progress: prog });
-          }
-        }
-
-        setApproachRings(rings);
-
-        if (firstUnresolved <= end && firstUnresolved !== currentIdxRef.current) {
-          currentIdxRef.current = firstUnresolved;
-          setCurrentIdx(firstUnresolved);
-        }
-
-        const lastNote = notes[end];
-        const endSec = lastNote ? lastNote.startSec + Math.min(1.0, lastNote.durationSec) : 0;
-        if (resolvedSetRef.current.size >= end - start + 1 && tSong >= endSec) {
-          const isAb = loopA !== null && loopB !== null;
-          if (loopAllRef.current || isAb) {
-            songClockRef.current = (notes[start]?.startSec ?? 0) - 0.8 * speedRef.current;
-            resolvedSetRef.current.clear();
-            currentIdxRef.current = start;
-            setCurrentIdx(start);
-          } else {
-            finishSession('arcade');
-            return;
-          }
-        }
-      } else if (curMode === 'demo' || curMode === 'conductor') {
-        for (let i = start; i <= end; i += 1) {
-          const item = notes[i];
-          if (!item) continue;
-          if (!triggeredDemoSetRef.current.has(i) && tSong >= item.startSec) {
-            triggeredDemoSetRef.current.add(i);
-            currentIdxRef.current = i;
-            setCurrentIdx(i);
-            setFlashState((prev) => ({ token: item.note, seq: prev.seq + 1 }));
-            if (curMode === 'demo') {
-              runtime.audio.playToken(item.note, 0.85);
+            for (const tok of item.tokens) {
+              rings.push({ token: tok, progress: prog });
             }
           }
         }
 
-        const lastNote = notes[end];
-        const endSec = lastNote ? lastNote.startSec + lastNote.durationSec : 0;
-        if (tSong >= endSec) {
-          const isAb = loopA !== null && loopB !== null;
-          if (loopAllRef.current || isAb) {
-            songClockRef.current = notes[start]?.startSec ?? 0;
-            triggeredDemoSetRef.current.clear();
+        setApproachRings(rings);
+        if (firstUnresolved <= end && firstUnresolved !== currentIdxRef.current) {
+          currentIdxRef.current = firstUnresolved;
+          setCurrentIdx(firstUnresolved);
+          setRemainingChordTokens([...(items[firstUnresolved]?.tokens ?? [])]);
+        }
+
+        const lastItem = items[end];
+        const endSec = lastItem ? lastItem.startSec + Math.min(0.9, lastItem.durationSec) : 0;
+        if (resolvedSetRef.current.size >= end - start + 1 && tSong >= endSec) {
+          const hasAb = loopA !== null && loopB !== null;
+          if (hasAb) {
+            songClockRef.current = (items[start]?.startSec ?? 0) - 0.7 * speedRef.current;
+            resolvedSetRef.current.clear();
             currentIdxRef.current = start;
             setCurrentIdx(start);
           } else {
-            finishSession(curMode);
+            finishSession('challenge');
+            return;
+          }
+        }
+      } else if (curStep === 'listen') {
+        for (let i = start; i <= end; i += 1) {
+          const item = items[i];
+          if (!item) continue;
+          if (!triggeredListenSetRef.current.has(i) && tSong >= item.startSec) {
+            triggeredListenSetRef.current.add(i);
+            currentIdxRef.current = i;
+            setCurrentIdx(i);
+            setRemainingChordTokens([...item.tokens]);
+            setFlashState((p) => ({ tokens: item.tokens, seq: p.seq + 1 }));
+            item.tokens.forEach((tok) => runtime.audio.playToken(tok, 0.86));
+          }
+        }
+
+        const lastItem = items[end];
+        const endSec = lastItem ? lastItem.startSec + lastItem.durationSec : 0;
+        if (tSong >= endSec) {
+          const hasAb = loopA !== null && loopB !== null;
+          if (hasAb) {
+            songClockRef.current = items[start]?.startSec ?? 0;
+            triggeredListenSetRef.current.clear();
+            currentIdxRef.current = start;
+            setCurrentIdx(start);
+          } else {
+            finishSession('listen');
             return;
           }
         }
@@ -412,51 +490,78 @@ export function LearnView() {
 
     lastFrameMsRef.current = performance.now();
     rafRef.current = window.requestAnimationFrame(frame);
-  }, [activeSong.bpm, finishSession, loopA, loopB, registerGrade, schedule.notes]);
+  }, [activeLesson.bpm, finishSession, loopA, loopB, registerGrade, schedule.items]);
 
-  // Listen to player hits (pointer, keyboard, OR real physical drum via microphone!)
+  // Listen to player hits (mouse, touch, PC keyboard, OR physical drum via microphone!)
   useEffect(() => {
     const runtime = getDrumRuntime();
     const unsub = runtime.onHit((evt) => {
-      if (!runningRef.current) return;
-      if (evt.source === 'demo') return;
-      const curMode = modeRef.current;
-      const notes = schedule.notes;
+      if (!runningRef.current || evt.source === 'demo') return;
+      const curStep = stepRef.current;
+      const items = schedule.items;
       const { start, end } = rangeRef.current;
 
-      if (curMode === 'practice') {
-        const expected = notes[currentIdxRef.current];
+      if (curStep === 'practice') {
+        const expected = items[currentIdxRef.current];
         if (!expected) return;
-        if (evt.token === expected.note) {
-          registerGrade('perfect');
-          const next = currentIdxRef.current + 1;
-          if (next > end) {
-            const isAb = loopA !== null && loopB !== null;
-            if (loopAllRef.current || isAb) {
-              currentIdxRef.current = start;
-              setCurrentIdx(start);
+
+        if (
+          !chordPendingRef.current ||
+          chordPendingRef.current.idx !== currentIdxRef.current
+        ) {
+          chordPendingRef.current = {
+            idx: currentIdxRef.current,
+            remaining: new Set(expected.tokens),
+            firstHitAt: 0,
+          };
+        }
+
+        const pending = chordPendingRef.current;
+        if (pending.remaining.has(evt.token)) {
+          pending.remaining.delete(evt.token);
+          if (pending.remaining.size === 0) {
+            // Completed single note OR both tongues of a chord!
+            registerGrade('perfect');
+            const next = currentIdxRef.current + 1;
+            if (next > end) {
+              const hasAb = loopA !== null && loopB !== null;
+              if (hasAb) {
+                currentIdxRef.current = start;
+                setCurrentIdx(start);
+                const nextIt = items[start];
+                chordPendingRef.current = nextIt
+                  ? { idx: start, remaining: new Set(nextIt.tokens), firstHitAt: 0 }
+                  : null;
+                setRemainingChordTokens(nextIt ? [...nextIt.tokens] : []);
+              } else {
+                finishSession('practice');
+              }
             } else {
-              finishSession('practice');
+              currentIdxRef.current = next;
+              setCurrentIdx(next);
+              const nextIt = items[next];
+              chordPendingRef.current = nextIt
+                ? { idx: next, remaining: new Set(nextIt.tokens), firstHitAt: 0 }
+                : null;
+              setRemainingChordTokens(nextIt ? [...nextIt.tokens] : []);
             }
           } else {
-            currentIdxRef.current = next;
-            setCurrentIdx(next);
+            // One of two chord tongues hit — keep waiting for the second tongue!
+            setRemainingChordTokens(Array.from(pending.remaining));
           }
         }
-      } else if (curMode === 'arcade') {
-        // Compensate for microphone acoustic/analysis latency if hit came from real drum
+      } else if (curStep === 'challenge') {
         const latencyCompSec = evt.source === 'mic' ? micLatencyRef.current : 0;
         const effectiveSongSec = songClockRef.current - latencyCompSec * speedRef.current;
 
-        // Find closest unresolved matching note within ±0.35s real time
         let bestIdx = -1;
         let bestAbsReal = Infinity;
         for (let i = start; i <= end; i += 1) {
           if (resolvedSetRef.current.has(i)) continue;
-          const item = notes[i];
-          if (!item || item.note !== evt.token) continue;
+          const item = items[i];
+          if (!item || !item.tokens.includes(evt.token)) continue;
           const deltaReal = Math.abs((item.startSec - effectiveSongSec) / speedRef.current);
-          if (deltaReal <= 0.36 && deltaReal < bestAbsReal) {
+          if (deltaReal <= CHORD_WINDOW_SEC && deltaReal < bestAbsReal) {
             bestAbsReal = deltaReal;
             bestIdx = i;
           }
@@ -464,13 +569,12 @@ export function LearnView() {
 
         if (bestIdx >= 0) {
           resolvedSetRef.current.add(bestIdx);
-          const grade = gradeTimingDelta(bestAbsReal);
-          registerGrade(grade);
-          // Advance visual pointer to next unresolved note
+          registerGrade(gradeTimingDelta(bestAbsReal));
           for (let j = start; j <= end; j += 1) {
             if (!resolvedSetRef.current.has(j)) {
               currentIdxRef.current = j;
               setCurrentIdx(j);
+              setRemainingChordTokens([...(items[j]?.tokens ?? [])]);
               break;
             }
           }
@@ -478,85 +582,112 @@ export function LearnView() {
       }
     });
     return unsub;
-  }, [finishSession, loopA, loopB, registerGrade, schedule.notes]);
+  }, [finishSession, loopA, loopB, registerGrade, schedule.items]);
 
-  const startSession = async (restart = false) => {
-    await unlockAudio();
-    const runtime = getDrumRuntime();
+  const startStep = useCallback(
+    async (stepToStart: LessonStep, restart = true) => {
+      await unlockAudio();
+      const runtime = getDrumRuntime();
+      stopPlayback(restart);
 
-    if (restart || sessionResult) {
-      stopPlayback(true);
-      setScore(0);
-      setCombo(0);
-      setCounts({ perfect: 0, great: 0, good: 0, miss: 0 });
-      setLastGrade(null);
+      setLessonStep(stepToStart);
+      stepRef.current = stepToStart;
       setSessionResult(null);
-      scoreRef.current = 0;
-      comboRef.current = 0;
-      maxComboRef.current = 0;
-      countsRef.current = { perfect: 0, great: 0, good: 0, miss: 0 };
-    }
+      setListenFinished(false);
+      setLastGrade(null);
 
-    if (mode === 'practice') {
-      const startI = Math.max(rangeStart, Math.min(rangeEnd, currentIdxRef.current));
-      currentIdxRef.current = startI;
-      setCurrentIdx(startI);
-      runningRef.current = true;
-      setRunning(true);
-      return;
-    }
+      if (restart) {
+        setScore(0);
+        setCombo(0);
+        scoreRef.current = 0;
+        comboRef.current = 0;
+        maxComboRef.current = 0;
+        countsRef.current = { perfect: 0, great: 0, good: 0, miss: 0 };
+      }
 
-    // 3 - 2 - 1 - GO countdown for Arcade, Demo, Conductor
-    const beatMs = Math.min(700, Math.max(380, Math.round(60000 / (activeSong.bpm * (speedPct / 100)))));
-    const steps = ['3', '2', '1', t('learn.hud.go')];
-    let stepIdx = 0;
+      if (stepToStart === 'practice') {
+        const startI = Math.max(rangeRef.current.start, Math.min(rangeRef.current.end, currentIdxRef.current));
+        currentIdxRef.current = startI;
+        setCurrentIdx(startI);
+        const curIt = schedule.items[startI];
+        chordPendingRef.current = curIt
+          ? { idx: startI, remaining: new Set(curIt.tokens), firstHitAt: 0 }
+          : null;
+        setRemainingChordTokens(curIt ? [...curIt.tokens] : []);
+        runningRef.current = true;
+        setRunning(true);
+        return;
+      }
 
-    const runStep = () => {
-      if (stepIdx < steps.length) {
-        const label = steps[stepIdx]!;
-        setCountdown(label);
-        runtime.playUiCue(stepIdx === steps.length - 1 ? 'go' : 'count');
-        stepIdx += 1;
-        countdownRef.current = window.setTimeout(runStep, stepIdx === steps.length ? 360 : beatMs);
-      } else {
-        setCountdown(null);
-        const startNote = schedule.notes[rangeRef.current.start];
-        const baseStart = startNote?.startSec ?? 0;
-        songClockRef.current =
-          modeRef.current === 'arcade' ? baseStart - 0.65 * speedRef.current : baseStart;
-        resolvedSetRef.current.clear();
-        triggeredDemoSetRef.current.clear();
-        lastMetronomeBeatRef.current = -1;
+      if (stepToStart === 'listen') {
+        songClockRef.current = schedule.items[rangeRef.current.start]?.startSec ?? 0;
+        triggeredListenSetRef.current.clear();
         runningRef.current = true;
         setRunning(true);
         runClockLoop();
+        return;
       }
-    };
 
-    runStep();
+      // Step 3: Challenge -> snappy 3-2-1-HRAJ! countdown
+      const beatMs = Math.min(680, Math.max(380, Math.round(60000 / (activeLesson.bpm * (speedPct / 100)))));
+      const seqLabels = ['3', '2', '1', t('learn.hud.go')];
+      let k = 0;
+      const tick = () => {
+        if (k < seqLabels.length) {
+          setCountdown(seqLabels[k]!);
+          runtime.playUiCue(k === seqLabels.length - 1 ? 'go' : 'count');
+          k += 1;
+          countdownRef.current = window.setTimeout(tick, k === seqLabels.length ? 340 : beatMs);
+        } else {
+          setCountdown(null);
+          const base = schedule.items[rangeRef.current.start]?.startSec ?? 0;
+          songClockRef.current = base - 0.65 * speedRef.current;
+          resolvedSetRef.current.clear();
+          lastMetronomeBeatRef.current = -1;
+          runningRef.current = true;
+          setRunning(true);
+          runClockLoop();
+        }
+      };
+      tick();
+    },
+    [activeLesson.bpm, runClockLoop, schedule.items, speedPct, stopPlayback, t, unlockAudio]
+  );
+
+  const openCurriculumLesson = (lesson: CurriculumLesson, step: LessonStep = 'practice') => {
+    const data = curriculumToActiveLesson(lesson, t);
+    setActiveLesson(data);
+    setLessonStep(step);
+    setOptionsOpen(false);
+    setStageOpen(true);
+    window.setTimeout(() => void startStep(step, true), 40);
   };
 
-  const handleTogglePlay = () => {
-    if (running || countdown !== null) {
-      stopPlayback(false);
-    } else {
-      void startSession(false);
-    }
+  const openLibrarySong = (song: Song, step: LessonStep = 'practice') => {
+    setActiveLesson(songToActiveLesson(song));
+    setLessonStep(step);
+    setOptionsOpen(false);
+    setStageOpen(true);
+    window.setTimeout(() => void startStep(step, true), 40);
   };
 
-  const handleManualNextPractice = () => {
-    if (mode !== 'practice') return;
-    const expected = schedule.notes[currentIdxRef.current];
-    if (expected) {
-      strikeToken(expected.note, 0.82, 'pointer', false);
+  const handleNextCurriculumLesson = () => {
+    if (activeLesson.isCurriculum && activeLesson.lessonNumber) {
+      const next = DUOLINGO_CURRICULUM.find(
+        (l) => l.lessonNumber === activeLesson.lessonNumber! + 1
+      );
+      if (next) {
+        openCurriculumLesson(next, 'practice');
+        return;
+      }
     }
+    setStageOpen(false);
   };
 
   const handleNoteChipClick = (idx: number) => {
     if (abSelecting) {
-      if (loopA === null) {
-        setLoopA(idx);
-      } else if (loopB === null) {
+      if (loopA === null) setLoopA(idx);
+      else if (loopB === null) {
         setLoopB(idx);
         setAbSelecting(false);
       } else {
@@ -568,741 +699,709 @@ export function LearnView() {
     stopPlayback(false);
     currentIdxRef.current = idx;
     setCurrentIdx(idx);
-    songClockRef.current = schedule.notes[idx]?.startSec ?? 0;
-  };
-
-  const handlePlayNextSong = () => {
-    const idx = catalogSongs.findIndex((s) => s.slug === activeSong.slug);
-    const next = catalogSongs[(idx + 1) % Math.max(1, catalogSongs.length)];
-    if (next) {
-      selectSongForLearn(next.slug, mode);
+    const item = schedule.items[idx];
+    if (item) {
+      setRemainingChordTokens([...item.tokens]);
+      chordPendingRef.current = { idx, remaining: new Set(item.tokens), firstHitAt: 0 };
+      songClockRef.current = item.startSec;
     }
   };
 
-  const currentNote = schedule.notes[currentIdx];
-  const nextNote = schedule.notes[currentIdx + 1];
-  const currentSpec = currentNote ? TONGUE_BY_TOKEN[currentNote.note] : null;
-  const nextSpec = nextNote ? TONGUE_BY_TOKEN[nextNote.note] : null;
-  const currentHand = currentNote ? handFor(currentNote.note, settings.mirrored) : null;
-  const nextHand = nextNote ? handFor(nextNote.note, settings.mirrored) : null;
+  const filteredLibrarySongs = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = [...userSongs, ...builtinSongs];
+    if (!q) return list;
+    return list.filter((s) => `${s.title} ${s.artist}`.toLowerCase().includes(q));
+  }, [builtinSongs, userSongs, search]);
 
-  const activeRecord = records[activeSong.slug];
-  const totalNotesInRange = Math.max(1, rangeEnd - rangeStart + 1);
-  const liveAccuracy = computeAccuracyPercent({
-    perfectCount: counts.perfect,
-    greatCount: counts.great,
-    goodCount: counts.good,
-    totalNotes: Math.max(1, counts.perfect + counts.great + counts.good + counts.miss),
-  });
   const micActive = snap.micStatus === 'active';
+  const currentItem = schedule.items[currentIdx];
+  const nextItem = schedule.items[currentIdx + 1];
+  const targetTokens =
+    lessonStep === 'practice' && remainingChordTokens.length > 0
+      ? remainingChordTokens
+      : currentItem?.tokens ?? [];
+  const isChordStep = (currentItem?.tokens.length ?? 0) > 1;
 
-  const ytSearchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
-    activeSong.youtubeSearch || `${activeSong.title} ${activeSong.artist} tongue drum`
-  )}`;
+  // =========================================================================
+  // FULL-SCREEN CLEAN 3-STEP LESSON STAGE (Duolingo Style)
+  // =========================================================================
+  if (stageOpen) {
+    const isListen = lessonStep === 'listen';
+    const isPractice = lessonStep === 'practice';
+    const isChallenge = lessonStep === 'challenge';
 
-  return (
-    <div className="mx-auto max-w-[1760px] space-y-4 p-3 sm:p-4">
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        {/* LEFT COLUMN: Song Catalog */}
-        <aside className="bbs-panel flex flex-col rounded-2xl p-3.5 xl:col-span-4 xl:max-h-[calc(100vh-92px)]">
-          <div className="mb-2.5 flex items-center justify-between gap-2">
-            <h2 className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-wider text-zinc-100">
-              <GraduationCap className={`h-4 w-4 ${theme.textClass}`} />
-              <span>
-                {t('learn.catalogTitle')} ({catalogSongs.length})
-              </span>
-            </h2>
-          </div>
-
-          {/* Search */}
-          <div className="relative mb-2">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('learn.searchPlaceholder')}
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-1.5 pl-8 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-cyan-500 focus:outline-none"
-            />
-          </div>
-
-          {/* Category pills */}
-          <div className="mb-2 flex flex-wrap gap-1">
-            {(['all', 'hry', 'filmy', 'rock', 'klasika', 'user'] as CatFilter[]).map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setCatFilter(cat)}
-                className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                  catFilter === cat
-                    ? theme.buttonClass
-                    : 'border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-100'
-                }`}
-              >
-                {cat === 'all' ? t('learn.allCategories') : t(`learn.categories.${cat}`)}
-              </button>
-            ))}
-          </div>
-
-          {/* Difficulty pills */}
-          <div className="mb-2.5 flex gap-1">
-            {([0, 1, 2, 3] as const).map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDiffFilter(d)}
-                className={`flex-1 rounded-lg border py-1 text-[10px] font-bold transition ${
-                  diffFilter === d
-                    ? theme.badgeClass
-                    : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                {d === 0 ? t('learn.difficultyAll') : t(`learn.difficulty${d}`)}
-              </button>
-            ))}
-          </div>
-
-          {/* Song List */}
-          <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1 xl:max-h-none xl:flex-1">
-            {catalogSongs.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-zinc-800 p-4 text-center text-xs text-zinc-500">
-                {t('learn.noSongsMatch')}
-              </p>
-            ) : (
-              catalogSongs.map((s) => {
-                const selected = s.slug === activeSong.slug;
-                const rec = records[s.slug];
-                const stars = rec?.stars ?? 0;
-                return (
-                  <button
-                    key={s.slug}
-                    type="button"
-                    onClick={() => selectSongForLearn(s.slug)}
-                    className={`w-full rounded-xl border p-2.5 text-left transition ${
-                      selected
-                        ? 'border-cyan-400/70 bg-zinc-800/90 shadow-md'
-                        : 'border-zinc-800/90 bg-zinc-950/70 hover:border-zinc-700 hover:bg-zinc-900/70'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="truncate text-xs font-black text-zinc-100">{s.title}</div>
-                        <div className="truncate text-[11px] text-zinc-400">{s.artist}</div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-0.5">
-                        {[1, 2, 3].map((idx) => (
-                          <Star
-                            key={idx}
-                            className={`h-3.5 w-3.5 ${
-                              idx <= stars
-                                ? 'fill-amber-400 text-amber-400'
-                                : 'text-zinc-700'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold text-zinc-400">
-                      <span className="rounded bg-zinc-900 px-1.5 py-0.5 text-zinc-300">
-                        {t(`learn.categories.${s.category}`)}
-                      </span>
-                      <span>{'★'.repeat(s.difficulty)}</span>
-                      <span className="font-mono">{s.bpm} BPM</span>
-                      <span className="font-mono">{t('common.notesCount', { count: s.notes.length })}</span>
-                      {rec?.mastered && (
-                        <span className="inline-flex items-center gap-0.5 text-emerald-400">
-                          <CheckCircle2 className="h-3 w-3" />
-                        </span>
-                      )}
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </aside>
-
-        {/* RIGHT COLUMN: Interactive Stage + Controls */}
-        <div className="space-y-4 xl:col-span-8">
-          {/* Song Header & 4 Learn Modes */}
-          <div className="bbs-panel space-y-3 rounded-2xl p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-lg font-black text-white">{activeSong.title}</h2>
-                  {activeSong.status === 'needs_review' && (
-                    <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-300">
-                      {t('learn.hud.unverifiedBadge')}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-zinc-400">
-                  {activeSong.artist} • {activeSong.key} • {activeSong.bpm} BPM •{' '}
-                  {t('common.notesCount', { count: activeSong.notes.length })}
-                </p>
+    return (
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 p-3 sm:p-4">
+        {/* Clean Top Bar: Back + Title + ONLY 3 Step Pills + Play + Mic + ⚙ Options */}
+        <div className="bbs-panel flex flex-wrap items-center justify-between gap-2.5 rounded-2xl p-2.5">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                stopPlayback(false);
+                setStageOpen(false);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>{t('duolingo.backToPath')}</span>
+            </button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                {activeLesson.lessonNumber && (
+                  <span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-black ${theme.badgeClass}`}>
+                    #{activeLesson.lessonNumber}
+                  </span>
+                )}
+                <h2 className="truncate text-sm font-black text-white">{activeLesson.title}</h2>
               </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <HelpTooltip text={t('tooltips.mirror')}>
-                  <button
-                    type="button"
-                    onClick={() => updateSettings({ mirrored: !settings.mirrored })}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
-                      settings.mirrored
-                        ? theme.badgeClass
-                        : 'border-zinc-700 bg-zinc-900 text-zinc-300'
-                    }`}
-                  >
-                    <FlipHorizontal2 className="h-3.5 w-3.5" />
-                    <span>{t('drum.mirrorBtn')}</span>
-                  </button>
-                </HelpTooltip>
-
-                <button
-                  type="button"
-                  onClick={() => toggleMastered(activeSong.slug)}
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold ${
-                    activeRecord?.mastered
-                      ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
-                      : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white'
-                  }`}
-                >
-                  <Star
-                    className={`h-3.5 w-3.5 ${
-                      activeRecord?.mastered ? 'fill-amber-400 text-amber-400' : ''
-                    }`}
-                  />
-                  <span>{t('learn.controls.mastered')}</span>
-                </button>
-              </div>
+              <div className="truncate text-[10px] text-zinc-400">{activeLesson.subtitle}</div>
             </div>
+          </div>
 
-            {/* 4 Modes Selector */}
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-              {(
-                [
-                  { id: 'arcade', icon: Gamepad2, tip: 'tooltips.arcadeMode' },
-                  { id: 'practice', icon: Award, tip: 'tooltips.practiceMode' },
-                  { id: 'demo', icon: Headphones, tip: 'tooltips.demoMode' },
-                  { id: 'conductor', icon: Wand2, tip: 'tooltips.conductorMode' },
-                ] as const
-              ).map(({ id, icon: Icon, tip }) => (
-                <HelpTooltip key={id} text={t(tip)}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      stopPlayback(false);
-                      setMode(id);
-                    }}
-                    className={`flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-black uppercase tracking-wide transition ${
-                      mode === id
-                        ? `${theme.buttonClass} border-transparent shadow-sm`
-                        : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{t(`learn.modes.${id}`)}</span>
-                  </button>
-                </HelpTooltip>
+          {/* 3 SIMPLE STEPS */}
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+            <button
+              type="button"
+              onClick={() => void startStep('listen', true)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition ${
+                isListen
+                  ? 'bg-fuchsia-500 text-zinc-950 shadow'
+                  : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
+              }`}
+            >
+              <Headphones className="h-3.5 w-3.5" />
+              <span>{t('duolingo.step1Listen')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void startStep('practice', true)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition ${
+                isPractice
+                  ? 'bg-cyan-400 text-zinc-950 shadow'
+                  : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
+              }`}
+            >
+              <Turtle className="h-3.5 w-3.5" />
+              <span>{t('duolingo.step2Practice')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void startStep('challenge', true)}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition ${
+                isChallenge
+                  ? 'bg-amber-400 text-zinc-950 shadow'
+                  : 'text-zinc-300 hover:bg-zinc-900 hover:text-white'
+              }`}
+            >
+              <Flame className="h-3.5 w-3.5" />
+              <span>{t('duolingo.step3Challenge')}</span>
+            </button>
+          </div>
+
+          {/* Right controls: Play/Pause, Restart, Mic, Options */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (running || countdown !== null) stopPlayback(false);
+                else void startStep(lessonStep, Boolean(sessionResult));
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-black uppercase ${
+                running || countdown !== null ? 'bg-rose-500 text-white hover:bg-rose-400' : theme.buttonClass
+              }`}
+            >
+              {running || countdown !== null ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              <span>{running || countdown !== null ? t('learn.controls.pause') : t('learn.controls.start')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void startStep(lessonStep, true)}
+              title={t('learn.controls.restart')}
+              className="rounded-xl border border-zinc-700 bg-zinc-950 p-2 text-zinc-300 hover:bg-zinc-800 hover:text-white"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void toggleMic()}
+              title={t('learn.controls.micAssist')}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-2 text-xs font-bold ${
+                micActive
+                  ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
+                  : 'border-zinc-700 bg-zinc-950 text-zinc-400 hover:text-white'
+              }`}
+            >
+              {micActive ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOptionsOpen((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                optionsOpen ? theme.badgeClass : 'border-zinc-700 bg-zinc-950 text-zinc-300 hover:text-white'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t('duolingo.optionsBtn')}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible ⚙ Možnosti Drawer */}
+        {optionsOpen && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/95 px-4 py-2.5 text-xs">
+            <label className="flex items-center gap-2 text-zinc-300">
+              <span className="font-bold text-zinc-400">{t('learn.controls.speed')}:</span>
+              <input
+                type="range"
+                min={50}
+                max={120}
+                step={5}
+                value={speedPct}
+                onChange={(e) => setSpeedPct(Number(e.target.value))}
+                className="w-24 accent-cyan-400"
+              />
+              <span className="w-10 font-mono font-bold text-cyan-300">{speedPct}%</span>
+            </label>
+
+            <div className="flex overflow-hidden rounded-lg border border-zinc-700 bg-zinc-950 text-[11px] font-bold">
+              {(['numbers', 'notes', 'both', 'keys'] as LabelMode[]).map((lm) => (
+                <button
+                  key={lm}
+                  type="button"
+                  onClick={() => updateSettings({ labelMode: lm })}
+                  className={`px-2 py-1 ${settings.labelMode === lm ? theme.buttonClass : 'text-zinc-400 hover:text-white'}`}
+                >
+                  {t(`drum.labels.${lm}`)}
+                </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => updateSettings({ mirrored: !settings.mirrored })}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-bold ${
+                settings.mirrored ? theme.badgeClass : 'border-zinc-700 bg-zinc-950 text-zinc-400'
+              }`}
+            >
+              <FlipHorizontal2 className="h-3.5 w-3.5" />
+              <span>{t('drum.mirrorBtn')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMetronomeOn((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-bold ${
+                metronomeOn ? theme.badgeClass : 'border-zinc-700 bg-zinc-950 text-zinc-400'
+              }`}
+            >
+              <Timer className="h-3.5 w-3.5" />
+              <span>{t('learn.controls.metronome')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (loopA !== null && loopB !== null && !abSelecting) {
+                  setLoopA(null);
+                  setLoopB(null);
+                } else {
+                  setAbSelecting((v) => !v);
+                  setLoopA(null);
+                  setLoopB(null);
+                }
+              }}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-bold ${
+                abSelecting || (loopA !== null && loopB !== null)
+                  ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
+                  : 'border-zinc-700 bg-zinc-950 text-zinc-400'
+              }`}
+            >
+              <Repeat className="h-3.5 w-3.5" />
+              <span>
+                {loopA !== null && loopB !== null
+                  ? `A–B: #${Math.min(loopA, loopB) + 1}–#${Math.max(loopA, loopB) + 1}`
+                  : t('learn.controls.abLoop')}
+              </span>
+            </button>
           </div>
+        )}
 
-          {/* Stage Grid: Drum + Live HUD & Controls */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Drum with Approach Rings & Countdown Overlay */}
-            <div className="bbs-panel relative flex flex-col items-center justify-center rounded-2xl p-4 lg:col-span-7">
-              <TongueDrumCanvas
-                accentHex={theme.hex}
-                mirrored={settings.mirrored}
-                labelMode={settings.labelMode}
-                ornament={settings.ornament}
-                targetToken={currentNote?.note ?? null}
-                nextToken={nextNote?.note ?? null}
-                heardToken={snap.micHeard?.token ?? null}
-                approachRings={mode === 'arcade' && running ? approachRings : []}
-                flashToken={flashState.token}
-                flashSeq={flashState.seq}
-                onStrike={(tok, vel) => strikeToken(tok, vel, 'pointer')}
-              />
+        {/* Friendly 1-sentence Teacher Tip + Quick Next-Step Button */}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/75 px-3.5 py-2 text-xs text-zinc-200">
+          <div className="flex items-center gap-2">
+            <Lightbulb className="h-4 w-4 shrink-0 text-amber-400" />
+            <span>
+              {listenFinished
+                ? t('duolingo.listenDoneHint')
+                : isChordStep && isPractice
+                  ? `${activeLesson.tip} • ${t('duolingo.chordHint')}`
+                  : activeLesson.tip}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {(isListen || listenFinished) && (
+              <button
+                type="button"
+                onClick={() => void startStep('practice', true)}
+                className="rounded-lg bg-cyan-400 px-3 py-1 text-[11px] font-black text-zinc-950 hover:bg-cyan-300"
+              >
+                {t('duolingo.readyToPractice')} →
+              </button>
+            )}
+            {isPractice && (
+              <button
+                type="button"
+                onClick={() => void startStep('challenge', true)}
+                className="rounded-lg bg-amber-400 px-3 py-1 text-[11px] font-black text-zinc-950 hover:bg-amber-300"
+              >
+                {t('duolingo.readyForChallenge')} →
+              </button>
+            )}
+            {isChallenge && running && (
+              <span className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-0.5 font-mono text-[11px] font-black">
+                <span className="text-white">{score}</span>
+                <span className="text-amber-400">×{combo}</span>
+              </span>
+            )}
+          </div>
+        </div>
 
-              {/* 3 - 2 - 1 - GO Countdown Overlay */}
-              {countdown !== null && (
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-zinc-950/75 backdrop-blur-xs">
-                  <div className="text-xs font-black uppercase tracking-widest text-zinc-300">
-                    {t('learn.hud.getReady')}
-                  </div>
-                  <div
-                    className="mt-1 font-mono text-7xl font-black drop-shadow-2xl"
-                    style={{ color: theme.hex }}
-                  >
-                    {countdown}
-                  </div>
-                </div>
-              )}
+        {/* Main Center Stage: Big Interactive Drum with Golden Pointer Bubbles & Approach Rings */}
+        <div className="bbs-panel relative flex flex-col items-center justify-center rounded-2xl p-4 sm:p-6">
+          <TongueDrumCanvas
+            accentHex={theme.hex}
+            mirrored={settings.mirrored}
+            labelMode={settings.labelMode}
+            ornament={settings.ornament}
+            targetTokens={targetTokens}
+            nextTokens={nextItem?.tokens}
+            showPointerBubble={isPractice && !sessionResult}
+            heardToken={snap.micHeard?.token ?? null}
+            approachRings={isChallenge && running ? approachRings : []}
+            flashTokens={flashState.tokens}
+            flashSeq={flashState.seq}
+            onStrike={(tok, vel) => strikeToken(tok, vel, 'pointer')}
+          />
 
-              {/* Floating Hit Grade Badge */}
-              {lastGrade && running && mode === 'arcade' && (
-                <div
-                  key={lastGrade.id}
-                  className={`pointer-events-none absolute top-4 right-4 rounded-xl border px-3 py-1 font-mono text-sm font-black shadow-lg ${
-                    lastGrade.grade === 'perfect'
-                      ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
-                      : lastGrade.grade === 'great'
-                        ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
-                        : lastGrade.grade === 'good'
-                          ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
-                          : 'border-rose-500/60 bg-rose-500/20 text-rose-200'
-                  }`}
-                >
-                  {t(`learn.grades.${lastGrade.grade}`)}
-                </div>
+          {/* Step progress bar */}
+          <div className="mt-3 w-full max-w-[490px]">
+            <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-zinc-400">
+              <span>
+                {Math.min(currentIdx + 1, schedule.items.length)} / {schedule.items.length}
+              </span>
+              {currentItem && (
+                <span className="font-mono text-amber-300">
+                  {currentItem.tokens
+                    .map((tok) => `${tok} (${TONGUE_BY_TOKEN[tok]?.czNote ?? tok})`)
+                    .join(' + ')}
+                </span>
               )}
             </div>
+            <div className="h-2 overflow-hidden rounded-full border border-zinc-800 bg-zinc-950">
+              <div
+                className="h-full transition-all duration-150"
+                style={{
+                  width: `${Math.round(((currentIdx + 1) / Math.max(1, schedule.items.length)) * 100)}%`,
+                  backgroundColor: isChallenge ? '#fbbf24' : isListen ? '#e879f9' : theme.hex,
+                }}
+              />
+            </div>
+          </div>
 
-            {/* Right HUD & Transport */}
-            <div className="space-y-3.5 lg:col-span-5">
-              {/* Now / Next Cards */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <div className="bbs-panel rounded-2xl p-3.5">
-                  <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                    <span>{t('learn.hud.nowHit')}</span>
-                    {currentHand && (
-                      <span
-                        className={
-                          currentHand === 'L'
-                            ? 'text-cyan-400'
-                            : currentHand === 'P'
-                              ? 'text-rose-400'
-                              : 'text-amber-400'
-                        }
-                      >
-                        {currentHand === 'L'
-                          ? t('drum.leftShort')
-                          : currentHand === 'P'
-                            ? t('drum.rightShort')
-                            : t('drum.centerShort')}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1.5 flex items-baseline gap-2">
-                    <span className="font-mono text-3xl font-black text-white">
-                      {currentSpec ? currentSpec.token : '—'}
-                    </span>
-                    <span className="font-mono text-sm font-bold text-zinc-400">
-                      {currentSpec ? currentSpec.czNote : ''}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="bbs-panel rounded-2xl p-3.5">
-                  <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-zinc-400">
-                    <span>{t('learn.hud.nextHit')}</span>
-                    {nextHand && (
-                      <span
-                        className={
-                          nextHand === 'L'
-                            ? 'text-cyan-400'
-                            : nextHand === 'P'
-                              ? 'text-rose-400'
-                              : 'text-amber-400'
-                        }
-                      >
-                        {nextHand === 'L'
-                          ? t('drum.leftShort')
-                          : nextHand === 'P'
-                            ? t('drum.rightShort')
-                            : t('drum.centerShort')}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1.5 flex items-baseline gap-2">
-                    <span className="font-mono text-3xl font-black text-zinc-300">
-                      {nextSpec ? nextSpec.token : '—'}
-                    </span>
-                    <span className="font-mono text-sm font-bold text-zinc-500">
-                      {nextSpec ? nextSpec.czNote : ''}
-                    </span>
-                  </div>
-                </div>
+          {/* 3 - 2 - 1 - HRAJ! Countdown Overlay */}
+          {countdown !== null && (
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-zinc-950/75 backdrop-blur-xs">
+              <div className="text-xs font-black uppercase tracking-widest text-zinc-300">
+                {t('learn.hud.getReady')}
               </div>
-
-              {/* Arcade Score / Combo / Accuracy Bar */}
-              <div className="bbs-panel grid grid-cols-3 gap-2 rounded-2xl p-3 text-center">
-                <div>
-                  <div className="text-[10px] font-bold uppercase text-zinc-500">
-                    {t('learn.hud.score')}
-                  </div>
-                  <div className="font-mono text-lg font-black text-white">{score}</div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold uppercase text-zinc-500">
-                    {t('learn.hud.combo')}
-                  </div>
-                  <div className="inline-flex items-center gap-1 font-mono text-lg font-black text-amber-400">
-                    {combo >= 5 && <Flame className="h-4 w-4" />}
-                    <span>×{combo}</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold uppercase text-zinc-500">
-                    {t('learn.hud.accuracy')}
-                  </div>
-                  <div className="font-mono text-lg font-black text-emerald-400">
-                    {counts.perfect + counts.great + counts.good + counts.miss > 0
-                      ? `${liveAccuracy} %`
-                      : '—'}
-                  </div>
-                </div>
+              <div className="mt-1 font-mono text-7xl font-black drop-shadow-2xl" style={{ color: '#fbbf24' }}>
+                {countdown}
               </div>
+            </div>
+          )}
 
-              {/* Transport Controls */}
-              <div className="bbs-panel space-y-3 rounded-2xl p-4">
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={handleTogglePlay}
-                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-black uppercase tracking-wide shadow transition ${theme.buttonClass}`}
-                  >
-                    {running || countdown !== null ? (
-                      <>
-                        <Pause className="h-4 w-4" />
-                        <span>{t('learn.controls.pause')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-4 w-4" />
-                        <span>{t('learn.controls.start')}</span>
-                      </>
-                    )}
-                  </button>
+          {/* Floating Hit Grade Badge */}
+          {lastGrade && running && isChallenge && (
+            <div
+              key={lastGrade.id}
+              className={`pointer-events-none absolute top-4 right-4 rounded-xl border px-3 py-1 font-mono text-sm font-black shadow-lg ${
+                lastGrade.grade === 'perfect'
+                  ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200'
+                  : lastGrade.grade === 'great'
+                    ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
+                    : lastGrade.grade === 'good'
+                      ? 'border-amber-400/60 bg-amber-500/20 text-amber-200'
+                      : 'border-rose-500/60 bg-rose-500/20 text-rose-200'
+              }`}
+            >
+              {t(`learn.grades.${lastGrade.grade}`)}
+            </div>
+          )}
 
-                  <button
-                    type="button"
-                    onClick={() => void startSession(true)}
-                    className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>{t('learn.controls.restart')}</span>
-                  </button>
-
-                  {mode === 'practice' && running && (
-                    <button
-                      type="button"
-                      onClick={handleManualNextPractice}
-                      className="inline-flex items-center gap-1 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25"
-                    >
-                      <span>{t('learn.controls.nextStep')}</span>
-                    </button>
-                  )}
-                </div>
-
-                {/* Speed Slider (40–120%) */}
-                <div>
-                  <div className="mb-1 flex items-center justify-between text-[11px] font-bold text-zinc-300">
-                    <span>
-                      {t('learn.controls.speed')}:{' '}
-                      <span className="font-mono text-cyan-300">{speedPct} %</span> (
-                      {Math.round((activeSong.bpm * speedPct) / 100)} BPM)
-                    </span>
-                    <div className="flex gap-1">
-                      {[60, 80, 100].map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() => setSpeedPct(v)}
-                          className={`rounded px-1.5 py-0.5 font-mono text-[10px] ${
-                            speedPct === v
-                              ? theme.buttonClass
-                              : 'bg-zinc-900 text-zinc-400 hover:text-white'
-                          }`}
-                        >
-                          {v}%
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <input
-                    type="range"
-                    min={40}
-                    max={120}
-                    step={5}
-                    value={speedPct}
-                    onChange={(e) => setSpeedPct(Number(e.target.value))}
-                    className="w-full accent-cyan-400"
-                  />
-                </div>
-
-                {/* Loop, A-B Loop, Metronome, Mic */}
-                <div className="flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setLoopAll((v) => !v)}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold ${
-                      loopAll
-                        ? theme.badgeClass
-                        : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    <Repeat className="h-3.5 w-3.5" />
-                    <span>{t('learn.controls.loopAll')}</span>
-                  </button>
-
-                  <HelpTooltip text={t('tooltips.abLoop')}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (loopA !== null && loopB !== null && !abSelecting) {
-                          setLoopA(null);
-                          setLoopB(null);
-                        } else {
-                          setAbSelecting((v) => !v);
-                          setLoopA(null);
-                          setLoopB(null);
-                        }
-                      }}
-                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold ${
-                        abSelecting || (loopA !== null && loopB !== null)
-                          ? 'border-amber-400/50 bg-amber-400/15 text-amber-200'
-                          : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
+          {/* DUOLINGO CELEBRATION OVERLAY */}
+          {sessionResult && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center rounded-2xl bg-zinc-950/88 p-4 backdrop-blur-md">
+              <div className="w-full max-w-md rounded-2xl border border-amber-400/45 bg-zinc-900 p-6 text-center shadow-2xl">
+                <div className="mb-2 flex justify-center gap-2">
+                  {[1, 2, 3].map((i) => (
+                    <Star
+                      key={i}
+                      className={`h-10 w-10 transition ${
+                        i <= sessionResult.stars
+                          ? 'fill-amber-400 text-amber-400 drop-shadow-[0_0_16px_rgba(251,191,36,0.75)]'
+                          : 'text-zinc-700'
                       }`}
-                    >
-                      <span>
-                        {loopA !== null && loopB !== null
-                          ? `A–B: #${Math.min(loopA, loopB) + 1}–#${Math.max(loopA, loopB) + 1}`
-                          : t('learn.controls.abLoop')}
-                      </span>
-                    </button>
-                  </HelpTooltip>
-
-                  <button
-                    type="button"
-                    onClick={() => setMetronomeOn((v) => !v)}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold ${
-                      metronomeOn
-                        ? theme.badgeClass
-                        : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    <Timer className="h-3.5 w-3.5" />
-                    <span>{t('learn.controls.metronome')}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => void toggleMic()}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold ${
-                      micActive
-                        ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                        : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    {micActive ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
-                    <span>{t('learn.controls.micAssist')}</span>
-                  </button>
+                    />
+                  ))}
                 </div>
 
-                {abSelecting && (
-                  <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200">
-                    {t('learn.controls.abHint')}
-                  </p>
+                <div className="flex items-center justify-center gap-2">
+                  <Award className="h-5 w-5 text-amber-400" />
+                  <h3 className="text-lg font-black text-white">
+                    {isPractice ? t('duolingo.practiceDoneTitle') : t('duolingo.challengeDoneTitle')}
+                  </h3>
+                </div>
+                {sessionResult.isNewRecord && (
+                  <div className="mt-1 text-[11px] font-black uppercase tracking-wider text-amber-300">
+                    {t('learn.result.newRecord')}
+                  </div>
                 )}
 
-                {mode === 'practice' && running && (
-                  <p className="text-[11px] font-semibold text-cyan-300">
-                    {t('learn.hud.waitHint')}
-                  </p>
-                )}
-              </div>
-
-              {/* Session Result Card */}
-              {sessionResult && (
-                <div className="bbs-panel space-y-3 rounded-2xl border border-amber-400/40 bg-zinc-900/90 p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Trophy className="h-5 w-5 text-amber-400" />
-                      <div>
-                        <div className="text-sm font-black text-white">
-                          {t('learn.result.title')}
-                        </div>
-                        {sessionResult.isNewRecord && (
-                          <div className="text-[10px] font-black uppercase tracking-wider text-amber-300">
-                            {t('learn.result.newRecord')}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-xs font-black text-emerald-300">
-                      {t('learn.result.xpEarned', { xp: sessionResult.xpEarned })}
-                    </span>
-                  </div>
-
-                  {/* 3 Gold Stars */}
-                  <div className="flex items-center justify-center gap-2 py-1">
-                    {[1, 2, 3].map((i) => (
-                      <Star
-                        key={i}
-                        className={`h-8 w-8 transition ${
-                          i <= sessionResult.stars
-                            ? 'fill-amber-400 text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.65)]'
-                            : 'text-zinc-700'
-                        }`}
-                      />
-                    ))}
-                  </div>
-
-                  <div className="grid grid-cols-4 gap-1.5 text-center text-[11px]">
-                    <div className="rounded-lg bg-zinc-950 p-1.5">
-                      <div className="text-zinc-500">{t('learn.result.perfect')}</div>
-                      <div className="font-mono font-black text-emerald-300">
-                        {sessionResult.perfectCount}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-zinc-950 p-1.5">
-                      <div className="text-zinc-500">{t('learn.result.great')}</div>
-                      <div className="font-mono font-black text-cyan-300">
-                        {sessionResult.greatCount}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-zinc-950 p-1.5">
-                      <div className="text-zinc-500">{t('learn.result.miss')}</div>
-                      <div className="font-mono font-black text-rose-300">
-                        {sessionResult.missCount}
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-zinc-950 p-1.5">
-                      <div className="text-zinc-500">{t('learn.result.maxCombo')}</div>
-                      <div className="font-mono font-black text-amber-300">
-                        ×{sessionResult.maxCombo}
-                      </div>
+                <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
+                  <div className="rounded-xl bg-zinc-950 p-2.5">
+                    <div className="text-[10px] text-zinc-500">{t('learn.hud.accuracy')}</div>
+                    <div className="font-mono text-lg font-black text-emerald-300">
+                      {sessionResult.accuracyPercent}%
                     </div>
                   </div>
+                  <div className="rounded-xl bg-zinc-950 p-2.5">
+                    <div className="text-[10px] text-zinc-500">{t('learn.result.maxCombo')}</div>
+                    <div className="font-mono text-lg font-black text-amber-300">
+                      ×{sessionResult.maxCombo}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-zinc-950 p-2.5">
+                    <div className="text-[10px] text-zinc-500">XP</div>
+                    <div className="font-mono text-lg font-black text-cyan-300">
+                      +{sessionResult.xpEarned}
+                    </div>
+                  </div>
+                </div>
 
-                  <div className="flex gap-2">
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {isPractice ? (
                     <button
                       type="button"
-                      onClick={() => void startSession(true)}
-                      className={`flex-1 rounded-xl py-2 text-xs font-black ${theme.buttonClass}`}
+                      onClick={() => void startStep('challenge', true)}
+                      className="rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-black text-zinc-950 hover:bg-amber-300"
+                    >
+                      {t('duolingo.readyForChallenge')} 🔥
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => void startStep('challenge', true)}
+                      className="rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-2.5 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
                     >
                       {t('learn.result.playAgain')}
                     </button>
-                    <button
-                      type="button"
-                      onClick={handlePlayNextSong}
-                      className="inline-flex items-center gap-1 rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-zinc-800"
-                    >
-                      <span>{t('learn.result.nextSong')}</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleNextCurriculumLesson}
+                    className={`inline-flex items-center gap-1 rounded-xl px-5 py-2.5 text-xs font-black ${theme.buttonClass}`}
+                  >
+                    <span>{t('duolingo.nextLessonBtn')}</span>
+                  </button>
                 </div>
-              )}
+              </div>
             </div>
-          </div>
+          )}
+        </div>
 
-          {/* Note Strip + Tip + YouTube Chapters */}
-          <div className="bbs-panel space-y-3 rounded-2xl p-4">
-            <div className="flex items-center justify-between text-xs font-bold text-zinc-300">
-              <span>{t('learn.noteStripTitle')}</span>
-              <span className="font-mono text-zinc-400">
-                {Math.min(currentIdx + 1, schedule.notes.length)} / {totalNotesInRange}
-              </span>
-            </div>
-
-            <div
-              ref={noteStripRef}
-              className="flex gap-1.5 overflow-x-auto pb-2"
-            >
-              {schedule.notes.map((st, idx) => {
-                const isCur = idx === currentIdx;
-                const inAb =
-                  loopA !== null &&
-                  loopB !== null &&
-                  idx >= Math.min(loopA, loopB) &&
-                  idx <= Math.max(loopA, loopB);
-                const isMarkA = idx === loopA;
-                const h = handFor(st.note, settings.mirrored);
-                const borderHand =
-                  h === 'L'
+        {/* Compact Note Strip (Click to jump or set A-B loop) */}
+        <div className="bbs-panel rounded-2xl p-3">
+          {abSelecting && (
+            <p className="mb-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] text-amber-200">
+              {t('learn.controls.abHint')}
+            </p>
+          )}
+          <div ref={noteStripRef} className="flex gap-1.5 overflow-x-auto pb-1">
+            {schedule.items.map((it, idx) => {
+              const isCur = idx === currentIdx;
+              const inAb =
+                loopA !== null &&
+                loopB !== null &&
+                idx >= Math.min(loopA, loopB) &&
+                idx <= Math.max(loopA, loopB);
+              const firstHand = handFor(it.tokens[0]!, settings.mirrored);
+              const borderCol =
+                it.tokens.length > 1
+                  ? 'border-pink-500/50'
+                  : firstHand === 'L'
                     ? 'border-cyan-500/40'
-                    : h === 'P'
+                    : firstHand === 'P'
                       ? 'border-rose-500/40'
                       : 'border-amber-500/40';
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    data-step={idx}
-                    onClick={() => handleNoteChipClick(idx)}
-                    className={`flex min-w-[44px] shrink-0 flex-col items-center rounded-xl border px-2 py-1.5 font-mono transition ${
-                      isCur
-                        ? 'scale-105 border-white bg-cyan-500/25 text-white shadow-lg'
-                        : inAb || isMarkA
-                          ? 'border-amber-400/70 bg-amber-400/15 text-amber-100'
-                          : `${borderHand} bg-zinc-950 text-zinc-300 hover:bg-zinc-900`
-                    }`}
-                  >
-                    <span className="text-sm font-black">{st.note}</span>
-                    <span className="text-[9px] text-zinc-400">
-                      {h === 'Střed' ? '●' : h} • {st.durationBeats}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 border-t border-zinc-800 pt-3 md:grid-cols-2">
-              <div className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
-                <div className="text-[11px] font-black uppercase tracking-wider text-cyan-300">
-                  {t('learn.tipTitle')}
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-300">{activeSong.tip}</p>
-              </div>
-
-              <div className="flex flex-col justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-zinc-300">
-                    {t('learn.videoTitle')}
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  data-step={idx}
+                  onClick={() => handleNoteChipClick(idx)}
+                  className={`flex min-w-[46px] shrink-0 flex-col items-center rounded-xl border px-2 py-1 font-mono transition ${
+                    isCur
+                      ? 'scale-105 border-amber-400 bg-amber-400/20 text-white shadow'
+                      : inAb
+                        ? 'border-amber-400/70 bg-amber-400/10 text-amber-100'
+                        : `${borderCol} bg-zinc-950 text-zinc-300 hover:bg-zinc-900`
+                  }`}
+                >
+                  <span className="text-xs font-black">{it.tokens.join('+')}</span>
+                  <span className="text-[9px] text-zinc-400">
+                    {it.tokens.length > 1 ? 'L+P' : firstHand === 'Střed' ? '●' : firstHand}
                   </span>
-                  <a
-                    href={
-                      activeSong.youtubeId
-                        ? `https://www.youtube.com/watch?v=${activeSong.youtubeId}`
-                        : ytSearchUrl
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-bold text-zinc-200 hover:border-cyan-400 hover:text-white"
-                  >
-                    <span>{t('learn.openYoutube')}</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
-                {activeSong.chapters.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {activeSong.chapters.map((ch, i) => (
-                      <a
-                        key={i}
-                        href={
-                          activeSong.youtubeId
-                            ? `https://www.youtube.com/watch?v=${activeSong.youtubeId}&t=${Math.floor(ch.time)}s`
-                            : ytSearchUrl
-                        }
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-lg border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold text-zinc-300 hover:border-cyan-500"
-                      >
-                        {Math.floor(ch.time / 60)}:
-                        {String(Math.floor(ch.time % 60)).padStart(2, '0')} • {ch.label}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
+    );
+  }
+
+  // =========================================================================
+  // DEFAULT VIEW: „MOJE CESTA“ (Duolingo Path) & „DALŠÍ SKLADBY“
+  // =========================================================================
+  return (
+    <div className="mx-auto max-w-[1280px] space-y-5 p-3 sm:p-4">
+      {/* Top Duolingo Motivation Bar */}
+      <div className="bbs-panel flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-1.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-1.5 text-xs font-black text-amber-300">
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+            <span className="font-mono">
+              {pathStats.earnedStars} / {pathStats.maxStars}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-xl border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs font-black text-orange-300">
+            <Flame className="h-4 w-4" />
+            <span className="font-mono">{gamification.streakDays}</span>
+          </div>
+          <div className="flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-3 py-1.5 text-xs font-black text-cyan-300">
+            <Sparkles className="h-4 w-4" />
+            <span className="font-mono">{gamification.xp} XP</span>
+          </div>
+          <span className="hidden rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-[11px] font-bold text-zinc-300 sm:inline">
+            {t(rank.nameKey)}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => openCurriculumLesson(pathStats.nextLesson, 'practice')}
+          className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-black uppercase tracking-wide shadow-lg transition hover:scale-[1.02] ${theme.buttonClass}`}
+        >
+          <Play className="h-4 w-4 fill-current" />
+          <span>
+            {pathStats.allDone
+              ? t('duolingo.allDoneBtn')
+              : t('duolingo.continueBtn', { num: pathStats.nextLesson.lessonNumber })}
+          </span>
+        </button>
+      </div>
+
+      {/* Compact Sub-Tabs: Moje Cesta vs Další skladby */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSubTab('path')}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-black uppercase tracking-wide transition ${
+            subTab === 'path'
+              ? `${theme.buttonClass} border-transparent`
+              : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white'
+          }`}
+        >
+          <Compass className="h-3.5 w-3.5" />
+          <span>{t('duolingo.tabs.path')} (20)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('library')}
+          className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-xs font-black uppercase tracking-wide transition ${
+            subTab === 'library'
+              ? `${theme.buttonClass} border-transparent`
+              : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white'
+          }`}
+        >
+          <Music2 className="h-3.5 w-3.5" />
+          <span>
+            {t('duolingo.tabs.library')} ({builtinSongs.length + userSongs.length})
+          </span>
+        </button>
+      </div>
+
+      {/* VIEW A: 5-CHAPTER DUOLINGO PATH */}
+      {subTab === 'path' && (
+        <div className="space-y-6">
+          {CURRICULUM_CHAPTERS.map((chapter) => {
+            const lessons = DUOLINGO_CURRICULUM.filter((l) => l.chapter === chapter.id);
+            const chStars = lessons.reduce((acc, l) => acc + (records[l.id]?.stars ?? 0), 0);
+            return (
+              <section
+                key={chapter.id}
+                className={`bbs-panel rounded-3xl border p-4 sm:p-5 ${chapter.borderClass}`}
+              >
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-black text-white">{t(chapter.titleKey)}</h3>
+                    <p className="text-xs text-zinc-400">{t(chapter.subtitleKey)}</p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-mono text-xs font-black ${chapter.badgeClass}`}
+                  >
+                    <Star className="h-3.5 w-3.5 fill-current" />
+                    {chStars} / {lessons.length * 3}
+                  </span>
+                </div>
+
+                {/* Alternating stepping-stone nodes */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {lessons.map((lesson) => {
+                    const rec = records[lesson.id];
+                    const stars = rec?.stars ?? 0;
+                    const isNext = pathStats.nextLesson.id === lesson.id && !pathStats.allDone;
+                    const sched = scheduleCurriculumLesson(lesson);
+                    const hasChords = lesson.events.some((e) => e.tokens.length > 1);
+                    return (
+                      <button
+                        key={lesson.id}
+                        type="button"
+                        onClick={() => openCurriculumLesson(lesson, 'practice')}
+                        className={`group flex flex-col justify-between rounded-2xl border p-3.5 text-left transition hover:-translate-y-0.5 ${
+                          isNext
+                            ? 'border-amber-400 bg-zinc-800/90 shadow-[0_0_24px_rgba(251,191,36,0.25)]'
+                            : stars > 0
+                              ? 'border-emerald-500/35 bg-zinc-900/90 hover:border-emerald-400/60'
+                              : 'border-zinc-800 bg-zinc-950/80 hover:border-zinc-600'
+                        }`}
+                      >
+                        <div>
+                          <div className="mb-2 flex items-center justify-between">
+                            <span
+                              className="flex h-8 w-8 items-center justify-center rounded-full font-mono text-xs font-black text-zinc-950 shadow"
+                              style={{ backgroundColor: isNext ? '#fbbf24' : chapter.color }}
+                            >
+                              {lesson.lessonNumber}
+                            </span>
+                            <div className="flex items-center gap-0.5">
+                              {[1, 2, 3].map((i) => (
+                                <Star
+                                  key={i}
+                                  className={`h-4 w-4 ${
+                                    i <= stars
+                                      ? 'fill-amber-400 text-amber-400'
+                                      : 'text-zinc-700'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                          <div className="text-sm font-black leading-snug text-zinc-100 group-hover:text-white">
+                            {t(lesson.titleKey)}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-zinc-400">{lesson.artist}</div>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between text-[10px] font-bold text-zinc-400">
+                          <span className="font-mono">
+                            {lesson.bpm} BPM • {Math.round(sched.totalSec)}s
+                          </span>
+                          {hasChords ? (
+                            <span className="rounded bg-pink-500/15 px-1.5 py-0.5 text-pink-300">
+                              L+P
+                            </span>
+                          ) : stars === 3 ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                          ) : (
+                            <ChevronRight className="h-3.5 w-3.5 text-zinc-500 group-hover:text-white" />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      )}
+
+      {/* VIEW B: ADDITIONAL & CUSTOM SONGS LIBRARY */}
+      {subTab === 'library' && (
+        <div className="bbs-panel space-y-4 rounded-2xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-black text-white">{t('duolingo.libraryTitle')}</h3>
+              <p className="text-xs text-zinc-400">{t('duolingo.libraryHint')}</p>
+            </div>
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t('learn.searchPlaceholder')}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-1.5 pl-8 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-cyan-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredLibrarySongs.map((s) => {
+              const rec = records[s.slug];
+              const stars = rec?.stars ?? 0;
+              return (
+                <button
+                  key={s.slug}
+                  type="button"
+                  onClick={() => openLibrarySong(s, 'practice')}
+                  className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950/80 p-3 text-left transition hover:border-cyan-400/60 hover:bg-zinc-900"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-xs font-black text-zinc-100">{s.title}</div>
+                      <div className="truncate text-[11px] text-zinc-400">{s.artist}</div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      {[1, 2, 3].map((i) => (
+                        <Star
+                          key={i}
+                          className={`h-3.5 w-3.5 ${
+                            i <= stars ? 'fill-amber-400 text-amber-400' : 'text-zinc-700'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-zinc-400">
+                    <span className="font-mono">
+                      {s.bpm} BPM • {t('common.notesCount', { count: s.notes.length })}
+                    </span>
+                    <Trophy className="h-3.5 w-3.5 text-zinc-600" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

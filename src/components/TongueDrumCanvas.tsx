@@ -26,14 +26,22 @@ interface TongueDrumCanvasProps {
   ornament: DrumOrnamentId;
   /** Aktuálně cílový jazýček ve výuce (pulzuje). */
   targetToken?: NoteToken | null;
+  /** Více cílových jazýčků najednou (souzvuk oběma paličkami v Kapitole 4). */
+  targetTokens?: readonly NoteToken[];
   /** Další nadcházející jazýček ve výuce (příprava druhé ruky). */
   nextToken?: NoteToken | null;
+  /** Více nadcházejících jazýčků najednou. */
+  nextTokens?: readonly NoteToken[];
+  /** Zobrazí nepřehlédnutelnou zlatou pulzující šipku / bublinu s číslem a rukou nad cílovým jazýčkem. */
+  showPointerBubble?: boolean;
   /** Jazýček právě rozpoznaný mikrofonem z reálného bubnu. */
   heardToken?: NoteToken | null;
   /** Zmenšující se neonový prstenec pro Arkádu (0..1). */
   approachRings?: readonly ActiveApproachRing[];
   /** Poslední zahraný tón (ze store nebo z lokálního přehrávače) pro vizuální ripple. */
   flashToken?: NoteToken | null;
+  /** Více zahraných tónů najednou (pro souzvuky). */
+  flashTokens?: readonly NoteToken[];
   flashSeq?: number;
   /** Kompaktnější zobrazení (např. vedle editoru). */
   compact?: boolean;
@@ -59,10 +67,14 @@ export function TongueDrumCanvas({
   labelMode,
   ornament,
   targetToken = null,
+  targetTokens,
   nextToken = null,
+  nextTokens,
+  showPointerBubble = false,
   heardToken = null,
   approachRings = [],
   flashToken = null,
+  flashTokens,
   flashSeq = 0,
   compact = false,
   onStrike,
@@ -124,10 +136,34 @@ export function TongueDrumCanvas({
   };
 
   useEffect(() => {
-    if (!flashToken || flashSeq === 0) return;
-    triggerVisualHit(flashToken);
+    if (flashSeq === 0) return;
+    if (flashTokens && flashTokens.length > 0) {
+      flashTokens.forEach((ft) => triggerVisualHit(ft));
+      return;
+    }
+    if (flashToken) triggerVisualHit(flashToken);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flashToken, flashSeq]);
+  }, [flashToken, flashTokens, flashSeq]);
+
+  const activeTargetSet = useMemo(() => {
+    const s = new Set<NoteToken>();
+    if (targetTokens && targetTokens.length > 0) {
+      for (const tok of targetTokens) s.add(tok);
+    } else if (targetToken) {
+      s.add(targetToken);
+    }
+    return s;
+  }, [targetToken, targetTokens]);
+
+  const activeNextSet = useMemo(() => {
+    const s = new Set<NoteToken>();
+    if (nextTokens && nextTokens.length > 0) {
+      for (const tok of nextTokens) s.add(tok);
+    } else if (nextToken) {
+      s.add(nextToken);
+    }
+    return s;
+  }, [nextToken, nextTokens]);
 
   const handlePointerHit = (
     e: React.PointerEvent<SVGGElement>,
@@ -323,8 +359,8 @@ export function TongueDrumCanvas({
         <g>
           {outerTongues.map((tItem) => {
             const isLit = Boolean(litMap[tItem.token]);
-            const isTarget = targetToken === tItem.token;
-            const isNext = nextToken === tItem.token && !isTarget;
+            const isTarget = activeTargetSet.has(tItem.token);
+            const isNext = activeNextSet.has(tItem.token) && !isTarget;
             const isHeard = heardToken === tItem.token;
             const approach = approachByToken.get(tItem.token);
             const hCol = handColor(tItem.hand);
@@ -444,8 +480,8 @@ export function TongueDrumCanvas({
         {/* Center Bass Tongue: 3. (E3) */}
         {(() => {
           const isLit = Boolean(litMap[centerTongue.token]);
-          const isTarget = targetToken === centerTongue.token;
-          const isNext = nextToken === centerTongue.token && !isTarget;
+          const isTarget = activeTargetSet.has(centerTongue.token);
+          const isNext = activeNextSet.has(centerTongue.token) && !isTarget;
           const isHeard = heardToken === centerTongue.token;
           const approach = approachByToken.get(centerTongue.token);
           const hCol = handColor('Střed');
@@ -539,6 +575,47 @@ export function TongueDrumCanvas({
             </g>
           );
         })()}
+
+        {/* Golden Pulsing Pointer Bubbles (Duolingo Wait Mode) */}
+        {showPointerBubble && activeTargetSet.size > 0 && (
+          <g pointerEvents="none">
+            {Array.from(activeTargetSet).map((tok) => {
+              const info = coordsByToken.get(tok);
+              const spec = SHAMANN_15_TONGUES.find((x) => x.token === tok);
+              if (!info || !spec) return null;
+              const hLabel = info.hand === 'Střed' ? '●' : info.hand;
+              const bx = Math.max(58, Math.min(442, info.cx));
+              const by = Math.max(54, info.cy - (spec.isCenter ? 76 : 58));
+              const bubbleText = `${tok} ${spec.czNote} · ${hLabel}`;
+              return (
+                <g key={tok} transform={`translate(${bx.toFixed(1)}, ${by.toFixed(1)})`}>
+                  <g className="drum-pointer-bubble">
+                    <rect
+                      x="-46"
+                      y="-24"
+                      width="92"
+                      height="24"
+                      rx="12"
+                      fill="#fbbf24"
+                      stroke="#fef3c7"
+                      strokeWidth="1.5"
+                    />
+                    <polygon points="-6,0 6,0 0,9" fill="#fbbf24" />
+                    <text
+                      y="-8"
+                      textAnchor="middle"
+                      className="font-mono font-black"
+                      fontSize="11"
+                      fill="#09090b"
+                    >
+                      {bubbleText}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
+          </g>
+        )}
 
         {/* Hit Ripples */}
         <g pointerEvents="none">
