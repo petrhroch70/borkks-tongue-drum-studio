@@ -1,0 +1,577 @@
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  handFor,
+  SHAMANN_15_TONGUES,
+  type Hand,
+  type NoteToken,
+  type TongueSpec,
+} from '../lib/drumConfig';
+import {
+  TOKEN_TO_KEY_LABEL,
+  type DrumOrnamentId,
+  type LabelMode,
+} from '../core/config/appSettings';
+
+export interface ActiveApproachRing {
+  token: NoteToken;
+  /** 0 = daleko, 1 = přesně okamžik úderu */
+  progress: number;
+}
+
+interface TongueDrumCanvasProps {
+  accentHex: string;
+  mirrored: boolean;
+  labelMode: LabelMode;
+  ornament: DrumOrnamentId;
+  /** Aktuálně cílový jazýček ve výuce (pulzuje). */
+  targetToken?: NoteToken | null;
+  /** Další nadcházející jazýček ve výuce (příprava druhé ruky). */
+  nextToken?: NoteToken | null;
+  /** Jazýček právě rozpoznaný mikrofonem z reálného bubnu. */
+  heardToken?: NoteToken | null;
+  /** Zmenšující se neonový prstenec pro Arkádu (0..1). */
+  approachRings?: readonly ActiveApproachRing[];
+  /** Poslední zahraný tón (ze store nebo z lokálního přehrávače) pro vizuální ripple. */
+  flashToken?: NoteToken | null;
+  flashSeq?: number;
+  /** Kompaktnější zobrazení (např. vedle editoru). */
+  compact?: boolean;
+  onStrike?: (token: NoteToken, velocity: number) => void;
+}
+
+interface Ripple {
+  id: number;
+  cx: number;
+  cy: number;
+  color: string;
+}
+
+function handColor(hand: Hand): string {
+  if (hand === 'L') return '#22d3ee'; // azurová (levá palička)
+  if (hand === 'P') return '#f43f5e'; // karmínová/růžová (pravá palička)
+  return '#fbbf24'; // zlatá (střed 3. E3)
+}
+
+export function TongueDrumCanvas({
+  accentHex,
+  mirrored,
+  labelMode,
+  ornament,
+  targetToken = null,
+  nextToken = null,
+  heardToken = null,
+  approachRings = [],
+  flashToken = null,
+  flashSeq = 0,
+  compact = false,
+  onStrike,
+}: TongueDrumCanvasProps) {
+  const { t } = useTranslation();
+  const uid = useId().replace(/:/g, '');
+  const [litMap, setLitMap] = useState<Partial<Record<NoteToken, number>>>({});
+  const [ripples, setRipples] = useState<Ripple[]>([]);
+  const rippleIdRef = useRef(0);
+
+  const outerTongues = useMemo(() => {
+    return SHAMANN_15_TONGUES.filter((x) => !x.isCenter).map((spec) => {
+      const effAngle = mirrored ? -spec.angleDeg : spec.angleDeg;
+      const rad = ((effAngle - 90) * Math.PI) / 180;
+      const r = 152;
+      const cx = 250 + r * Math.cos(rad);
+      const cy = 250 + r * Math.sin(rad);
+      const w = Math.round(44 * spec.scale);
+      const h = Math.round(90 * spec.scale);
+      const hand = handFor(spec.token, mirrored);
+      return { ...spec, effAngle, cx, cy, w, h, hand };
+    });
+  }, [mirrored]);
+
+  const centerTongue = useMemo(() => {
+    const c = SHAMANN_15_TONGUES.find((x) => x.isCenter)!;
+    return { ...c, cx: 250, cy: 250, hand: 'Střed' as Hand };
+  }, []);
+
+  const coordsByToken = useMemo(() => {
+    const map = new Map<NoteToken, { cx: number; cy: number; hand: Hand }>();
+    map.set(centerTongue.token, { cx: 250, cy: 250, hand: 'Střed' });
+    for (const o of outerTongues) {
+      map.set(o.token, { cx: o.cx, cy: o.cy, hand: o.hand });
+    }
+    return map;
+  }, [outerTongues, centerTongue]);
+
+  const triggerVisualHit = (token: NoteToken) => {
+    const info = coordsByToken.get(token);
+    if (!info) return;
+    const stamp = Date.now();
+    setLitMap((prev) => ({ ...prev, [token]: stamp }));
+    window.setTimeout(() => {
+      setLitMap((prev) => {
+        if (prev[token] !== stamp) return prev;
+        const copy = { ...prev };
+        delete copy[token];
+        return copy;
+      });
+    }, 280);
+
+    const rid = ++rippleIdRef.current;
+    const color = handColor(info.hand);
+    setRipples((prev) => [...prev.slice(-8), { id: rid, cx: info.cx, cy: info.cy, color }]);
+    window.setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== rid));
+    }, 560);
+  };
+
+  useEffect(() => {
+    if (!flashToken || flashSeq === 0) return;
+    triggerVisualHit(flashToken);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flashToken, flashSeq]);
+
+  const handlePointerHit = (
+    e: React.PointerEvent<SVGGElement>,
+    token: NoteToken,
+    isCenter: boolean
+  ) => {
+    e.preventDefault();
+    // Lehká dynamika podle vzdálenosti od středu jazýčku
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) / Math.max(1, rect.width / 2);
+    const dy = (e.clientY - (rect.top + rect.height / 2)) / Math.max(1, rect.height / 2);
+    const dist = Math.min(1, Math.hypot(dx, dy));
+    const velocity = isCenter ? 0.94 - dist * 0.22 : 0.92 - dist * 0.24;
+    triggerVisualHit(token);
+    onStrike?.(token, Math.max(0.45, Math.min(1, velocity)));
+  };
+
+  const formatLabels = (spec: TongueSpec): { main: string; sub: string } => {
+    switch (labelMode) {
+      case 'notes':
+        return { main: spec.czNote, sub: '' };
+      case 'both':
+        return { main: spec.token, sub: spec.czNote };
+      case 'keys':
+        return { main: TOKEN_TO_KEY_LABEL[spec.token], sub: spec.token };
+      case 'numbers':
+      default:
+        return { main: spec.token, sub: '' };
+    }
+  };
+
+  const approachByToken = useMemo(() => {
+    const m = new Map<NoteToken, number>();
+    for (const r of approachRings) {
+      const prev = m.get(r.token);
+      if (prev === undefined || r.progress > prev) {
+        m.set(r.token, r.progress);
+      }
+    }
+    return m;
+  }, [approachRings]);
+
+  return (
+    <div className={`mx-auto w-full select-none ${compact ? 'max-w-[380px]' : 'max-w-[490px]'}`}>
+      <svg
+        viewBox="0 0 500 500"
+        className="block h-auto w-full touch-none drop-shadow-[0_24px_45px_rgba(0,0,0,0.8)]"
+        role="group"
+        aria-label={t('drum.ariaLabel')}
+      >
+        <defs>
+          <radialGradient id={`body-${uid}`} cx="36%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#353d4f" />
+            <stop offset="48%" stopColor="#1c212e" />
+            <stop offset="88%" stopColor="#0f121a" />
+            <stop offset="100%" stopColor="#090b10" />
+          </radialGradient>
+          <radialGradient id={`rim-${uid}`} cx="50%" cy="20%" r="80%">
+            <stop offset="0%" stopColor="#475569" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#090b10" stopOpacity="0.95" />
+          </radialGradient>
+          <radialGradient id={`sheen-${uid}`} cx="30%" cy="22%" r="55%">
+            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.16" />
+            <stop offset="45%" stopColor="#ffffff" stopOpacity="0.03" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
+          </radialGradient>
+          <linearGradient id={`tongue-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#2c3446" />
+            <stop offset="55%" stopColor="#1d2331" />
+            <stop offset="100%" stopColor="#141824" />
+          </linearGradient>
+          <filter id={`glow-${uid}`} x="-35%" y="-35%" width="170%" height="170%">
+            <feGaussianBlur stdDeviation="5.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Outer Steel Rim */}
+        <circle cx="250" cy="250" r="244" fill={`url(#rim-${uid})`} stroke="#27272a" strokeWidth="3" />
+        {/* Main Shamann 14" Steel Shell */}
+        <circle
+          cx="250"
+          cy="250"
+          r="233"
+          fill={`url(#body-${uid})`}
+          stroke={accentHex}
+          strokeOpacity="0.55"
+          strokeWidth="2.4"
+        />
+        <circle cx="250" cy="250" r="233" fill={`url(#sheen-${uid})`} pointerEvents="none" />
+
+        {/* Subtle Ornament Rings */}
+        <g pointerEvents="none">
+          {ornament === 'cyber' && (
+            <>
+              <circle
+                cx="250"
+                cy="250"
+                r="220"
+                fill="none"
+                stroke={accentHex}
+                strokeWidth="1.5"
+                strokeDasharray="14 6"
+                opacity="0.38"
+              />
+              <circle
+                cx="250"
+                cy="250"
+                r="82"
+                fill="none"
+                stroke={accentHex}
+                strokeWidth="1"
+                strokeDasharray="3 5"
+                opacity="0.28"
+              />
+            </>
+          )}
+          {ornament === 'voxel' && (
+            <>
+              <circle
+                cx="250"
+                cy="250"
+                r="219"
+                fill="none"
+                stroke="#4aedf9"
+                strokeWidth="2"
+                strokeDasharray="10 6"
+                opacity="0.45"
+              />
+              <rect
+                x="198"
+                y="198"
+                width="104"
+                height="104"
+                fill="none"
+                stroke="#84cc16"
+                strokeWidth="1.5"
+                opacity="0.35"
+                transform="rotate(45 250 250)"
+              />
+            </>
+          )}
+          {ornament === 'rock' && (
+            <>
+              <circle
+                cx="250"
+                cy="250"
+                r="220"
+                fill="none"
+                stroke="#f43f5e"
+                strokeWidth="2"
+                strokeDasharray="3 9"
+                opacity="0.62"
+              />
+              <polygon
+                points="250,145 282,330 156,216 344,216 218,330"
+                fill="none"
+                stroke="#a855f7"
+                strokeWidth="1.4"
+                opacity="0.32"
+              />
+            </>
+          )}
+          {ornament === 'astral' && (
+            <>
+              <circle
+                cx="250"
+                cy="250"
+                r="219"
+                fill="none"
+                stroke="#fbbf24"
+                strokeWidth="1.4"
+                strokeDasharray="2 6"
+                opacity="0.58"
+              />
+              <circle
+                cx="250"
+                cy="250"
+                r="92"
+                fill="none"
+                stroke="#fbbf24"
+                strokeWidth="1.1"
+                opacity="0.32"
+              />
+            </>
+          )}
+        </g>
+
+        {/* 14 Outer Tongues */}
+        <g>
+          {outerTongues.map((tItem) => {
+            const isLit = Boolean(litMap[tItem.token]);
+            const isTarget = targetToken === tItem.token;
+            const isNext = nextToken === tItem.token && !isTarget;
+            const isHeard = heardToken === tItem.token;
+            const approach = approachByToken.get(tItem.token);
+            const hCol = handColor(tItem.hand);
+            const labels = formatLabels(tItem);
+
+            return (
+              <g
+                key={tItem.token}
+                transform={`translate(${tItem.cx.toFixed(1)}, ${tItem.cy.toFixed(1)})`}
+                onPointerDown={(e) => handlePointerHit(e, tItem.token, false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerVisualHit(tItem.token);
+                    onStrike?.(tItem.token, 0.88);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label={`${tItem.token} (${tItem.czNote})`}
+                className="cursor-pointer outline-none"
+              >
+                <g transform={`rotate(${tItem.effAngle})`}>
+                  {/* Generous invisible hit area for mobile/tablet touch */}
+                  <rect
+                    x={-Math.max(tItem.w, 56) / 2}
+                    y={-tItem.h / 2}
+                    width={Math.max(tItem.w, 56)}
+                    height={tItem.h}
+                    fill="transparent"
+                  />
+                  {/* U-cut Steel Slot Glow */}
+                  <rect
+                    x={-tItem.w / 2}
+                    y={-tItem.h / 2}
+                    width={tItem.w}
+                    height={tItem.h}
+                    rx={tItem.w / 2}
+                    fill={isLit ? hCol : isTarget ? `${hCol}38` : `url(#tongue-${uid})`}
+                    fillOpacity={isLit ? 0.85 : 1}
+                    stroke={
+                      isLit || isTarget
+                        ? hCol
+                        : isHeard
+                          ? '#34d399'
+                          : isNext
+                            ? hCol
+                            : 'rgba(148,163,184,0.34)'
+                    }
+                    strokeWidth={isLit || isTarget ? 3.2 : isHeard ? 2.6 : isNext ? 2 : 1.5}
+                    strokeDasharray={isNext ? '5 4' : undefined}
+                    filter={isLit || isTarget ? `url(#glow-${uid})` : undefined}
+                    style={{ transition: 'fill 90ms ease, stroke 90ms ease' }}
+                  />
+                  {/* Tuning notch hole (characteristic of laser-cut steel tongue drums) */}
+                  <circle
+                    cx="0"
+                    cy={-tItem.h / 2 + 12}
+                    r="3.1"
+                    fill="#05070b"
+                    stroke="rgba(255,255,255,0.14)"
+                    strokeWidth="0.8"
+                  />
+                </g>
+
+                {/* Arcade Approach Ring shrinking onto tongue */}
+                {approach !== undefined && (
+                  <circle
+                    r={Math.max(20, 62 - approach * 38)}
+                    fill="none"
+                    stroke={hCol}
+                    strokeWidth={2.5 + approach * 1.5}
+                    opacity={0.35 + approach * 0.65}
+                    pointerEvents="none"
+                  />
+                )}
+
+                {/* Microphone Heard Halo */}
+                {isHeard && (
+                  <circle
+                    r="32"
+                    fill="none"
+                    stroke="#34d399"
+                    strokeWidth="2.2"
+                    opacity="0.85"
+                    pointerEvents="none"
+                  />
+                )}
+
+                <text
+                  y={labels.sub ? -1 : 5}
+                  textAnchor="middle"
+                  pointerEvents="none"
+                  className="font-mono font-black"
+                  fontSize={labels.main.length > 2 ? 13 : 16}
+                  fill={isLit ? '#09090b' : isTarget ? '#ffffff' : '#e4e4e7'}
+                >
+                  {labels.main}
+                </text>
+                {labels.sub && (
+                  <text
+                    y={15}
+                    textAnchor="middle"
+                    pointerEvents="none"
+                    className="font-mono font-bold"
+                    fontSize="10"
+                    fill={isLit ? '#18181b' : '#a1a1aa'}
+                  >
+                    {labels.sub}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Center Bass Tongue: 3. (E3) */}
+        {(() => {
+          const isLit = Boolean(litMap[centerTongue.token]);
+          const isTarget = targetToken === centerTongue.token;
+          const isNext = nextToken === centerTongue.token && !isTarget;
+          const isHeard = heardToken === centerTongue.token;
+          const approach = approachByToken.get(centerTongue.token);
+          const hCol = handColor('Střed');
+          const labels = formatLabels(centerTongue);
+
+          return (
+            <g
+              transform="translate(250, 250)"
+              onPointerDown={(e) => handlePointerHit(e, centerTongue.token, true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  triggerVisualHit(centerTongue.token);
+                  onStrike?.(centerTongue.token, 0.92);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label={`Střed ${centerTongue.token} (${centerTongue.czNote})`}
+              className="cursor-pointer outline-none"
+            >
+              <circle
+                r="56"
+                fill={isLit ? hCol : isTarget ? `${hCol}38` : `url(#tongue-${uid})`}
+                fillOpacity={isLit ? 0.88 : 1}
+                stroke={
+                  isLit || isTarget
+                    ? hCol
+                    : isHeard
+                      ? '#34d399'
+                      : isNext
+                        ? hCol
+                        : 'rgba(251,191,36,0.45)'
+                }
+                strokeWidth={isLit || isTarget ? 3.6 : isNext ? 2.2 : 1.8}
+                strokeDasharray={isNext ? '6 4' : undefined}
+                filter={isLit || isTarget ? `url(#glow-${uid})` : undefined}
+                style={{ transition: 'fill 90ms ease, stroke 90ms ease' }}
+              />
+              <circle
+                r="45"
+                fill="none"
+                stroke={accentHex}
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+                opacity="0.45"
+                pointerEvents="none"
+              />
+              {approach !== undefined && (
+                <circle
+                  r={Math.max(52, 98 - approach * 44)}
+                  fill="none"
+                  stroke={hCol}
+                  strokeWidth={3 + approach * 1.5}
+                  opacity={0.35 + approach * 0.65}
+                  pointerEvents="none"
+                />
+              )}
+              {isHeard && (
+                <circle
+                  r="62"
+                  fill="none"
+                  stroke="#34d399"
+                  strokeWidth="2.5"
+                  opacity="0.85"
+                  pointerEvents="none"
+                />
+              )}
+              <text
+                y={labels.sub ? 0 : 7}
+                textAnchor="middle"
+                pointerEvents="none"
+                className="font-mono font-black"
+                fontSize={labels.main.length > 3 ? 15 : 22}
+                fill={isLit ? '#09090b' : '#fef3c7'}
+              >
+                {labels.main}
+              </text>
+              {labels.sub && (
+                <text
+                  y={20}
+                  textAnchor="middle"
+                  pointerEvents="none"
+                  className="font-mono font-bold"
+                  fontSize="11"
+                  fill={isLit ? '#18181b' : '#fde68a'}
+                >
+                  {labels.sub}
+                </text>
+              )}
+            </g>
+          );
+        })()}
+
+        {/* Hit Ripples */}
+        <g pointerEvents="none">
+          {ripples.map((r) => (
+            <circle
+              key={r.id}
+              cx={r.cx}
+              cy={r.cy}
+              r="30"
+              fill="none"
+              stroke={r.color}
+              strokeWidth="2.8"
+              className="drum-ripple"
+            />
+          ))}
+        </g>
+      </svg>
+
+      {/* Hand Color Legend */}
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-3 text-[11px] font-semibold text-zinc-400">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-cyan-400" />
+          {t('drum.handLeft')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+          {t('drum.handCenter')}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
+          {t('drum.handRight')}
+        </span>
+      </div>
+    </div>
+  );
+}

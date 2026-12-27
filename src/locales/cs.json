@@ -1,0 +1,412 @@
+{
+  "nav": {
+    "play": "HRÁT",
+    "learn": "VÝUKA",
+    "guide": "UČEBNICE",
+    "create": "MOJE SKLADBY",
+    "profile": "PROFIL"
+  },
+  "header": {
+    "limiterActive": "Limiter −1 dB",
+    "drumModel": "Shamann 14″ • 15 tónů C dur",
+    "enableAudio": "Zapnout zvuk",
+    "audioReady": "Zvuk aktivní",
+    "micOn": "Mikrofon ZAP",
+    "micOff": "Mikrofon",
+    "installPwa": "Instalovat PWA"
+  },
+  "tooltips": {
+    "micButton": "Zapne mikrofonní rozpoznání tónů pro hru paličkami na reálný fyzický buben (140–720 Hz).",
+    "helpButton": "Otevře kontextovou nápovědu a přehled klávesových zkratek pro aktuální obrazovku.",
+    "settingsButton": "Otevře jednotné okno Nastavení (zvuk, reverb, mikrofon, vzhled, záloha). Zkratka: Ctrl + ,",
+    "mirror": "Otočí levé a pravé jazýčky zrcadlově podle samolepek na tvém kusu bubnu.",
+    "reverb": "Volitelný prostorový dozvuk. Při vypnutí běží čistý True-Bypass výstup bez zabarvení.",
+    "abLoop": "Opakuje jen vybranou pasáž skladby — klepni na počáteční a koncový tón v pásu not.",
+    "arcadeMode": "Rytmická arkáda s odpočtem 3-2-1-GO, přesností, komby a až 3 zlatými hvězdami.",
+    "practiceMode": "Čekací režim bez stresu: skladba počká, až trefíš správný jazýček (na displeji, klávesnici nebo paličkou přes mikrofon).",
+    "demoMode": "Přehraje celou skladbu jako zvukovou ukázku s rozsvěcováním jazýčků.",
+    "conductorMode": "Čistý vizuální dirigent bez syntezátoru — ideální vedle skutečného bubnu."
+  },
+  "drum": {
+    "ariaLabel": "Interaktivní mapa tongue drumu Shamann 14 palců, 15 tónů C dur (E3–E5)",
+    "handLeft": "Levá strana = L palička",
+    "handCenter": "Střed = 3. (E3)",
+    "handRight": "Pravá strana = P palička",
+    "leftShort": "L ruka",
+    "rightShort": "P ruka",
+    "centerShort": "Střed",
+    "mirrorBtn": "Zrcadlově",
+    "labels": {
+      "numbers": "Čísla (3.–3°)",
+      "notes": "Tóny (E3–E5)",
+      "both": "Oboje",
+      "keys": "Klávesy PC"
+    },
+    "timbres": {
+      "mallet": "Paličky",
+      "finger": "Prsty",
+      "ethereal": "Handpan"
+    },
+    "reverb": {
+      "label": "Prostor (Reverb)",
+      "bypass": "True-Bypass",
+      "room": "Pokoj",
+      "hall": "Sál",
+      "cathedral": "Chrám"
+    },
+    "ornaments": {
+      "cyber": "Cyber Neon",
+      "voxel": "Voxel Grid",
+      "rock": "Rock Star",
+      "astral": "Astral Gold"
+    }
+  },
+  "play": {
+    "title": "Interaktivní zkušebna",
+    "subtitle": "Hraj myší, multidotykem na tabletu/mobilu, 15 klávesami PC nebo zapni mikrofon a hraj paličkami na svůj fyzický Shamann 14″.",
+    "lastTone": "Poslední zahraný tón",
+    "noneYet": "Klepni na jazýček",
+    "metronome": "Metronom",
+    "bpm": "BPM",
+    "micLive": "Poslech fyzického bubnu",
+    "micListening": "Poslouchám reálný buben… Udeř paličkou na libovolný jazýček.",
+    "micOffHint": "Zapni mikrofon pro živou kontrolu úderů a ladění tvého fyzického bubnu.",
+    "micDetected": "Rozpoznáno",
+    "micInTune": "Čistě naladěno",
+    "keyboardLegendTitle": "Klávesnice PC (L/P střídání)",
+    "keyboardLegendDesc": "Levá strana: Z A S D F W E • Střed 3.: Mezerník • Pravá strana: M L K J H O I",
+    "quickArpeggio": "Zkušební rozklad C dur",
+    "openLearn": "Přejít na skladby"
+  },
+  "learn": {
+    "catalogTitle": "Katalog skladeb",
+    "searchPlaceholder": "Hledat skladbu nebo autora…",
+    "allCategories": "Vše",
+    "categories": {
+      "hry": "Hry",
+      "filmy": "Filmy",
+      "rock": "Rock",
+      "klasika": "Klasika",
+      "user": "Moje"
+    },
+    "difficultyAll": "Všechny",
+    "difficulty1": "★ Začátek",
+    "difficulty2": "★★ Střední",
+    "difficulty3": "★★★ Výzva",
+    "modes": {
+      "arcade": "Arkáda",
+      "practice": "Trénink",
+      "demo": "Ukázka",
+      "conductor": "Dirigent"
+    },
+    "controls": {
+      "start": "Spustit",
+      "pause": "Pauza",
+      "restart": "Znovu",
+      "speed": "Tempo",
+      "loopAll": "Smyčka",
+      "abLoop": "A–B smyčka",
+      "abClear": "Zrušit A–B",
+      "abHint": "Klepni na tón A a tón B v pásu not.",
+      "metronome": "Metronom",
+      "micAssist": "Hra na reálný buben (Mikrofon)",
+      "nextStep": "Další tón →",
+      "mastered": "Zvládnuto"
+    },
+    "hud": {
+      "nowHit": "Teď udeř",
+      "nextHit": "Další tón",
+      "score": "Skóre",
+      "combo": "Kombo",
+      "accuracy": "Přesnost",
+      "progress": "Krok",
+      "getReady": "Připrav paličky!",
+      "go": "TEĎ!",
+      "waitHint": "Čekám na správný jazýček…",
+      "unverifiedBadge": "Neověřeno vůči originálu"
+    },
+    "grades": {
+      "perfect": "PERFECT!",
+      "great": "GREAT!",
+      "good": "GOOD",
+      "miss": "MISS"
+    },
+    "result": {
+      "title": "Skladba dohrána!",
+      "newRecord": "NOVÝ REKORD!",
+      "xpEarned": "+{{xp}} XP",
+      "playAgain": "Hrát znovu",
+      "nextSong": "Další skladba →",
+      "perfect": "Perfect",
+      "great": "Great",
+      "good": "Good",
+      "miss": "Miss",
+      "maxCombo": "Max kombo"
+    },
+    "tipTitle": "Tip pro hru",
+    "noteStripTitle": "Notový pás (kliknutím nastavíš pozici nebo A–B smyčku)",
+    "videoTitle": "Video průvodce a kapitoly",
+    "openYoutube": "Otevřít na YouTube ↗",
+    "noSongsMatch": "Žádná skladba neodpovídá filtru."
+  },
+  "guide": {
+    "title": "Učebnice a rozcvičky pro Shamann 14″",
+    "subtitle": "Vše podstatné pro prvních 5 minut s fyzickým bubnem i hraní na obrazovce, plus rychlé mise za XP.",
+    "warmupsTitle": "3minutové rozcvičky na 1 klik",
+    "launchWarmup": "Spustit rozcvičku →",
+    "missionsTitle": "Akademické mise (XP výzvy)",
+    "missionDone": "Splněno",
+    "missionClaim": "Otevřít",
+    "lessons": {
+      "l1Title": "1. Jak buben položit, aby nádherně zněl",
+      "l1Body": "Ocelový tongue drum je akustická komora — zvuk vychází spodním otvorem. Polož ho na klín nebo na stůl na gumové nožičky, nikdy na měkkou peřinu. Paličku drž uvolněně, udeř do horní třetiny jazyka a nech ji hned odskočit zpět.",
+      "l2Title": "2. Čtení čísel, teček a rukou (3. až 3°)",
+      "l2Body": "Čísla odpovídají stupnici C dur (1 = C). Tečka dole (3. až 7.) znamená hluboké basy, bez tečky (1–7) střední oktávu a kroužek nahoře (1°–3°) nejvyšší jasné tóny. Levá palička hraje levou polovinu, pravá pravou a střed 3. hraješ pohodlně levou.",
+      "l3Title": "3. Hra paličkami vs. tichá hra prsty",
+      "l3Body": "Gumové paličky dávají jasný, dlouhý kovový dozvuk. Večer můžeš hrát bříškem ukazováčku nebo prostředníčku — klepni svižně a prst okamžitě zvedni, aby jazyk mohl volně rezonovat.",
+      "l4Title": "4. Hraní s mikrofonem v reálném čase",
+      "l4Body": "Postav telefon nebo tablet vedle bubnu a zapni v režimu Trénink nebo Arkáda mikrofon. Aplikace rozpozná tón E3–E5 a automaticky tě provede celou skladbou bez dotýkání displeje."
+    },
+    "missions": {
+      "scale": {
+        "title": "Střídání L a P paličky",
+        "desc": "Dokonči Rozcvičku 1 po stupnici C dur."
+      },
+      "bass": {
+        "title": "Středový bas 3. proti pravé ruce",
+        "desc": "Dokonči Rozcvičku 2 se středovým basem E3."
+      },
+      "chord": {
+        "title": "Filmové arpeggio",
+        "desc": "Dokonči Rozcvičku 3 s rozkladem akordu A moll."
+      },
+      "first3star": {
+        "title": "První 3 zlaté hvězdy",
+        "desc": "Získej 90 % a víc v libovolné skladbě v režimu Výuka."
+      },
+      "micCheck": {
+        "title": "Spojení s reálným bubnem",
+        "desc": "Zapni mikrofon a nech aplikaci rozpoznat úder na fyzický buben."
+      },
+      "createSong": {
+        "title": "Vlastní skladatel",
+        "desc": "Vytvoř nebo naimportuj svou první vlastní skladbu v sekci Moje skladby."
+      }
+    },
+    "youtubeTitle": "Doporučené video tutoriály",
+    "yt1": "Jak držet paličky a rozezvučet jazyky",
+    "yt2": "Hraní prsty a tlumení dozvuku",
+    "yt3": "Další melodie pro 15 tónů C dur"
+  },
+  "create": {
+    "title": "Moje skladby & AI Import",
+    "subtitle": "Naklikej melodii na bubnu, nahraj ji mikrofonem, vlož číselný/písmenný zápis z textu nebo importuj skladbu vygenerovanou pomocí AI.",
+    "savedTitle": "Uložené vlastní skladby",
+    "savedEmpty": "Zatím nemáš žádnou vlastní skladbu. Vytvoř novou níže nebo vlož JSON.",
+    "newSong": "+ Nová skladba",
+    "playInLearn": "Hrát ve Výuce",
+    "edit": "Upravit",
+    "delete": "Smazat",
+    "micRecord": "Nahrát z mikrofonu",
+    "micStop": "Zastavit nahrávání",
+    "previewPlay": "Přehrát náhled",
+    "previewStop": "Zastavit",
+    "undo": "Zpět",
+    "redo": "Vpřed",
+    "clearNotes": "Vymazat noty",
+    "durationLabel": "Délka dalšího / vybraného tónu (doby)",
+    "deleteSelectedNote": "Smazat vybraný tón",
+    "metaTitle": "Název skladby",
+    "metaArtist": "Autor / zdroj",
+    "metaCategory": "Kategorie",
+    "metaDifficulty": "Obtížnost",
+    "metaKey": "Tónina",
+    "metaBpm": "Tempo (BPM)",
+    "metaTip": "Tip pro hru",
+    "saveBtn": "Uložit skladbu",
+    "downloadJson": "Stáhnout JSON",
+    "savedNotice": "Skladba byla uložena do Mých skladeb.",
+    "validationError": "Doplň název a alespoň 1 tón.",
+    "tabs": {
+      "editor": "Editor & Nahrávač",
+      "textImport": "Vložit noty z textu",
+      "aiImport": "AI Generátor (JSON)"
+    },
+    "textImportDesc": "Vlož číselný zápis (např. 1 2 3 5 - 3 1°) nebo písmena (C4 D4 E4 G4). Aplikace melodii automaticky transponuje na 15 tónů C dur.",
+    "textImportPlaceholder": "1 3 5 1° 7 5 3 1",
+    "textImportApply": "Vložit do editoru",
+    "textImportDetected": "Rozpoznáno {{count}} tónů ({{exact}} přesných, {{shift}})",
+    "aiPromptTitle": "Snadné přidání skladby pomocí AI",
+    "aiPromptDesc": "1) Zkopíruj připravený systémový prompt, 2) vlož ho do Gemini/Claude a připiš název písničky, 3) výsledek vlož níže — ověří se automaticky proti schématu Shamann 14″.",
+    "copyAiPrompt": "Kopírovat AI prompt",
+    "aiPromptCopied": "AI prompt zkopírován do schránky!",
+    "aiJsonPlaceholder": "{ \"slug\": \"moje-pisen\", \"title\": \"...\", ... }",
+    "aiValidateAndSave": "Ověřit a uložit skladbu",
+    "aiValidOk": "JSON je 100 % platný ({{count}} tónů) a připraven k uložení.",
+    "aiInvalid": "Chyba validace JSON:"
+  },
+  "profile": {
+    "title": "Profil hráče a postup",
+    "subtitle": "Tvůj přehled XP, hodností, denních úkolů a získaných hvězd. Vše zůstává bezpečně v zařízení bez e-mailu a skutečného jména.",
+    "activeProfile": "Aktivní profil",
+    "switchProfile": "Přepnout nebo přidat profil",
+    "newProfilePlaceholder": "Přezdívka (např. Host)",
+    "createProfileBtn": "Vytvořit profil",
+    "accentColor": "Neonový akcent",
+    "drumOrnament": "Ornament bubnu",
+    "rank": "Hodnost",
+    "xpProgress": "{{current}} / {{next}} XP do další hodnosti",
+    "maxRank": "Nejvyšší hodnost dosažena!",
+    "streakDays": "Dní v řadě",
+    "totalStars": "Zlaté hvězdy",
+    "songsMastered": "Zvládnuté skladby",
+    "totalHits": "Odehraných úderů",
+    "dailySparkTitle": "Denní jiskra (5minutové úkoly)",
+    "cloudTitle": "Cloudová synchronizace (Cloudflare D1)",
+    "cloudChecking": "Ověřuji dostupnost serveru účtů…",
+    "cloudDisabled": "Účty na serveru nejsou momentálně zapnuté — veškerý postup se spolehlivě ukládá lokálně do tohoto zařízení (zálohu můžeš kdykoliv stáhnout v Nastavení).",
+    "cloudReady": "Server účtů je připravený (přihlášení pouze přezdívkou bez e-mailu)."
+  },
+  "ranks": {
+    "rhythmSeeker": "Hledač rytmu",
+    "steelStriker": "Ocelový úder",
+    "echoWeaver": "Tkadlec ozvěn",
+    "grooveMonk": "Mistr groovu",
+    "resonanceMaster": "Mistr rezonance",
+    "drumLegend": "Legenda bubnu"
+  },
+  "gamification": {
+    "dailyTasks": {
+      "play": "Zahraj 25 tónů ve volné hře (HRÁT)",
+      "practice": "Procvič 1 skladbu v režimu Trénink nebo Dirigent",
+      "arcade": "Dohraj 1 skladbu v režimu Arkáda"
+    }
+  },
+  "settings": {
+    "title": "Nastavení studia",
+    "subtitle": "Zvuk, prostorový reverb, mikrofonní detekce, vzhled a záloha dat",
+    "shortBtn": "Nastavení",
+    "tabs": {
+      "audio": "Zvuk & Buben",
+      "mic": "Mikrofon",
+      "ui": "Vzhled & Jazyk",
+      "data": "Data & Záloha"
+    },
+    "audio": {
+      "volume": "Hlasitost (Master)",
+      "timbre": "Akustický profil úderu",
+      "reverbTitle": "Prostorový dozvuk (True-Bypass Space Reverb)",
+      "reverbEnable": "Zapnout prostorový reverb",
+      "reverbMix": "Množství prostoru",
+      "concertPitch": "Referenční ladění",
+      "drumLayoutTitle": "Rozložení Shamann 14″",
+      "mirror": "Zrcadlově otočit L / P stranu",
+      "labelMode": "Popisky na jazýčcích",
+      "testSound": "Přehrát testovací rozklad",
+      "customSamplesTitle": "Vlastní nahrávky tvého Shamann 14″",
+      "customSamplesDesc": "Volitelně nahraj vlastní .wav/.ogg/.mp3 údery jednotlivých jazýčků — uloží se offline a nahradí modální model.",
+      "customSamplesUpload": "Nahrát audio pro jazýček",
+      "customSamplesClear": "Smazat vlastní samply",
+      "customSamplesSaved": "Reálný sample pro jazýček {{token}} uložen.",
+      "customSamplesFailed": "Nepodařilo se dekódovat audio soubor.",
+      "customSamplesCleared": "Vlastní samply smazány (aktivní modální model Shamann 14″).",
+      "panicTitle": "Nouzové ticho (PANIC)",
+      "panicDesc": "Okamžitě utiší všechny doznívající tóny.",
+      "panicBtn": "Ztišit vše",
+      "panicDone": "Zvuk utišen."
+    },
+    "mic": {
+      "deviceLabel": "Vstupní mikrofon",
+      "systemDefault": "Výchozí systémový mikrofon",
+      "refresh": "Obnovit seznam",
+      "status": "Stav mikrofonu",
+      "toggleOn": "Zapnout mikrofon",
+      "toggleOff": "Vypnout mikrofon",
+      "level": "Živá úroveň signálu",
+      "noiseGate": "Šumová brána (citlivost)",
+      "noiseGateHint": "Nižší = zachytí tišší údery prsty; vyšší = filtruje okolní hluk.",
+      "tolerance": "Tolerance ladění (± centy)",
+      "latency": "Kompenzace latence v Arkádě",
+      "statusValues": {
+        "idle": "Vypnuto",
+        "starting": "Připojuji…",
+        "active": "Aktivní (poslouchá 140–720 Hz)",
+        "denied": "Přístup k mikrofonu zamítnut",
+        "unsupported": "Prohlížeč nepodporuje mikrofon",
+        "error": "Chyba inicializace audia"
+      }
+    },
+    "ui": {
+      "language": "Jazyk rozhraní",
+      "showTooltips": "Zobrazovat bublinové nápovědy",
+      "showKeyHints": "Zobrazovat nápovědu PC kláves",
+      "accent": "Barevný akcent",
+      "ornament": "Ornament bubnu"
+    },
+    "data": {
+      "backupTitle": "Záloha a přenos postupu",
+      "backupDesc": "Stáhni si celý profil, hvězdy, XP a vlastní skladby do jednoho JSON souboru.",
+      "exportBtn": "Exportovat zálohu JSON",
+      "importBtn": "Importovat zálohu JSON",
+      "exported": "Záloha stažena.",
+      "imported": "Záloha úspěšně obnovena!",
+      "importInvalid": "Soubor není platná záloha BORKK'S TONGUE DRUM STUDIO.",
+      "resetTitle": "Obnovit výchozí nastavení",
+      "resetBtn": "Resetovat nastavení",
+      "resetDone": "Nastavení obnoveno na výchozí hodnoty."
+    }
+  },
+  "help": {
+    "title": "Nápověda BORKK'S TONGUE DRUM STUDIO",
+    "subtitle": "Rychlý průvodce pro aktuální sekci a ovládání bez MIDI hardwaru",
+    "shortBtn": "Nápověda",
+    "currentSection": "Právě jsi v sekci",
+    "allModules": "Přehled všech 5 modulů",
+    "shortcutsTitle": "Ovládání 15 jazýčků z PC klávesnice",
+    "shortcutsText": "Levá ruka: Z (4.), A (6.), S (1), D (3), F (5), W (7), E (2°). Palec / Střed: Mezerník (3.). Pravá ruka: M (5.), L (7.), K (2), J (4), H (6), O (1°), I (3°). Nastavení otevřeš přes Ctrl + ,.",
+    "micGuideTitle": "Hraní na skutečný buben přes mikrofon",
+    "micGuideText": "Opři mobil nebo notebook vedle bubnu Shamann 14″ a klepni na tlačítko Mikrofon v horní liště. Aplikace slyší čisté tóny E3–E5 a funguje jak v Tréninku (čekací režim), tak v Arkádě.",
+    "sections": {
+      "play": {
+        "short": "Volné hraní na 15tónový buben, akustické profily a živá ladička.",
+        "summary": "Zkušebna s realistickým zvukem ocelového tongue drumu. Můžeš hrát dotykem, myší, klávesnicí nebo otestovat svůj reálný buben přes mikrofon.",
+        "step1": "Klepni na libovolný jazýček nebo stiskni klávesy A S D F / H J K L a Mezerník.",
+        "step2": "Přepínej profil úderu (Paličky / Prsty / Handpan) a volitelný True-Bypass prostorový reverb.",
+        "step3": "Zapni mikrofon, pokud chceš vidět živě na displeji, jaký tón právě hraješ paličkami."
+      },
+      "learn": {
+        "short": "20 skladeb, rytmická Arkáda, Trénink s A–B smyčkou i Ukázka.",
+        "summary": "Vyber si skladbu z katalogu a trénuj zábavně — buď na skóre a 3 hvězdy v Arkádě, nebo v klidu krok za krokem v Tréninku.",
+        "step1": "V režimu Arkáda sleduj zmenšující se neonový prstenec na jazýčku a udeř přesně do rytmu.",
+        "step2": "V režimu Trénink skladba čeká na tvůj úder — zpomal si ji třeba na 60 % a nastav A–B smyčku.",
+        "step3": "Přepni na Ukázku pro čistý poslech melodie nebo na Dirigenta pro tichou oporu vedle bubnu."
+      },
+      "guide": {
+        "short": "Prvních 5 minut se Shamann 14″, 3 rozcvičky a XP mise.",
+        "summary": "Stručný návod pro správné položení bubnu, techniku odrazu paličky a čtení oktávových teček 3.–3°.",
+        "step1": "Spusť libovolnou 3minutovou rozcvičku jedním kliknutím přímo do výuky.",
+        "step2": "Plň krátké akademické mise a sbírej bonusové XP.",
+        "step3": "Podívej se na vybrané video návody techniky úderu na YouTube."
+      },
+      "create": {
+        "short": "Nahrávač z mikrofonu/displeje, textový import a AI generátor.",
+        "summary": "Skládej vlastní melodie nebo přidej nové písničky z textu či pomocí šablony pro AI.",
+        "step1": "Naklikej noty přímo na bubnu nebo je nahraj paličkami přes mikrofon.",
+        "step2": "Na záložce Vložit noty z textu můžeš zkopírovat číselný či písmenný zápis — aplikace ho posune do C dur.",
+        "step3": "Na záložce AI Generátor zkopíruj hotový prompt a vlož zpět JSON — okamžitě se ověří a uloží."
+      },
+      "profile": {
+        "short": "Profily, neonové akcenty, XP, hodnosti, Streak a Daily Spark.",
+        "summary": "Sleduj svůj pokrok, přepínej profily (výchozí Borkk) a přizpůsob si vzhled studia.",
+        "step1": "Vyber si neonový akcent a ornament na bubnu podle své nálady.",
+        "step2": "Plň 3 denní úkoly (Daily Spark) a udržuj svůj denní Streak.",
+        "step3": "Všechna data jsou v bezpečí lokálně bez e-mailu a skutečného jména."
+      }
+    }
+  },
+  "common": {
+    "close": "Zavřít",
+    "cancel": "Zrušit",
+    "notesCount": "{{count}} tónů"
+  }
+}

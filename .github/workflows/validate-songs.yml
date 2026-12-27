@@ -1,4 +1,4 @@
-name: Validace skladeb a build
+name: Validace skladeb, testy a build
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
           python-version: '3.12'
       - run: pip install mido
 
-      - name: Testy jádra, postupu a převodníku
+      - name: Jednotkové testy (Vitest + CZ/EN parita + jádro + převodník)
         run: npm test
 
       - name: Testy serveru účtů (databáze v paměti)
@@ -41,7 +41,7 @@ jobs:
       - name: Kontrola typů
         run: npm run typecheck
 
-      - name: Testovací sestavení Astro webu
+      - name: Produkční sestavení Vite PWA
         run: npm run build
 
   youtube:

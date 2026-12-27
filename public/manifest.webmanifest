@@ -1,11 +1,11 @@
 {
-  "name": "Tongue Drum Studio – Bert",
+  "name": "BORKK'S TONGUE DRUM STUDIO",
   "short_name": "Tongue Drum",
-  "description": "Interaktivní trenažér pro Shamann 14\" 15 tónů C dur",
+  "description": "Interaktivní výukové studio pro 15tónový ocelový tongue drum Shamann 14\" C dur (E3–E5)",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#0b1120",
+  "background_color": "#07080c",
+  "theme_color": "#07080c",
   "icons": [
     {
       "src": "/icon.svg",
