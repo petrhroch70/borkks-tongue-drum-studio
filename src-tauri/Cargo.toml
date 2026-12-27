@@ -1,0 +1,20 @@
+[package]
+name = "borkks-tongue-drum-studio"
+version = "2.0.0"
+description = "BORKK'S TONGUE DRUM STUDIO — Interactive 15-note Shamann 14-inch C-Major Tongue Drum Studio"
+authors = ["Borkk"]
+edition = "2021"
+
+[lib]
+name = "borkks_tongue_drum_studio_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

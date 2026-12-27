@@ -11,7 +11,8 @@
 
 ## 2. Architektura (v2)
 
-- **Frontend:** Vite 6 + React 19 + TypeScript (strict) + Tailwind CSS v4 + Zustand + i18next (**100 % CZ / EN** s automatickým testem parity `localesParity.test.ts`) + Lucide ikony. Výstup do `dist/` pro Cloudflare Pages, SPA routování `/skladba/:slug` přes `public/_redirects`.
+- **Frontend & nasazení:** Vite 6 + React 19 + TypeScript (strict) + Tailwind CSS v4 + Zustand + i18next (**100 % CZ / EN** s automatickým testem parity `localesParity.test.ts`) + Lucide ikony. Nasazeno na **`https://tonguedrum.berthroch.cz/`** přes Cloudflare (`cloudflare.config.ts`, `cf deploy ./dist`, `notFoundHandling: 'single-page-application'`).
+- **Desktop Windows (`.exe` / `.msi`):** Tauri v2 (`src-tauri/`) s automatickým buildem a publikací do GitHub Releases přes `.github/workflows/build-windows.yml` (spouští se ručně nebo tagem `v*`). Původní záloha v1 zůstává na `https://tonguedrum-berthroch.pages.dev`.
 - **Čisté jádro `src/core/` (bez Reactu):**
   - `src/core/audio/TongueDrumEngine.ts` + `CustomSampleBank.ts`: 8-složkový fyzikální modální model ocelového jazyka Shamann 14″ (Euler-Bernoulli 2,756×, oktávový swell, Helmholtzova dutina kotle, ráz paličky, sympatická rezonance ostatních jazýčků, body EQ, 3 profily *Paličky / Prsty / Handpan*), volitelný import vlastních reálných 15tónových nahrávek (`.wav`/`.ogg`/`.mp3`) v IndexedDB, **True-Bypass Space Reverb** (časné odrazy + pokoj/sál/chrám) a **povinný tvrdý limiter `−1 dB`**.
   - `src/core/pitch/MicPitchEngine.ts`: NSDF (McLeod) mikrofonní pitch-detekce v rozsahu `140–720 Hz` s výběrem vstupního mikrofonu, šumovou bránou, tolerancí v centech, oktávovou ochranou a kompenzací latence pro hru paličkami na reálný buben.

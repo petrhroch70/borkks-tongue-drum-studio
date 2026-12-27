@@ -14,7 +14,10 @@
     "test:watch": "vitest",
     "test:legacy": "node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs && node scripts/test-timeline.mjs && node scripts/test-account.mjs && python3 scripts/test_converter.py",
     "test": "vitest run && node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs && node scripts/test-timeline.mjs && node scripts/test-account.mjs && python3 scripts/test_converter.py",
-    "test:ucty": "node scripts/test-account-e2e.mjs"
+    "test:ucty": "node scripts/test-account-e2e.mjs",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "deploy:cf": "npm run build && cf deploy ./dist"
   },
   "dependencies": {
     "i18next": "^25.0.0",
@@ -26,6 +29,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.8",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.15.0",
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",

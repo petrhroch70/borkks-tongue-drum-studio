@@ -13,9 +13,13 @@
     "audioReady": "Audio Ready",
     "micOn": "Mic ON",
     "micOff": "Mic",
-    "installPwa": "Install PWA"
+    "installPwa": "Install PWA",
+    "downloadExe": "Download .exe",
+    "openWebVersion": "Web App"
   },
   "tooltips": {
+    "downloadDesktopExe": "Download the native Windows installer (.exe / .msi) from GitHub Releases for full offline play.",
+    "openWebApp": "Open the web PWA version at tonguedrum.berthroch.cz in your browser.",
     "micButton": "Enables microphone pitch detection so you can play your real physical tongue drum with mallets (140–720 Hz).",
     "helpButton": "Opens contextual help and PC keyboard shortcuts for the current screen.",
     "settingsButton": "Opens unified Settings (audio, reverb, microphone, theme, backup). Shortcut: Ctrl + ,",

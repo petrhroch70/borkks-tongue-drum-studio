@@ -4,5 +4,7 @@ node_modules/
 .DS_Store
 reference-gemini.html
 .wrangler/
+.cloudflare/
+src-tauri/target/
 __pycache__/
 *.pyc

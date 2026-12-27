@@ -13,9 +13,13 @@
     "audioReady": "Zvuk aktivní",
     "micOn": "Mikrofon ZAP",
     "micOff": "Mikrofon",
-    "installPwa": "Instalovat PWA"
+    "installPwa": "Instalovat PWA",
+    "downloadExe": "Stáhnout .exe",
+    "openWebVersion": "Webová verze"
   },
   "tooltips": {
+    "downloadDesktopExe": "Stáhne nativní Windows instalátor (.exe / .msi) z GitHub Releases pro plně offline hraní.",
+    "openWebApp": "Otevře webovou PWA verzi na tonguedrum.berthroch.cz v prohlížeči.",
     "micButton": "Zapne mikrofonní rozpoznání tónů pro hru paličkami na reálný fyzický buben (140–720 Hz).",
     "helpButton": "Otevře kontextovou nápovědu a přehled klávesových zkratek pro aktuální obrazovku.",
     "settingsButton": "Otevře jednotné okno Nastavení (zvuk, reverb, mikrofon, vzhled, záloha). Zkratka: Ctrl + ,",
