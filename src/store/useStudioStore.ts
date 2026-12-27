@@ -2,19 +2,24 @@ import { create } from 'zustand';
 import type { NoteToken } from '../lib/drumConfig';
 import { getAllSongs, type Song } from '../lib/songs';
 import { WARMUPS } from '../lib/warmups';
+import type { AmbientBackingId, AmbientKeyMode } from '../core/audio/AmbientBackingEngine';
 import type { AppSettings, AudioInputDeviceOption } from '../core/config/appSettings';
 import {
   ACADEMY_MISSIONS,
   createInitialGamificationState,
+  getCurrentWeeklyChallenge,
+  getTodayIsoDate,
   normalizeDailyState,
   type GamificationState,
 } from '../core/gamification/gamificationEngine';
 import type { LearnMode, LearnSessionResult, SongBestRecord } from '../core/learn/LearnEngine';
+import type { GeneratedGroove } from '../core/learn/patternGenerator';
 import {
   getDrumRuntime,
   type HitSource,
   type RuntimeSnapshot,
 } from '../core/runtime/DrumStudioRuntime';
+import { decodeSongFromShareParam } from '../core/storage/songShareUrl';
 import { readLegacyMigrationData, storageAdapter } from '../core/storage/StorageAdapter';
 
 export type AppSectionId = 'play' | 'learn' | 'guide' | 'create' | 'profile';
@@ -72,22 +77,36 @@ function loadGamification(): GamificationState {
   return fresh;
 }
 
-function getInitialRouteState(): { section: AppSectionId; slug: string } {
+function getInitialRouteState(initialUserSongs: Song[]): {
+  section: AppSectionId;
+  slug: string;
+  sharedSong: Song | null;
+} {
   const defaultSlug = BUILTIN_SONGS[0]?.slug ?? 'minecraft-sweden';
   if (typeof window === 'undefined') {
-    return { section: 'play', slug: defaultSlug };
+    return { section: 'play', slug: defaultSlug, sharedSong: null };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const shareParam = params.get('song');
+  if (shareParam) {
+    const decoded = decodeSongFromShareParam(shareParam);
+    if (decoded) {
+      return { section: 'learn', slug: decoded.slug, sharedSong: decoded };
+    }
   }
   const m = /^\/skladba\/([a-z0-9-]+)\/?$/i.exec(window.location.pathname);
   if (m && m[1]) {
-    const exists = BUILTIN_SONGS.some((s) => s.slug === m[1]);
-    if (exists) return { section: 'learn', slug: m[1] };
+    const exists =
+      BUILTIN_SONGS.some((s) => s.slug === m[1]) ||
+      initialUserSongs.some((s) => s.slug === m[1]);
+    if (exists) return { section: 'learn', slug: m[1], sharedSong: null };
   }
   const hash = window.location.hash;
-  if (hash === '#vyuka' || hash === '#katalog') return { section: 'learn', slug: defaultSlug };
-  if (hash === '#ucebnice') return { section: 'guide', slug: defaultSlug };
-  if (hash === '#moje') return { section: 'create', slug: defaultSlug };
-  if (hash === '#profil') return { section: 'profile', slug: defaultSlug };
-  return { section: 'play', slug: defaultSlug };
+  if (hash === '#vyuka' || hash === '#katalog') return { section: 'learn', slug: defaultSlug, sharedSong: null };
+  if (hash === '#ucebnice') return { section: 'guide', slug: defaultSlug, sharedSong: null };
+  if (hash === '#moje') return { section: 'create', slug: defaultSlug, sharedSong: null };
+  if (hash === '#profil') return { section: 'profile', slug: defaultSlug, sharedSong: null };
+  return { section: 'play', slug: defaultSlug, sharedSong: null };
 }
 
 interface StudioStoreState {
@@ -102,11 +121,29 @@ interface StudioStoreState {
   gamification: GamificationState;
   lastHitToken: NoteToken | null;
   lastHitSeq: number;
+  pendingGroove: GeneratedGroove | null;
+  pendingSharedSongSlug: string | null;
 
   setActiveSection: (section: AppSectionId) => void;
   selectSongForLearn: (slug: string, mode?: LearnMode) => void;
+  launchGeneratedGroove: (groove: GeneratedGroove) => void;
+  clearPendingGroove: () => void;
+  clearPendingSharedSong: () => void;
   unlockAudio: () => Promise<boolean>;
   strikeToken: (token: NoteToken, velocity?: number, source?: HitSource, silent?: boolean) => void;
+  playShellSlap: (velocity?: number) => void;
+  setAmbientMode: (mode: AmbientBackingId) => Promise<void>;
+  setAmbientKey: (key: AmbientKeyMode) => void;
+  setAmbientBpm: (bpm: number) => void;
+  setAmbientVolume: (vol: number) => void;
+  looperTogglePlay: () => void;
+  looperToggleRecord: (layerId: 0 | 1 | 2) => void;
+  looperToggleMute: (layerId: 0 | 1 | 2) => void;
+  looperClearLayer: (layerId: 0 | 1 | 2) => void;
+  looperClearAll: () => void;
+  looperSetBpm: (bpm: number) => void;
+  looperSetBars: (bars: 4 | 8) => void;
+  exportLooperWav: () => Blob | null;
   updateSettings: (patch: Partial<AppSettings>) => void;
   resetSettings: () => void;
   toggleMic: () => Promise<void>;
@@ -120,6 +157,7 @@ interface StudioStoreState {
   recordLearnSession: (result: LearnSessionResult) => { isNewRecord: boolean };
   toggleMastered: (slug: string) => void;
   completeMission: (missionId: string) => void;
+  completeWeeklyChallenge: () => void;
   saveUserSong: (song: Song) => void;
   deleteUserSong: (slug: string) => void;
   exportFullBackupJson: () => string;
@@ -127,7 +165,16 @@ interface StudioStoreState {
 }
 
 const runtime = getDrumRuntime();
-const initialRoute = getInitialRouteState();
+const bootUserSongs = loadUserSongs();
+const initialRoute = getInitialRouteState(bootUserSongs);
+const initialUserSongs =
+  initialRoute.sharedSong && !bootUserSongs.some((s) => s.slug === initialRoute.sharedSong!.slug)
+    ? (() => {
+        const next = [initialRoute.sharedSong!, ...bootUserSongs];
+        storageAdapter.set(USER_SONGS_NS, 'list', next);
+        return next;
+      })()
+    : bootUserSongs;
 
 export const useStudioStore = create<StudioStoreState>((set, get) => {
   runtime.subscribe((snap) => {
@@ -137,7 +184,15 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
   runtime.onHit((evt) => {
     set((s) => {
       const nextHits = s.gamification.totalHits + 1;
-      let nextGamif = { ...s.gamification, totalHits: nextHits };
+      const today = getTodayIsoDate();
+      const cal = s.gamification.practiceCalendar ?? {};
+      const nextCal =
+        nextHits % 5 === 0 ? { ...cal, [today]: (cal[today] ?? 0) + 5 } : cal;
+      let nextGamif = {
+        ...s.gamification,
+        totalHits: nextHits,
+        practiceCalendar: nextCal,
+      };
       // Splnění denní jiskry "Volná hra" po 25 úderech
       if (nextHits % 25 === 0) {
         const playTask = nextGamif.dailyTasks.find((t) => t.category === 'play' && !t.completed);
@@ -150,6 +205,8 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
             ),
           };
         }
+        storageAdapter.set(GAMIF_NS, 'state', nextGamif);
+      } else if (nextHits % 5 === 0) {
         storageAdapter.set(GAMIF_NS, 'state', nextGamif);
       }
       // Pokud přišel zásah z mikrofonu, splň misi mic-check
@@ -177,13 +234,15 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
     snapshot: runtime.getSnapshot(),
     builtinSongs: BUILTIN_SONGS,
     warmups: WARMUP_LIST,
-    userSongs: loadUserSongs(),
+    userSongs: initialUserSongs,
     selectedSongSlug: initialRoute.slug,
     preferredLearnMode: 'arcade',
     records: loadSongRecords(),
     gamification: loadGamification(),
     lastHitToken: null,
     lastHitSeq: 0,
+    pendingGroove: null,
+    pendingSharedSongSlug: initialRoute.sharedSong?.slug ?? null,
 
     setActiveSection: (section) => set({ activeSection: section }),
 
@@ -202,11 +261,42 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
       }
     },
 
+    launchGeneratedGroove: (groove) => {
+      set({ pendingGroove: groove, activeSection: 'learn' });
+    },
+
+    clearPendingGroove: () => set({ pendingGroove: null }),
+    clearPendingSharedSong: () => set({ pendingSharedSongSlug: null }),
+
     unlockAudio: () => runtime.unlockAudio(),
 
     strikeToken: (token, velocity = 0.88, source = 'pointer', silent = false) => {
       runtime.strikeToken(token, velocity, source, silent);
     },
+
+    playShellSlap: (velocity = 0.85) => {
+      runtime.playShellSlap(velocity);
+    },
+
+    setAmbientMode: (mode) => runtime.setAmbientMode(mode),
+    setAmbientKey: (key) => runtime.setAmbientKey(key),
+    setAmbientBpm: (bpm) => runtime.setAmbientBpm(bpm),
+    setAmbientVolume: (vol) => runtime.setAmbientVolume(vol),
+
+    looperTogglePlay: () => {
+      void runtime.unlockAudio();
+      runtime.looper.togglePlay();
+    },
+    looperToggleRecord: (layerId) => {
+      void runtime.unlockAudio();
+      runtime.looper.toggleRecord(layerId);
+    },
+    looperToggleMute: (layerId) => runtime.looper.toggleMute(layerId),
+    looperClearLayer: (layerId) => runtime.looper.clearLayer(layerId),
+    looperClearAll: () => runtime.looper.clearAll(),
+    looperSetBpm: (bpm) => runtime.looper.setBpm(bpm),
+    looperSetBars: (bars) => runtime.looper.setBars(bars),
+    exportLooperWav: () => runtime.exportLooperWav(),
 
     updateSettings: (patch) => {
       runtime.updateSettings(patch);
@@ -289,10 +379,24 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
         }
       }
 
+      const today = getTodayIsoDate();
+      const prevCal = nextGamif.practiceCalendar ?? {};
+      const nextCal = { ...prevCal, [today]: (prevCal[today] ?? 0) + Math.max(10, result.totalNotes) };
+
+      // Automatické splnění týdenní výzvy při 3 hvězdách ve Výzvě
+      const weekly = getCurrentWeeklyChallenge();
+      const completedWeekly = new Set(nextGamif.completedWeeklyKeys ?? []);
+      if (result.mode === 'arcade' && result.stars === 3 && !completedWeekly.has(weekly.weekKey)) {
+        completedWeekly.add(weekly.weekKey);
+        bonusXp += weekly.xpReward;
+      }
+
       nextGamif = {
         ...nextGamif,
         xp: nextGamif.xp + result.xpEarned + bonusXp,
         completedMissionIds: Array.from(completed),
+        completedWeeklyKeys: Array.from(completedWeekly),
+        practiceCalendar: nextCal,
       };
       storageAdapter.set(GAMIF_NS, 'state', nextGamif);
 
@@ -330,6 +434,20 @@ export const useStudioStore = create<StudioStoreState>((set, get) => {
         ...state.gamification,
         xp: state.gamification.xp + m.xpReward,
         completedMissionIds: [...state.gamification.completedMissionIds, m.id],
+      };
+      storageAdapter.set(GAMIF_NS, 'state', nextGamif);
+      set({ gamification: nextGamif });
+    },
+
+    completeWeeklyChallenge: () => {
+      const state = get();
+      const weekly = getCurrentWeeklyChallenge();
+      const existing = state.gamification.completedWeeklyKeys ?? [];
+      if (existing.includes(weekly.weekKey)) return;
+      const nextGamif: GamificationState = {
+        ...state.gamification,
+        xp: state.gamification.xp + weekly.xpReward,
+        completedWeeklyKeys: [...existing, weekly.weekKey],
       };
       storageAdapter.set(GAMIF_NS, 'state', nextGamif);
       set({ gamification: nextGamif });

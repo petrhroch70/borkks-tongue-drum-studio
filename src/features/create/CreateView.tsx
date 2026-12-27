@@ -11,6 +11,7 @@ import {
   Plus,
   Redo2,
   Save,
+  Share2,
   Sparkles,
   Square,
   Trash2,
@@ -26,6 +27,7 @@ import type { Song, SongCategory, SongNote } from '../../lib/songs';
 import { validateSongData } from '../../lib/songSchema.mjs';
 import { UndoStack } from '../../lib/undoStack';
 import { getDrumRuntime } from '../../core/runtime/DrumStudioRuntime';
+import { buildSongShareUrl } from '../../core/storage/songShareUrl';
 import { TongueDrumCanvas } from '../../components/TongueDrumCanvas';
 import { ACCENT_THEMES, useProfileStore } from '../../store/useProfileStore';
 import { useStudioStore } from '../../store/useStudioStore';
@@ -398,6 +400,19 @@ export function CreateView() {
                     className="rounded-lg border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] font-bold text-zinc-300 hover:text-white"
                   >
                     {t('create.edit')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = buildSongShareUrl(s);
+                      void navigator.clipboard?.writeText(url);
+                      flashNotice(t('v3.share.copied'));
+                    }}
+                    title={t('v3.share.copyLink')}
+                    aria-label={t('v3.share.copyLink')}
+                    className="rounded-lg border border-cyan-500/35 bg-cyan-500/10 p-1 text-cyan-300 hover:bg-cyan-500/20"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"

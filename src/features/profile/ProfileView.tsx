@@ -1,8 +1,10 @@
 import {
+  CalendarDays,
   CheckCircle2,
   Cloud,
   Flame,
   Plus,
+  Shield,
   Sparkles,
   Star,
   Trash2,
@@ -13,7 +15,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../lib/account';
 import type { DrumOrnamentId } from '../../core/config/appSettings';
-import { getRankForXp } from '../../core/gamification/gamificationEngine';
+import {
+  getCurrentWeeklyChallenge,
+  getRankForXp,
+} from '../../core/gamification/gamificationEngine';
 import {
   ACCENT_THEMES,
   DEFAULT_BORKK_PROFILE,
@@ -51,6 +56,21 @@ export function ProfileView() {
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? DEFAULT_BORKK_PROFILE;
   const theme = ACCENT_THEMES[activeProfile.accent];
   const rank = getRankForXp(gamification.xp);
+  const weeklyChallenge = useMemo(() => getCurrentWeeklyChallenge(), []);
+  const weeklyDone = (gamification.completedWeeklyKeys ?? []).includes(weeklyChallenge.weekKey);
+
+  // 90-day Practice Heatmap cells (last 84 days = 12 full weeks)
+  const heatmapDays = useMemo(() => {
+    const cal = gamification.practiceCalendar ?? {};
+    const out: Array<{ iso: string; count: number }> = [];
+    const now = new Date();
+    for (let i = 83; i >= 0; i -= 1) {
+      const d = new Date(now.getTime() - i * 86400000);
+      const iso = d.toISOString().slice(0, 10);
+      out.push({ iso, count: cal[iso] ?? 0 });
+    }
+    return out;
+  }, [gamification.practiceCalendar]);
 
   const stats = useMemo(() => {
     const list = Object.values(records);
@@ -95,9 +115,18 @@ export function ProfileView() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="bbs-panel rounded-2xl p-4">
-          <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-zinc-400">
-            <Flame className="h-4 w-4 text-amber-400" />
-            <span>{t('profile.streakDays')}</span>
+          <div className="flex items-center justify-between gap-1.5 text-[11px] font-bold uppercase text-zinc-400">
+            <span className="inline-flex items-center gap-1.5">
+              <Flame className="h-4 w-4 text-amber-400" />
+              <span>{t('profile.streakDays')}</span>
+            </span>
+            <span
+              title={t('v3.profile.streakFreezeHint')}
+              className="inline-flex items-center gap-1 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[10px] font-black text-cyan-200"
+            >
+              <Shield className="h-3 w-3" />
+              {gamification.streakFreezes ?? 1}
+            </span>
           </div>
           <div className="mt-1 font-mono text-3xl font-black text-white">
             {gamification.streakDays}
@@ -189,6 +218,64 @@ export function ProfileView() {
                   </span>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* Weekly Challenge */}
+          <div className="bbs-panel space-y-2 rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-300">
+                <Trophy className="h-4 w-4" />
+                <span>
+                  {t('v3.profile.weeklyTitle')} · {weeklyChallenge.weekKey}
+                </span>
+              </div>
+              <span className="font-mono text-xs font-black text-amber-300">
+                +{weeklyChallenge.xpReward} XP
+              </span>
+            </div>
+            <div
+              className={`flex items-center justify-between gap-3 rounded-xl border p-3 ${
+                weeklyDone
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                  : 'border-amber-500/30 bg-amber-500/5 text-zinc-200'
+              }`}
+            >
+              <div>
+                <div className="text-xs font-black text-white">{t(weeklyChallenge.titleKey)}</div>
+                <div className="mt-0.5 text-[11px] text-zinc-400">{t(weeklyChallenge.descKey)}</div>
+              </div>
+              {weeklyDone && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400" />}
+            </div>
+          </div>
+
+          {/* 90-day Practice Heatmap */}
+          <div className="bbs-panel space-y-2.5 rounded-2xl p-4">
+            <div className="flex items-center justify-between">
+              <h3 className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-zinc-200">
+                <CalendarDays className="h-4 w-4 text-cyan-400" />
+                <span>{t('v3.profile.heatmapTitle')}</span>
+              </h3>
+              <span className="text-[10px] text-zinc-400">{t('v3.profile.heatmapSubtitle')}</span>
+            </div>
+            <div className="grid grid-cols-12 gap-1 sm:grid-cols-14">
+              {heatmapDays.map((d) => {
+                const bg =
+                  d.count === 0
+                    ? 'bg-zinc-900 border-zinc-800'
+                    : d.count < 20
+                      ? 'bg-cyan-500/25 border-cyan-500/40'
+                      : d.count < 60
+                        ? 'bg-cyan-400/55 border-cyan-400/60'
+                        : 'bg-cyan-400 border-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.5)]';
+                return (
+                  <div
+                    key={d.iso}
+                    title={`${d.iso}: ${d.count}`}
+                    className={`aspect-square rounded border ${bg}`}
+                  />
+                );
+              })}
             </div>
           </div>
         </div>

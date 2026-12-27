@@ -2,6 +2,20 @@
 
 Všechny významné změny v **BORKK'S TONGUE DRUM STUDIO**.
 
+## [3.0.0] - 2026-12-27
+
+### Přidáno
+- **Ambientní podklady (100 % offline procedurální syntéza, `AmbientBackingEngine`):** 4 hudební plochy (*Déšť + Pad*, *Vesmír*, *Šamanský*, *Lo-Fi*) s přepínáním tóniny `C dur` / `A moll`, regulací hlasitosti a True-Bypassem při vypnutí (v *HRÁT* i v šuplíku `⚙ Možnosti` ve *VÝUCE*).
+- **3vrstvý Groove Looper + 1-klik export `.wav` (`GrooveLooper`):** vrstvy *1. Bas / 2. Melodie / 3. Ozdoby*, 4 nebo 8 taktů, 1/16 kvantizace, individuální Rec / Mute / Clear a offline renderování 16bitového stereo `.wav` souboru.
+- **Perkusivní slap kovového okraje + neonové jiskry + mobilní haptika:** klepnutí na vnější okraj bubnu zní autentickým ocelovým slapem (`playShellSlap`), při kombu létají z jazýčků neonové jiskry a na mobilech funguje jemná vibrace (`hapticsEnabled`).
+- **Zen celoobrazovkový režim** ve volné hře bez rušivých panelů.
+- **🎲 Hudební generátor groovů (`patternGenerator.ts`):** 4 nálady (*Zen*, *Filmový*, *Cik-cak*, *Akordy*) vždy ze 100 % platných tónů Shamann 14″ → jedním klikem se otevřou v 3-krokovém pódiu Výuky.
+- **Melodics analytika rytmu & rukou (`summarizeTimingAndHands`):** průměrná odchylka v ms (brzy / přesně / pozdě) + samostatná přesnost levé a pravé ruky na oslavné kartě Výzvy.
+- **Virální sdílení bez serveru:** generátor **Score Card (PNG 1080×600)** jedním klikem (`scoreCard.ts`) a sdílení vlastních skladeb odkazem `?song=...` (`songShareUrl.ts`, Base64URL).
+- **Retence & motivace:** **90denní kalendář cvičení (Heatmap)** v Profilu, **Streak Freeze** (chrání sérii při 1 vynechaném dni) a **Týdenní výzva (+250 XP)**.
+- **Vizuální ručičková ladička (`DrumTunerPanel`):** měření přesné odchylky v centech (`−50c … 0 … +50c`) a odškrtávací kontrola všech 15 jazýčků reálného bubnu Shamann 14″.
+- Nové unit testy `v3Features.test.ts` (celkem 7 souborů, 20 unit testů + 9 e2e testů účtů).
+
 ## [2.1.0] - 2026-12-27
 
 ### Přidáno

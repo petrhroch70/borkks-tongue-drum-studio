@@ -1,29 +1,50 @@
 import {
   ArrowRight,
+  Circle,
+  CloudRain,
+  Dices,
+  Download,
   FlipHorizontal2,
+  Gauge,
   GraduationCap,
   Keyboard,
+  Maximize2,
   Mic,
   MicOff,
+  Minimize2,
+  Play,
+  Repeat,
   Sparkles,
+  Square,
   Timer,
+  Trash2,
+  Volume2,
+  VolumeX,
   Waves,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { handFor, TONGUE_BY_TOKEN } from '../../lib/drumConfig';
+import type { AmbientBackingId } from '../../core/audio/AmbientBackingEngine';
 import type { LabelMode, ReverbPresetId, TimbreId } from '../../core/config/appSettings';
+import { generateMusicalGroove, type PatternMood } from '../../core/learn/patternGenerator';
 import { getDrumRuntime } from '../../core/runtime/DrumStudioRuntime';
+import { DrumTunerPanel } from '../../components/DrumTunerPanel';
 import { HelpTooltip } from '../../components/HelpTooltip';
 import { TongueDrumCanvas } from '../../components/TongueDrumCanvas';
 import { ACCENT_THEMES, useProfileStore } from '../../store/useProfileStore';
 import { useStudioStore } from '../../store/useStudioStore';
+
+const AMBIENT_MODES: readonly AmbientBackingId[] = ['off', 'rain-pad', 'cosmic', 'shaman', 'lofi'];
+const GROOVE_MOODS: readonly PatternMood[] = ['zen', 'cinematic', 'zigzag', 'chords'];
 
 export function PlayView() {
   const { t } = useTranslation();
   const [metroOn, setMetroOn] = useState(false);
   const [metroBpm, setMetroBpm] = useState(88);
   const [metroBeat, setMetroBeat] = useState(0);
+  const [zenMode, setZenMode] = useState(false);
+  const [tunerOpen, setTunerOpen] = useState(false);
   const metroTimerRef = useRef<number | null>(null);
 
   const snap = useStudioStore((s) => s.snapshot);
@@ -31,6 +52,19 @@ export function PlayView() {
   const lastHitToken = useStudioStore((s) => s.lastHitToken);
   const lastHitSeq = useStudioStore((s) => s.lastHitSeq);
   const strikeToken = useStudioStore((s) => s.strikeToken);
+  const playShellSlap = useStudioStore((s) => s.playShellSlap);
+  const setAmbientMode = useStudioStore((s) => s.setAmbientMode);
+  const setAmbientKey = useStudioStore((s) => s.setAmbientKey);
+  const setAmbientVolume = useStudioStore((s) => s.setAmbientVolume);
+  const looperTogglePlay = useStudioStore((s) => s.looperTogglePlay);
+  const looperToggleRecord = useStudioStore((s) => s.looperToggleRecord);
+  const looperToggleMute = useStudioStore((s) => s.looperToggleMute);
+  const looperClearLayer = useStudioStore((s) => s.looperClearLayer);
+  const looperClearAll = useStudioStore((s) => s.looperClearAll);
+  const looperSetBpm = useStudioStore((s) => s.looperSetBpm);
+  const looperSetBars = useStudioStore((s) => s.looperSetBars);
+  const exportLooperWav = useStudioStore((s) => s.exportLooperWav);
+  const launchGeneratedGroove = useStudioStore((s) => s.launchGeneratedGroove);
   const updateSettings = useStudioStore((s) => s.updateSettings);
   const toggleMic = useStudioStore((s) => s.toggleMic);
   const playTestArpeggio = useStudioStore((s) => s.playTestArpeggio);
@@ -71,6 +105,63 @@ export function PlayView() {
   const lastSpec = lastHitToken ? TONGUE_BY_TOKEN[lastHitToken] : null;
   const lastHand = lastHitToken ? handFor(lastHitToken, settings.mirrored) : null;
   const micActive = snap.micStatus === 'active';
+  const looperHasEvents = snap.looper.layers.some((l) => l.events.length > 0);
+
+  const handleExportWav = () => {
+    const blob = exportLooperWav();
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tongue-drum-loop-${snap.looper.bpm}bpm.wav`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (zenMode) {
+    return (
+      <div className="mx-auto flex min-h-[calc(100vh-84px)] max-w-[1100px] flex-col items-center justify-center gap-4 p-4">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1">
+            {AMBIENT_MODES.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => void setAmbientMode(m)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                  snap.ambientMode === m ? theme.buttonClass : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                {t(`v3.ambient.modes.${m}`)}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setZenMode(false)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-bold text-zinc-200 hover:border-cyan-400 hover:text-white"
+          >
+            <Minimize2 className="h-3.5 w-3.5" />
+            <span>{t('v3.zen.exit')}</span>
+          </button>
+        </div>
+
+        <div className="w-full max-w-[640px]">
+          <TongueDrumCanvas
+            accentHex={theme.hex}
+            mirrored={settings.mirrored}
+            labelMode={settings.labelMode}
+            ornament={settings.ornament}
+            heardToken={snap.micHeard?.token ?? null}
+            flashToken={lastHitToken}
+            flashSeq={lastHitSeq}
+            onStrike={(tok, vel) => strikeToken(tok, vel, 'pointer')}
+            onShellSlap={(vel) => playShellSlap(vel)}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 p-3 sm:p-4">
@@ -117,6 +208,28 @@ export function PlayView() {
 
           <button
             type="button"
+            onClick={() => setZenMode(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-bold text-zinc-300 hover:border-cyan-400 hover:text-white"
+          >
+            <Maximize2 className="h-3.5 w-3.5" />
+            <span>{t('v3.zen.enter')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTunerOpen((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+              tunerOpen
+                ? theme.badgeClass
+                : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white'
+            }`}
+          >
+            <Gauge className="h-3.5 w-3.5" />
+            <span>{t('v3.tuner.btn')}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveSection('learn')}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-black transition ${theme.buttonClass}`}
           >
@@ -130,17 +243,161 @@ export function PlayView() {
       {/* Main Split: Drum + Studio Controls */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Interactive Shamann 14" Drum */}
-        <div className="bbs-panel flex flex-col items-center justify-center rounded-2xl p-4 lg:col-span-7">
-          <TongueDrumCanvas
-            accentHex={theme.hex}
-            mirrored={settings.mirrored}
-            labelMode={settings.labelMode}
-            ornament={settings.ornament}
-            heardToken={snap.micHeard?.token ?? null}
-            flashToken={lastHitToken}
-            flashSeq={lastHitSeq}
-            onStrike={(tok, vel) => strikeToken(tok, vel, 'pointer')}
-          />
+        <div className="space-y-4 lg:col-span-7">
+          <div className="bbs-panel flex flex-col items-center justify-center rounded-2xl p-4">
+            <TongueDrumCanvas
+              accentHex={theme.hex}
+              mirrored={settings.mirrored}
+              labelMode={settings.labelMode}
+              ornament={settings.ornament}
+              heardToken={snap.micHeard?.token ?? null}
+              flashToken={lastHitToken}
+              flashSeq={lastHitSeq}
+              onStrike={(tok, vel) => strikeToken(tok, vel, 'pointer')}
+              onShellSlap={(vel) => playShellSlap(vel)}
+            />
+            <p className="mt-2 text-[11px] text-zinc-500">{t('v3.shellSlapHint')}</p>
+          </div>
+
+          {tunerOpen && <DrumTunerPanel />}
+
+          {/* 3-Layer Groove Looper + WAV Export */}
+          <div className="bbs-panel space-y-3 rounded-2xl p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Repeat className="h-4 w-4 text-cyan-400" />
+                <span className="text-xs font-black uppercase tracking-wider text-zinc-100">
+                  {t('v3.looper.title')}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={looperTogglePlay}
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-[11px] font-black ${
+                    snap.looper.playing ? 'bg-rose-500 text-white' : theme.buttonClass
+                  }`}
+                >
+                  {snap.looper.playing ? <Square className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                  <span>{snap.looper.playing ? t('v3.looper.stop') : t('v3.looper.play')}</span>
+                </button>
+                <div className="flex overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 text-[10px] font-bold">
+                  {([4, 8] as const).map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => looperSetBars(b)}
+                      className={`px-2 py-1 ${
+                        snap.looper.bars === b ? theme.buttonClass : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {b} {t('v3.looper.bars')}
+                    </button>
+                  ))}
+                </div>
+                <input
+                  type="number"
+                  min={55}
+                  max={150}
+                  value={snap.looper.bpm}
+                  onChange={(e) => looperSetBpm(Number(e.target.value))}
+                  aria-label="Looper BPM"
+                  className="w-16 rounded-lg border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-100"
+                />
+                <button
+                  type="button"
+                  disabled={!looperHasEvents}
+                  onClick={handleExportWav}
+                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-40"
+                >
+                  <Download className="h-3 w-3" />
+                  <span>.WAV</span>
+                </button>
+                {looperHasEvents && (
+                  <button
+                    type="button"
+                    onClick={looperClearAll}
+                    title={t('v3.looper.clearAll')}
+                    className="rounded-lg border border-zinc-800 bg-zinc-950 p-1 text-zinc-400 hover:text-rose-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Loop Progress Bar */}
+            <div className="h-1.5 overflow-hidden rounded-full bg-zinc-950">
+              <div
+                className="h-full transition-none"
+                style={{
+                  width: `${Math.round(snap.looper.progress01 * 100)}%`,
+                  backgroundColor: snap.looper.recordingLayer !== null ? '#f43f5e' : theme.hex,
+                }}
+              />
+            </div>
+
+            {/* 3 Layers: Bass / Melody / Ornaments */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {snap.looper.layers.map((layer) => {
+                const isRec = snap.looper.recordingLayer === layer.id;
+                return (
+                  <div
+                    key={layer.id}
+                    className={`flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 ${
+                      isRec
+                        ? 'border-rose-500/60 bg-rose-500/10'
+                        : 'border-zinc-800 bg-zinc-950/80'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-[11px] font-black text-zinc-100">
+                        {t(`v3.looper.layer${layer.id}`)}
+                      </div>
+                      <div className="font-mono text-[10px] text-zinc-500">
+                        {layer.events.length}×
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => looperToggleRecord(layer.id)}
+                        title={t('v3.looper.rec')}
+                        className={`rounded-lg p-1.5 transition ${
+                          isRec
+                            ? 'animate-pulse bg-rose-500 text-white'
+                            : 'border border-zinc-700 bg-zinc-900 text-rose-400 hover:bg-rose-500/20'
+                        }`}
+                      >
+                        <Circle className="h-3 w-3 fill-current" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => looperToggleMute(layer.id)}
+                        title={t('v3.looper.mute')}
+                        className={`rounded-lg border p-1.5 ${
+                          layer.muted
+                            ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
+                            : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:text-white'
+                        }`}
+                      >
+                        {layer.muted ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={layer.events.length === 0}
+                        onClick={() => looperClearLayer(layer.id)}
+                        title={t('v3.looper.clear')}
+                        className="rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-500 hover:text-rose-400 disabled:opacity-30"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Right Acoustic & Mic Studio Rack */}
@@ -268,6 +525,88 @@ export function PlayView() {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+
+          {/* Ambient Soundscapes (Offline Procedural Backing) */}
+          <div className="bbs-panel space-y-2.5 rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-zinc-200">
+                <CloudRain className="h-4 w-4 text-cyan-400" />
+                {t('v3.ambient.title')}
+              </span>
+              <div className="flex overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950 text-[10px] font-bold">
+                {(['C', 'Am'] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setAmbientKey(k)}
+                    className={`px-2 py-0.5 ${
+                      snap.ambientKey === k ? theme.buttonClass : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {k === 'C' ? 'C dur' : 'A moll'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {AMBIENT_MODES.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => void setAmbientMode(m)}
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                    snap.ambientMode === m
+                      ? theme.badgeClass
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {t(`v3.ambient.modes.${m}`)}
+                </button>
+              ))}
+            </div>
+
+            {snap.ambientMode !== 'off' && (
+              <div className="flex items-center gap-2 pt-1">
+                <span className="text-[11px] text-zinc-400">{t('v3.ambient.volume')}</span>
+                <input
+                  type="range"
+                  min={0.05}
+                  max={0.65}
+                  step={0.01}
+                  value={snap.ambientVolume}
+                  onChange={(e) => setAmbientVolume(Number(e.target.value))}
+                  className="flex-1 accent-cyan-400"
+                />
+                <span className="w-9 text-right font-mono text-[11px] text-cyan-300">
+                  {Math.round((snap.ambientVolume / 0.65) * 100)}%
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* 🎲 Musical Groove Generator */}
+          <div className="bbs-panel space-y-2 rounded-2xl p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-zinc-200">
+                <Dices className="h-4 w-4 text-amber-400" />
+                {t('v3.generator.title')}
+              </span>
+              <span className="text-[10px] text-zinc-500">{t('v3.generator.hint')}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+              {GROOVE_MOODS.map((mood) => (
+                <button
+                  key={mood}
+                  type="button"
+                  onClick={() => launchGeneratedGroove(generateMusicalGroove(mood))}
+                  className="rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 py-2 text-[11px] font-bold text-zinc-200 transition hover:border-amber-400/60 hover:bg-zinc-900 hover:text-white"
+                >
+                  {t(`v3.generator.moods.${mood}`)}
+                </button>
+              ))}
             </div>
           </div>
 

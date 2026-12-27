@@ -208,6 +208,10 @@ export class TongueDrumEngine {
     return this.ctx;
   }
 
+  get masterInputNode(): GainNode | null {
+    return this.masterGain;
+  }
+
   get isUnlocked(): boolean {
     return this.ctx !== null && this.ctx.state === 'running';
   }
@@ -282,6 +286,54 @@ export class TongueDrumEngine {
     tokens.forEach((tok, idx) => {
       window.setTimeout(() => this.playToken(tok, 0.8), idx * 165);
     });
+  }
+
+  /**
+   * Perkusivní „Shell Slap“ — autentický tlumený kovovo-perkusivní zvuk při klepnutí
+   * na vnější ocelový okraj kotle (inspirace Dinglo / moderní handpan groove).
+   */
+  playShellSlap(velocity = 0.85): void {
+    const ctx = this.ensureGraph();
+    if (!ctx || !this.masterGain) return;
+    if (ctx.state !== 'running') void ctx.resume().catch(() => {});
+
+    const now = ctx.currentTime;
+    const vel = Math.max(0.2, Math.min(1, velocity));
+
+    // Krátký kovový tón těla (~380 -> 145 Hz)
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    g.gain.value = 0;
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(390, now);
+    osc.frequency.exponentialRampToValueAtTime(145, now + 0.042);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.26 * vel, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.075);
+
+    // Ostrý perkusivní slap transient
+    if (this.noiseBuffer) {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1850;
+      bp.Q.value = 1.6;
+      const ng = ctx.createGain();
+      ng.gain.value = 0;
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.linearRampToValueAtTime(0.22 * vel, now + 0.002);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+      src.connect(bp);
+      bp.connect(ng);
+      ng.connect(this.masterGain);
+      src.start(now);
+      src.stop(now + 0.045);
+    }
   }
 
   playMetronomeClick(accent: boolean): void {

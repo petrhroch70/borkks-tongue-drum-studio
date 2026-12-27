@@ -284,6 +284,24 @@
       "play": "Zahraj 25 tónů ve volné hře (HRÁT)",
       "practice": "Procvič 1 skladbu v režimu Trénink nebo Dirigent",
       "arcade": "Dohraj 1 skladbu v režimu Arkáda"
+    },
+    "weekly": {
+      "w0": {
+        "title": "Ocelová čistota (3 ★)",
+        "desc": "Získej 3 zlaté hvězdy v jakékoli Výzvě v tempu."
+      },
+      "w1": {
+        "title": "Mistr souzvuků",
+        "desc": "Zahraj 3 ★ ve Výzvě s oběma paličkami najednou."
+      },
+      "w2": {
+        "title": "Rytmický zen",
+        "desc": "Dohraj libovolnou lekci ve Výzvě s přesností 90 %+."
+      },
+      "w3": {
+        "title": "Koncertní tempo",
+        "desc": "Udrž pevné kombo a získej 3 ★ ve Výzvě v tempu."
+      }
     }
   },
   "settings": {
@@ -537,6 +555,84 @@
         "title": "Koncertní finále (C dur)",
         "tip": "Využij všech 15 jazýčků i souzvuky oběma paličkami — tohle už je skutečný koncert!"
       }
+    }
+  },
+  "v3": {
+    "shellSlapHint": "Tip: Klepni i na vnější kovový okraj bubnu pro perkusivní slap!",
+    "zen": {
+      "enter": "Zen režim",
+      "exit": "Ukončit Zen"
+    },
+    "ambient": {
+      "title": "Ambientní podklad",
+      "shortLabel": "Podklad",
+      "volume": "Hlasitost",
+      "modes": {
+        "off": "Vypnuto",
+        "rain-pad": "Déšť + Pad",
+        "cosmic": "Vesmír",
+        "shaman": "Šamanský",
+        "lofi": "Lo-Fi"
+      }
+    },
+    "looper": {
+      "title": "3vrstvý Groove Looper",
+      "play": "Přehrát",
+      "stop": "Stop",
+      "bars": "taktů",
+      "rec": "Nahrát vrstvu",
+      "mute": "Ztlumit vrstvu",
+      "clear": "Vymazat vrstvu",
+      "clearAll": "Vymazat všechny vrstvy",
+      "layer0": "1. Bas",
+      "layer1": "2. Melodie",
+      "layer2": "3. Ozdoby"
+    },
+    "generator": {
+      "title": "Generátor groovů",
+      "hint": "1 klik → Výuka",
+      "lessonTip": "Hudební motiv vytvořený na míru tvému Shamann 14″ — zkus ho nejdřív poslechnout a pak zahrát v tempu!",
+      "moods": {
+        "zen": "Zen",
+        "cinematic": "Filmový",
+        "zigzag": "Cik-cak",
+        "chords": "Akordy"
+      },
+      "lessonTitle": {
+        "zen": "Zen Groove (C dur)",
+        "cinematic": "Filmový motiv (A moll)",
+        "zigzag": "Cik-cak L/P Groove",
+        "chords": "Souzvukový Groove (L+P)"
+      }
+    },
+    "tuner": {
+      "btn": "Ladička",
+      "title": "Ladička Shamann 14″",
+      "subtitle": "Klepni paličkou na každý jazýček svého reálného bubnu a ověř čisté ladění.",
+      "reset": "Vynulovat kontrolu",
+      "strikeHint": "Udeř na libovolný jazýček…"
+    },
+    "analytics": {
+      "timing": "Časování (Melodics)",
+      "onBeat": "Přesně na dobu!",
+      "early": "O {{ms}} ms dříve",
+      "late": "O {{ms}} ms později",
+      "leftHand": "Levá ruka",
+      "rightHand": "Pravá ruka"
+    },
+    "share": {
+      "scoreCardBtn": "Sdílet kartu (PNG)",
+      "copyLink": "Zkopírovat odkaz ke sdílení",
+      "copied": "Odkaz ke sdílení skladby zkopírován do schránky!"
+    },
+    "profile": {
+      "streakFreezeHint": "Streak Freeze: chrání tvou sérii při 1 vynechaném dni",
+      "weeklyTitle": "Týdenní výzva",
+      "heatmapTitle": "Kalendář cvičení (12 týdnů)",
+      "heatmapSubtitle": "Každý čtvereček = 1 den"
+    },
+    "settings": {
+      "haptics": "Haptická odezva na mobilu (vibrace)"
     }
   },
   "common": {

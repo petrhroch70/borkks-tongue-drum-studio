@@ -33,6 +33,12 @@ export interface LearnSessionResult {
   xpEarned: number;
   isNewRecord: boolean;
   completedAt: number;
+  /** Průměrná odchylka v ms (záporná = hráč hrál brzy, kladná = pozdě). */
+  avgDeltaMs?: number;
+  /** Přesnost levé ruky v % (Melodics styl). */
+  leftAccuracy?: number | null;
+  /** Přesnost pravé ruky v % (Melodics styl). */
+  rightAccuracy?: number | null;
 }
 
 export interface SongBestRecord {
@@ -116,4 +122,32 @@ export function computeSessionXp(accuracyPercent: number, totalNotes: number, mo
   const starBonus = stars === 3 ? 90 : stars === 2 ? 55 : stars === 1 ? 30 : 12;
   const modeMult = mode === 'arcade' ? 1.2 : 1.0;
   return Math.round((lengthBonus + starBonus) * modeMult);
+}
+
+export interface TimingSample {
+  /** Záporná = brzy, kladná = pozdě (v ms). */
+  deltaMs: number;
+  hand: 'L' | 'P' | 'Střed';
+  hit: boolean;
+}
+
+export function summarizeTimingAndHands(samples: readonly TimingSample[]): {
+  avgDeltaMs: number;
+  leftAccuracy: number | null;
+  rightAccuracy: number | null;
+} {
+  const hitDeltas = samples.filter((s) => s.hit).map((s) => s.deltaMs);
+  const avgDeltaMs =
+    hitDeltas.length > 0
+      ? Math.round(hitDeltas.reduce((a, b) => a + b, 0) / hitDeltas.length)
+      : 0;
+
+  const left = samples.filter((s) => s.hand === 'L');
+  const right = samples.filter((s) => s.hand === 'P');
+  const leftAccuracy =
+    left.length > 0 ? Math.round((left.filter((s) => s.hit).length / left.length) * 100) : null;
+  const rightAccuracy =
+    right.length > 0 ? Math.round((right.filter((s) => s.hit).length / right.length) * 100) : null;
+
+  return { avgDeltaMs, leftAccuracy, rightAccuracy };
 }

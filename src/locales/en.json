@@ -284,6 +284,24 @@
       "play": "Strike 25 notes in free play (PLAY)",
       "practice": "Practice 1 song in Practice or Conductor mode",
       "arcade": "Finish 1 song in Arcade mode"
+    },
+    "weekly": {
+      "w0": {
+        "title": "Steel Precision (3 ★)",
+        "desc": "Earn 3 gold stars in any tempo Challenge."
+      },
+      "w1": {
+        "title": "Two-Mallet Harmony",
+        "desc": "Score 3 ★ in a Challenge with both mallets."
+      },
+      "w2": {
+        "title": "Rhythm Zen",
+        "desc": "Complete any lesson in Challenge mode with 90%+ accuracy."
+      },
+      "w3": {
+        "title": "Concert Tempo",
+        "desc": "Hold a tight combo and earn 3 ★ in a tempo Challenge."
+      }
     }
   },
   "settings": {
@@ -537,6 +555,84 @@
         "title": "Concert Finale (C Major)",
         "tip": "Use all 15 tongues and two-mallet chords — you are playing a real concert piece!"
       }
+    }
+  },
+  "v3": {
+    "shellSlapHint": "Tip: Tap the outer steel rim of the drum for a percussive shell slap!",
+    "zen": {
+      "enter": "Zen Mode",
+      "exit": "Exit Zen"
+    },
+    "ambient": {
+      "title": "Ambient Backing",
+      "shortLabel": "Backing",
+      "volume": "Volume",
+      "modes": {
+        "off": "Off",
+        "rain-pad": "Rain + Pad",
+        "cosmic": "Cosmic",
+        "shaman": "Shamanic",
+        "lofi": "Lo-Fi"
+      }
+    },
+    "looper": {
+      "title": "3-Layer Groove Looper",
+      "play": "Play",
+      "stop": "Stop",
+      "bars": "bars",
+      "rec": "Record layer",
+      "mute": "Mute layer",
+      "clear": "Clear layer",
+      "clearAll": "Clear all layers",
+      "layer0": "1. Bass",
+      "layer1": "2. Melody",
+      "layer2": "3. Ornaments"
+    },
+    "generator": {
+      "title": "Groove Generator",
+      "hint": "1 click → Learn",
+      "lessonTip": "Musical groove crafted for your Shamann 14″ — listen once, then play along at tempo!",
+      "moods": {
+        "zen": "Zen",
+        "cinematic": "Cinematic",
+        "zigzag": "Zig-Zag",
+        "chords": "Chords"
+      },
+      "lessonTitle": {
+        "zen": "Zen Groove (C Major)",
+        "cinematic": "Cinematic Motif (A Minor)",
+        "zigzag": "Zig-Zag L/R Groove",
+        "chords": "Harmonic Chords Groove (L+R)"
+      }
+    },
+    "tuner": {
+      "btn": "Tuner",
+      "title": "Shamann 14″ Drum Tuner",
+      "subtitle": "Strike each tongue of your real drum with a mallet to verify clean tuning.",
+      "reset": "Reset check",
+      "strikeHint": "Strike any tongue…"
+    },
+    "analytics": {
+      "timing": "Timing Drift (Melodics)",
+      "onBeat": "Right on the beat!",
+      "early": "{{ms}} ms early",
+      "late": "{{ms}} ms late",
+      "leftHand": "Left hand",
+      "rightHand": "Right hand"
+    },
+    "share": {
+      "scoreCardBtn": "Share Card (PNG)",
+      "copyLink": "Copy shareable link",
+      "copied": "Shareable song link copied to clipboard!"
+    },
+    "profile": {
+      "streakFreezeHint": "Streak Freeze: protects your streak when you miss 1 day",
+      "weeklyTitle": "Weekly Challenge",
+      "heatmapTitle": "Practice Calendar (12 weeks)",
+      "heatmapSubtitle": "Each square = 1 day"
+    },
+    "settings": {
+      "haptics": "Mobile haptic feedback (vibration)"
     }
   },
   "common": {

@@ -18,6 +18,7 @@ export interface AppSettings {
   ornament: DrumOrnamentId;
   showTooltips: boolean;
   showKeyboardHints: boolean;
+  hapticsEnabled: boolean;
   micDeviceId: string;
   micNoiseGate: number; // 0.008..0.06
   micToleranceCents: number; // 30..65
@@ -36,6 +37,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   ornament: 'cyber',
   showTooltips: true,
   showKeyboardHints: true,
+  hapticsEnabled: true,
   micDeviceId: '',
   micNoiseGate: 0.015,
   micToleranceCents: 48,
@@ -142,6 +144,10 @@ export function normalizeAppSettings(raw: Partial<AppSettings> | null | undefine
       typeof raw.showKeyboardHints === 'boolean'
         ? raw.showKeyboardHints
         : DEFAULT_APP_SETTINGS.showKeyboardHints,
+    hapticsEnabled:
+      typeof raw.hapticsEnabled === 'boolean'
+        ? raw.hapticsEnabled
+        : DEFAULT_APP_SETTINGS.hapticsEnabled,
     micDeviceId: typeof raw.micDeviceId === 'string' ? raw.micDeviceId : '',
     micNoiseGate:
       typeof raw.micNoiseGate === 'number' && Number.isFinite(raw.micNoiseGate)
