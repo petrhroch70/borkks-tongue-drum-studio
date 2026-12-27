@@ -660,6 +660,16 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
                       className="h-4 w-4 accent-cyan-400"
                     />
                   </label>
+
+                  <label className="flex cursor-pointer items-center justify-between text-xs text-zinc-300">
+                    <span>{t('v3.settings.haptics')}</span>
+                    <input
+                      type="checkbox"
+                      checked={settings.hapticsEnabled}
+                      onChange={(e) => updateSettings({ hapticsEnabled: e.target.checked })}
+                      className="h-4 w-4 accent-cyan-400"
+                    />
+                  </label>
                 </div>
 
                 <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5">

@@ -60,6 +60,23 @@
   animation: drumPointerBounce 950ms ease-in-out infinite;
 }
 
+@keyframes drumSparkFade {
+  0% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+
+.drum-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: drumSparkFade 440ms ease-out forwards;
+}
+
 /* Custom sleek dark scrollbars */
 ::-webkit-scrollbar {
   width: 7px;

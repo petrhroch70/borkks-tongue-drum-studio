@@ -45,6 +45,10 @@ interface TongueDrumCanvasProps {
   flashSeq?: number;
   /** Kompaktnější zobrazení (např. vedle editoru). */
   compact?: boolean;
+  /** Volitelný perkusivní „Shell Slap“ při klepnutí na vnější ocelový okraj bubnu. */
+  onShellSlap?: (velocity: number) => void;
+  /** Aktivní kombo (při >= 8 spustí výraznější částicovou rezonanci). */
+  comboCount?: number;
   onStrike?: (token: NoteToken, velocity: number) => void;
 }
 
@@ -52,6 +56,15 @@ interface Ripple {
   id: number;
   cx: number;
   cy: number;
+  color: string;
+}
+
+interface SparkParticle {
+  id: number;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
   color: string;
 }
 
@@ -77,12 +90,16 @@ export function TongueDrumCanvas({
   flashTokens,
   flashSeq = 0,
   compact = false,
+  onShellSlap,
+  comboCount = 0,
   onStrike,
 }: TongueDrumCanvasProps) {
   const { t } = useTranslation();
   const uid = useId().replace(/:/g, '');
   const [litMap, setLitMap] = useState<Partial<Record<NoteToken, number>>>({});
   const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [particles, setParticles] = useState<SparkParticle[]>([]);
+  const [rimFlash, setRimFlash] = useState(false);
   const rippleIdRef = useRef(0);
 
   const outerTongues = useMemo(() => {
@@ -133,6 +150,34 @@ export function TongueDrumCanvas({
     window.setTimeout(() => {
       setRipples((prev) => prev.filter((r) => r.id !== rid));
     }, 560);
+
+    // Particle resonance sparks (more vivid at high combos)
+    const count = comboCount >= 8 ? 8 : 5;
+    const batch: SparkParticle[] = Array.from({ length: count }, (_, i) => {
+      const ang = (i / count) * Math.PI * 2 + (rid % 7) * 0.4;
+      const dist = comboCount >= 8 ? 46 : 32;
+      return {
+        id: rid * 100 + i,
+        x: info.cx,
+        y: info.cy,
+        dx: Math.cos(ang) * dist,
+        dy: Math.sin(ang) * dist,
+        color: comboCount >= 8 ? '#fbbf24' : color,
+      };
+    });
+    setParticles((prev) => [...prev.slice(-24), ...batch]);
+    window.setTimeout(() => {
+      const ids = new Set(batch.map((b) => b.id));
+      setParticles((prev) => prev.filter((p) => !ids.has(p.id)));
+    }, 460);
+  };
+
+  const handleShellSlapClick = (e: React.PointerEvent<SVGCircleElement>) => {
+    if (!onShellSlap) return;
+    e.preventDefault();
+    setRimFlash(true);
+    window.setTimeout(() => setRimFlash(false), 180);
+    onShellSlap(0.85);
   };
 
   useEffect(() => {
@@ -244,17 +289,28 @@ export function TongueDrumCanvas({
           </filter>
         </defs>
 
-        {/* Outer Steel Rim */}
-        <circle cx="250" cy="250" r="244" fill={`url(#rim-${uid})`} stroke="#27272a" strokeWidth="3" />
+        {/* Outer Steel Rim (Clickable for percussive Shell Slap!) */}
+        <circle
+          cx="250"
+          cy="250"
+          r="244"
+          fill={`url(#rim-${uid})`}
+          stroke={rimFlash ? '#f4f4f5' : '#27272a'}
+          strokeWidth={rimFlash ? 5 : 3}
+          onPointerDown={handleShellSlapClick}
+          className={onShellSlap ? 'cursor-pointer' : undefined}
+        />
         {/* Main Shamann 14" Steel Shell */}
         <circle
           cx="250"
           cy="250"
           r="233"
           fill={`url(#body-${uid})`}
-          stroke={accentHex}
-          strokeOpacity="0.55"
-          strokeWidth="2.4"
+          stroke={rimFlash ? '#ffffff' : accentHex}
+          strokeOpacity={rimFlash ? 0.95 : 0.55}
+          strokeWidth={rimFlash ? 3.5 : 2.4}
+          onPointerDown={handleShellSlapClick}
+          className={onShellSlap ? 'cursor-pointer' : undefined}
         />
         <circle cx="250" cy="250" r="233" fill={`url(#sheen-${uid})`} pointerEvents="none" />
 
@@ -617,7 +673,7 @@ export function TongueDrumCanvas({
           </g>
         )}
 
-        {/* Hit Ripples */}
+        {/* Hit Ripples & Particle Sparks */}
         <g pointerEvents="none">
           {ripples.map((r) => (
             <circle
@@ -629,6 +685,16 @@ export function TongueDrumCanvas({
               stroke={r.color}
               strokeWidth="2.8"
               className="drum-ripple"
+            />
+          ))}
+          {particles.map((p) => (
+            <circle
+              key={p.id}
+              cx={p.x + p.dx}
+              cy={p.y + p.dy}
+              r="3.2"
+              fill={p.color}
+              className="drum-spark"
             />
           ))}
         </g>

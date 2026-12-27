@@ -16,6 +16,7 @@ import {
   Repeat,
   RotateCcw,
   Search,
+  Share2,
   SlidersHorizontal,
   Sparkles,
   Star,
@@ -40,12 +41,16 @@ import {
   gradeTimingDelta,
   scoreForGrade,
   starsForAccuracy,
+  summarizeTimingAndHands,
   type HitGrade,
   type LearnSessionResult,
+  type TimingSample,
 } from '../../core/learn/LearnEngine';
+import type { AmbientBackingId } from '../../core/audio/AmbientBackingEngine';
 import { getRankForXp } from '../../core/gamification/gamificationEngine';
 import type { LabelMode } from '../../core/config/appSettings';
 import { getDrumRuntime } from '../../core/runtime/DrumStudioRuntime';
+import { downloadScoreCardPng } from '../../core/viral/scoreCard';
 import {
   TongueDrumCanvas,
   type ActiveApproachRing,
@@ -125,6 +130,12 @@ export function LearnView() {
   const settings = snap.settings;
 
   const strikeToken = useStudioStore((s) => s.strikeToken);
+  const playShellSlap = useStudioStore((s) => s.playShellSlap);
+  const setAmbientMode = useStudioStore((s) => s.setAmbientMode);
+  const pendingGroove = useStudioStore((s) => s.pendingGroove);
+  const clearPendingGroove = useStudioStore((s) => s.clearPendingGroove);
+  const pendingSharedSongSlug = useStudioStore((s) => s.pendingSharedSongSlug);
+  const clearPendingSharedSong = useStudioStore((s) => s.clearPendingSharedSong);
   const unlockAudio = useStudioStore((s) => s.unlockAudio);
   const updateSettings = useStudioStore((s) => s.updateSettings);
   const toggleMic = useStudioStore((s) => s.toggleMic);
@@ -215,6 +226,34 @@ export function LearnView() {
     }
   }, [selectedSongSlug, warmups]);
 
+  // Open generated groove or ?song= shared song directly in the 3-step stage
+  useEffect(() => {
+    if (!pendingGroove) return;
+    setActiveLesson({
+      id: pendingGroove.id,
+      title: t(`v3.generator.lessonTitle.${pendingGroove.mood}`),
+      subtitle: `${t('v3.generator.title')} • ${pendingGroove.keyLabel} • ${pendingGroove.bpm} BPM`,
+      tip: t('v3.generator.lessonTip'),
+      bpm: pendingGroove.bpm,
+      events: pendingGroove.events,
+      isCurriculum: false,
+    });
+    setLessonStep('practice');
+    setStageOpen(true);
+    clearPendingGroove();
+  }, [pendingGroove, clearPendingGroove, t]);
+
+  useEffect(() => {
+    if (!pendingSharedSongSlug) return;
+    const found = userSongs.find((s) => s.slug === pendingSharedSongSlug);
+    if (found) {
+      setActiveLesson(songToActiveLesson(found));
+      setLessonStep('practice');
+      setStageOpen(true);
+    }
+    clearPendingSharedSong();
+  }, [pendingSharedSongSlug, userSongs, clearPendingSharedSong]);
+
   const schedule = useMemo(
     () => scheduleLessonEvents(activeLesson.events, activeLesson.bpm),
     [activeLesson]
@@ -241,6 +280,7 @@ export function LearnView() {
   const comboRef = useRef(0);
   const maxComboRef = useRef(0);
   const countsRef = useRef({ perfect: 0, great: 0, good: 0, miss: 0 });
+  const timingSamplesRef = useRef<TimingSample[]>([]);
   const currentIdxRef = useRef(0);
   const stepRef = useRef<LessonStep>(lessonStep);
   const speedRef = useRef(speedPct / 100);
@@ -298,6 +338,7 @@ export function LearnView() {
     comboRef.current = 0;
     maxComboRef.current = 0;
     countsRef.current = { perfect: 0, great: 0, good: 0, miss: 0 };
+    timingSamplesRef.current = [];
   }, [activeLesson.id, stopPlayback]);
 
   useEffect(() => {
@@ -364,6 +405,10 @@ export function LearnView() {
       const stars = starsForAccuracy(accuracyPercent);
       const modeMap = playedStep === 'challenge' ? 'arcade' : 'practice';
       const xpEarned = computeSessionXp(accuracyPercent, totalNotes, modeMap);
+      const timingSummary =
+        playedStep === 'challenge' && timingSamplesRef.current.length > 0
+          ? summarizeTimingAndHands(timingSamplesRef.current)
+          : null;
 
       const res: LearnSessionResult = {
         songSlug: activeLesson.id,
@@ -381,6 +426,9 @@ export function LearnView() {
         xpEarned,
         isNewRecord: false,
         completedAt: Date.now(),
+        avgDeltaMs: timingSummary?.avgDeltaMs,
+        leftAccuracy: timingSummary?.leftAccuracy,
+        rightAccuracy: timingSummary?.rightAccuracy,
       };
 
       const { isNewRecord } = recordLearnSession(res);
@@ -425,6 +473,11 @@ export function LearnView() {
           const timeUntil = (item.startSec - tSong) / speedRef.current;
           if (timeUntil < -0.38) {
             resolvedSetRef.current.add(i);
+            timingSamplesRef.current.push({
+              deltaMs: 380,
+              hand: handFor(item.tokens[0]!, settings.mirrored),
+              hit: false,
+            });
             registerGrade('miss');
           } else if (timeUntil <= APPROACH_WINDOW_SEC && timeUntil >= -0.25) {
             const prog = Math.max(0, Math.min(1, 1 - timeUntil / APPROACH_WINDOW_SEC));
@@ -556,20 +609,29 @@ export function LearnView() {
 
         let bestIdx = -1;
         let bestAbsReal = Infinity;
+        let bestSignedReal = 0;
         for (let i = start; i <= end; i += 1) {
           if (resolvedSetRef.current.has(i)) continue;
           const item = items[i];
           if (!item || !item.tokens.includes(evt.token)) continue;
-          const deltaReal = Math.abs((item.startSec - effectiveSongSec) / speedRef.current);
+          const signedReal = (effectiveSongSec - item.startSec) / speedRef.current;
+          const deltaReal = Math.abs(signedReal);
           if (deltaReal <= CHORD_WINDOW_SEC && deltaReal < bestAbsReal) {
             bestAbsReal = deltaReal;
+            bestSignedReal = signedReal;
             bestIdx = i;
           }
         }
 
         if (bestIdx >= 0) {
           resolvedSetRef.current.add(bestIdx);
-          registerGrade(gradeTimingDelta(bestAbsReal));
+          const grade = gradeTimingDelta(bestAbsReal);
+          timingSamplesRef.current.push({
+            deltaMs: Math.round(bestSignedReal * 1000),
+            hand: handFor(evt.token, settings.mirrored),
+            hit: grade !== 'miss',
+          });
+          registerGrade(grade);
           for (let j = start; j <= end; j += 1) {
             if (!resolvedSetRef.current.has(j)) {
               currentIdxRef.current = j;
@@ -603,6 +665,7 @@ export function LearnView() {
         comboRef.current = 0;
         maxComboRef.current = 0;
         countsRef.current = { perfect: 0, great: 0, good: 0, miss: 0 };
+        timingSamplesRef.current = [];
       }
 
       if (stepToStart === 'practice') {
@@ -736,6 +799,21 @@ export function LearnView() {
         {/* Clean Top Bar: Back + Title + ONLY 3 Step Pills + Play + Mic + ⚙ Options */}
         <div className="bbs-panel flex flex-wrap items-center justify-between gap-2.5 rounded-2xl p-2.5">
           <div className="flex items-center gap-2">
+            <label className="flex items-center gap-1.5 text-zinc-300">
+              <span className="font-bold text-zinc-400">{t('v3.ambient.shortLabel')}:</span>
+              <select
+                value={snap.ambientMode}
+                onChange={(e) => void setAmbientMode(e.target.value as AmbientBackingId)}
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-100"
+              >
+                {(['off', 'rain-pad', 'cosmic', 'shaman', 'lofi'] as AmbientBackingId[]).map((m) => (
+                  <option key={m} value={m}>
+                    {t(`v3.ambient.modes.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={() => {
@@ -802,6 +880,21 @@ export function LearnView() {
 
           {/* Right controls: Play/Pause, Restart, Mic, Options */}
           <div className="flex items-center gap-1.5">
+            <label className="flex items-center gap-1.5 text-zinc-300">
+              <span className="font-bold text-zinc-400">{t('v3.ambient.shortLabel')}:</span>
+              <select
+                value={snap.ambientMode}
+                onChange={(e) => void setAmbientMode(e.target.value as AmbientBackingId)}
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-100"
+              >
+                {(['off', 'rain-pad', 'cosmic', 'shaman', 'lofi'] as AmbientBackingId[]).map((m) => (
+                  <option key={m} value={m}>
+                    {t(`v3.ambient.modes.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={() => {
@@ -903,6 +996,21 @@ export function LearnView() {
               <span>{t('learn.controls.metronome')}</span>
             </button>
 
+            <label className="flex items-center gap-1.5 text-zinc-300">
+              <span className="font-bold text-zinc-400">{t('v3.ambient.shortLabel')}:</span>
+              <select
+                value={snap.ambientMode}
+                onChange={(e) => void setAmbientMode(e.target.value as AmbientBackingId)}
+                className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-1 text-[11px] text-zinc-100"
+              >
+                {(['off', 'rain-pad', 'cosmic', 'shaman', 'lofi'] as AmbientBackingId[]).map((m) => (
+                  <option key={m} value={m}>
+                    {t(`v3.ambient.modes.${m}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+
             <button
               type="button"
               onClick={() => {
@@ -985,7 +1093,9 @@ export function LearnView() {
             approachRings={isChallenge && running ? approachRings : []}
             flashTokens={flashState.tokens}
             flashSeq={flashState.seq}
+            comboCount={combo}
             onStrike={(tok, vel) => strikeToken(tok, vel, 'pointer')}
+            onShellSlap={(vel) => playShellSlap(vel)}
           />
 
           {/* Step progress bar */}
@@ -1093,7 +1203,64 @@ export function LearnView() {
                   </div>
                 </div>
 
+                {/* Melodics-style Timing Drift & L/P Hand Accuracy */}
+                {typeof sessionResult.avgDeltaMs === 'number' && (
+                  <div className="mt-3 space-y-2 rounded-xl border border-zinc-800 bg-zinc-950/90 p-3 text-left text-[11px]">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-zinc-400">{t('v3.analytics.timing')}</span>
+                      <span className="font-mono font-bold text-zinc-200">
+                        {Math.abs(sessionResult.avgDeltaMs) <= 25
+                          ? t('v3.analytics.onBeat')
+                          : sessionResult.avgDeltaMs < 0
+                            ? t('v3.analytics.early', { ms: Math.abs(sessionResult.avgDeltaMs) })
+                            : t('v3.analytics.late', { ms: sessionResult.avgDeltaMs })}
+                      </span>
+                    </div>
+                    <div className="relative h-2 rounded-full bg-zinc-800">
+                      <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-emerald-400" />
+                      <div
+                        className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-cyan-400"
+                        style={{
+                          left: `${Math.max(8, Math.min(92, 50 + (sessionResult.avgDeltaMs / 250) * 42))}%`,
+                        }}
+                      />
+                    </div>
+                    {(sessionResult.leftAccuracy !== null || sessionResult.rightAccuracy !== null) && (
+                      <div className="flex items-center justify-between pt-0.5 font-mono text-[10px] text-zinc-400">
+                        <span>
+                          {t('v3.analytics.leftHand')}:{' '}
+                          <strong className="text-cyan-300">
+                            {sessionResult.leftAccuracy ?? '—'}%
+                          </strong>
+                        </span>
+                        <span>
+                          {t('v3.analytics.rightHand')}:{' '}
+                          <strong className="text-rose-300">
+                            {sessionResult.rightAccuracy ?? '—'}%
+                          </strong>
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadScoreCardPng({
+                        result: sessionResult,
+                        playerName: activeProfile.name,
+                        rankLabel: t(rank.nameKey),
+                        accentHex: theme.hex,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>{t('v3.share.scoreCardBtn')}</span>
+                  </button>
+
                   {isPractice ? (
                     <button
                       type="button"

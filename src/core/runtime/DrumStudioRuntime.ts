@@ -1,5 +1,11 @@
 import { SHAMANN_15_TONGUES, type NoteToken } from '../../lib/drumConfig';
+import {
+  AmbientBackingEngine,
+  type AmbientBackingId,
+  type AmbientKeyMode,
+} from '../audio/AmbientBackingEngine';
 import { CustomSampleBank } from '../audio/CustomSampleBank';
+import { GrooveLooper, type LooperSnapshot } from '../audio/GrooveLooper';
 import { TongueDrumEngine } from '../audio/TongueDrumEngine';
 import {
   DEFAULT_APP_SETTINGS,
@@ -30,6 +36,10 @@ export interface RuntimeSnapshot {
   micLevel: number;
   micHeard: MicPitchDetection | null;
   customSampleTokens: NoteToken[];
+  ambientMode: AmbientBackingId;
+  ambientKey: AmbientKeyMode;
+  ambientVolume: number;
+  looper: LooperSnapshot;
   settings: AppSettings;
 }
 
@@ -41,6 +51,8 @@ const SETTINGS_KEY = 'v2';
 
 export class DrumStudioRuntime {
   readonly audio = new TongueDrumEngine();
+  readonly ambient = new AmbientBackingEngine();
+  readonly looper: GrooveLooper;
   readonly customSamples = new CustomSampleBank();
   readonly storage = storageAdapter;
 
@@ -59,6 +71,14 @@ export class DrumStudioRuntime {
     const saved = this.storage.get<Partial<AppSettings>>(SETTINGS_NS, SETTINGS_KEY);
     this.settings = normalizeAppSettings(saved);
     this.audio.setSampleOverlay(this.customSamples);
+    this.looper = new GrooveLooper((kind, vel) => {
+      if (kind === 'slap') {
+        this.audio.playShellSlap(vel);
+      } else {
+        this.audio.playToken(kind, vel);
+      }
+    });
+    this.looper.subscribe(() => this.emitSnapshot());
     this.applySettingsToAudio();
     void this.customSamples.hydrate(null).then(() => this.emitSnapshot());
 
@@ -94,12 +114,17 @@ export class DrumStudioRuntime {
   }
 
   getSnapshot(): RuntimeSnapshot {
+    const amb = this.ambient.state;
     return {
       audioUnlocked: this.audioUnlocked,
       micStatus: this.micStatus,
       micLevel: this.micLevel,
       micHeard: this.micHeard,
       customSampleTokens: this.customSamples.listLoadedTokens(),
+      ambientMode: amb.id,
+      ambientKey: amb.keyMode,
+      ambientVolume: amb.volume,
+      looper: this.looper.getSnapshot(),
       settings: { ...this.settings },
     };
   }
@@ -125,6 +150,9 @@ export class DrumStudioRuntime {
   async unlockAudio(): Promise<boolean> {
     const ok = await this.audio.unlock();
     if (ok && this.audio.audioContext) {
+      if (this.audio.masterInputNode) {
+        this.ambient.attach(this.audio.audioContext, this.audio.masterInputNode);
+      }
       await this.customSamples.hydrate(this.audio.audioContext);
     }
     if (ok !== this.audioUnlocked) {
@@ -132,6 +160,49 @@ export class DrumStudioRuntime {
       this.emitSnapshot();
     }
     return ok;
+  }
+
+  async setAmbientMode(mode: AmbientBackingId): Promise<void> {
+    if (mode !== 'off') {
+      await this.unlockAudio();
+    }
+    this.ambient.setMode(mode);
+    this.emitSnapshot();
+  }
+
+  setAmbientKey(key: AmbientKeyMode): void {
+    this.ambient.setKeyMode(key);
+    this.emitSnapshot();
+  }
+
+  setAmbientBpm(bpm: number): void {
+    this.ambient.setBpm(bpm);
+  }
+
+  setAmbientVolume(vol: number): void {
+    this.ambient.setVolume(vol);
+    this.emitSnapshot();
+  }
+
+  playShellSlap(velocity = 0.85): void {
+    this.audio.playShellSlap(velocity);
+    this.looper.captureHit('slap', velocity);
+    this.triggerHaptic(8);
+  }
+
+  exportLooperWav(): Blob | null {
+    return this.looper.exportWavBlob(this.settings.concertPitchHz);
+  }
+
+  private triggerHaptic(ms: number): void {
+    if (!this.settings.hapticsEnabled) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try {
+        navigator.vibrate(ms);
+      } catch {
+        // ignore unsupported browsers
+      }
+    }
   }
 
   async importCustomSample(token: NoteToken, bytes: ArrayBuffer): Promise<boolean> {
@@ -160,9 +231,14 @@ export class DrumStudioRuntime {
       this.audio.playToken(token, velocity);
       if (!this.audioUnlocked && this.audio.isUnlocked) {
         this.audioUnlocked = true;
+        if (this.audio.audioContext && this.audio.masterInputNode) {
+          this.ambient.attach(this.audio.audioContext, this.audio.masterInputNode);
+        }
         this.emitSnapshot();
       }
     }
+    if (source === 'pointer') this.triggerHaptic(12);
+    if (source !== 'demo') this.looper.captureHit(token, velocity);
     this.emitHit({
       token,
       velocity,
@@ -186,6 +262,9 @@ export class DrumStudioRuntime {
 
   panic(): void {
     this.audio.panic();
+    this.ambient.stop();
+    this.looper.stop();
+    this.emitSnapshot();
   }
 
   readSpectrum(out: Uint8Array<ArrayBuffer>): boolean {
