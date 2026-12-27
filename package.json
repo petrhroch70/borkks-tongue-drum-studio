@@ -1,24 +1,39 @@
 {
-  "name": "tonguedrum-berthroch",
+  "name": "borkks-tongue-drum-studio",
   "type": "module",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "build": "node scripts/validate-songs.mjs && astro build",
-    "preview": "astro preview",
+    "dev": "vite",
+    "build": "node scripts/validate-songs.mjs && vite build",
+    "preview": "vite preview",
     "validate": "node scripts/validate-songs.mjs",
     "typecheck": "tsc --noEmit",
     "check:youtube": "node scripts/check-youtube.mjs",
-    "test": "node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs && node scripts/test-timeline.mjs && node scripts/test-account.mjs && python3 scripts/test_converter.py",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "test:legacy": "node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs && node scripts/test-timeline.mjs && node scripts/test-account.mjs && python3 scripts/test_converter.py",
+    "test": "vitest run && node scripts/test-recorder-core.mjs && node scripts/test-notation.mjs && node scripts/test-timeline.mjs && node scripts/test-account.mjs && python3 scripts/test_converter.py",
     "test:ucty": "node scripts/test-account-e2e.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
-    "@fontsource-variable/manrope": "^5.3.2",
-    "astro": "^5.1.0"
+    "i18next": "^25.0.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-i18next": "^15.5.0",
+    "zustand": "^5.0.5"
   },
   "devDependencies": {
-    "typescript": "^5.7.0"
+    "@tailwindcss/vite": "^4.1.8",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.5.1",
+    "esbuild": "^0.25.12",
+    "tailwindcss": "^4.1.8",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
   }
 }

@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +18,7 @@ const out = await build({
   logLevel: 'silent'
 });
 const N = await import(`data:text/javascript;base64,${Buffer.from(out.outputFiles[0].text).toString('base64')}`);
-const schema = await import(path.join(ROOT, 'src', 'lib', 'songSchema.mjs'));
+const schema = await import(pathToFileURL(path.join(ROOT, 'src', 'lib', 'songSchema.mjs')).href);
 
 let n = 0;
 const t = (name, fn) => {

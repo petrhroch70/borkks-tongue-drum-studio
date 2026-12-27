@@ -1,17 +1,17 @@
-const CACHE_NAME = 'tonguedrum-v5';
+const CACHE_NAME = 'btds-v6';
 const CORE_ASSETS = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
-  // Při první návštěvě se CSS/JS načtou dřív, než SW převezme řízení – proto je
-  // vyčteme z úvodní stránky a uložíme hned (jinak by offline chyběl vzhled i skripty).
   event.waitUntil(
     caches
       .open(CACHE_NAME)
       .then(async (cache) => {
         await cache.addAll(CORE_ASSETS);
-        const html = await (await cache.match('/')).text();
-        const assets = [...new Set(html.match(/\/_assets\/[^"'\s)<>]+/g) || [])];
-        await cache.addAll(assets);
+        const res = await cache.match('/');
+        if (!res) return;
+        const html = await res.text();
+        const assets = [...new Set(html.match(/\/assets\/[^"'\s)<>]+/g) || [])];
+        if (assets.length > 0) await cache.addAll(assets);
       })
       .catch(() => {})
   );
@@ -31,8 +31,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return; // YouTube a další se nikdy nekešují
-  if (url.pathname.startsWith('/api/')) return; // účty a postup vždy ze sítě, nikdy z keše
+  if (url.origin !== location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // Účty a synchronizace nikdy z cache!
 
   const store = (res) => {
     if (res && res.status === 200) {
@@ -42,7 +42,6 @@ self.addEventListener('fetch', (event) => {
     return res;
   };
 
-  // HTML: nejdřív síť (čerstvá verze), při offline keš, jinak úvodní stránka.
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -52,7 +51,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Ostatní (hashované assety _assets/*, ikona, manifest): keš první, na pozadí obnova.
   event.respondWith(
     caches.match(req).then((cached) => {
       const net = fetch(req).then(store).catch(() => cached);

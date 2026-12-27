@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,7 +27,7 @@ const q = await load('quantize.ts');
 const { UndoStack } = await load('undoStack.ts');
 const { slugify, uniqueSlug } = await load('slug.ts');
 const d = await load('songDraft.ts');
-const schema = await import(path.join(ROOT, 'src', 'lib', 'songSchema.mjs'));
+const schema = await import(pathToFileURL(path.join(ROOT, 'src', 'lib', 'songSchema.mjs')).href);
 
 let n = 0;
 const t = (name, fn) => {

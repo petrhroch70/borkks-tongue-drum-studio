@@ -1,0 +1,412 @@
+{
+  "nav": {
+    "play": "PLAY",
+    "learn": "LEARN",
+    "guide": "GUIDE",
+    "create": "MY SONGS",
+    "profile": "PROFILE"
+  },
+  "header": {
+    "limiterActive": "Limiter −1 dB",
+    "drumModel": "Shamann 14″ • 15 Notes C Major",
+    "enableAudio": "Enable Audio",
+    "audioReady": "Audio Ready",
+    "micOn": "Mic ON",
+    "micOff": "Mic",
+    "installPwa": "Install PWA"
+  },
+  "tooltips": {
+    "micButton": "Enables microphone pitch detection so you can play your real physical tongue drum with mallets (140–720 Hz).",
+    "helpButton": "Opens contextual help and PC keyboard shortcuts for the current screen.",
+    "settingsButton": "Opens unified Settings (audio, reverb, microphone, theme, backup). Shortcut: Ctrl + ,",
+    "mirror": "Mirrors left and right tongues to match the stickers on your physical drum.",
+    "reverb": "Optional spatial reverb. When OFF, audio runs through pure True-Bypass with zero coloration.",
+    "abLoop": "Repeats only a chosen section — click note A and note B on the note strip.",
+    "arcadeMode": "Rhythm arcade with 3-2-1-GO countdown, timing accuracy, combos, and up to 3 gold stars.",
+    "practiceMode": "Stress-free Wait Mode: pauses until you hit the right tongue (on screen, keyboard, or real drum via mic).",
+    "demoMode": "Plays the full song as an acoustic preview while lighting up each tongue.",
+    "conductorMode": "Pure visual conductor with no synth — ideal next to your physical drum."
+  },
+  "drum": {
+    "ariaLabel": "Interactive Shamann 14-inch tongue drum map, 15 notes in C major (E3–E5)",
+    "handLeft": "Left side = L mallet",
+    "handCenter": "Center = 3. (E3)",
+    "handRight": "Right side = R mallet",
+    "leftShort": "L hand",
+    "rightShort": "R hand",
+    "centerShort": "Center",
+    "mirrorBtn": "Mirror",
+    "labels": {
+      "numbers": "Numbers (3.–3°)",
+      "notes": "Notes (E3–E5)",
+      "both": "Both",
+      "keys": "PC Keys"
+    },
+    "timbres": {
+      "mallet": "Mallets",
+      "finger": "Fingers",
+      "ethereal": "Handpan"
+    },
+    "reverb": {
+      "label": "Space (Reverb)",
+      "bypass": "True-Bypass",
+      "room": "Room",
+      "hall": "Hall",
+      "cathedral": "Cathedral"
+    },
+    "ornaments": {
+      "cyber": "Cyber Neon",
+      "voxel": "Voxel Grid",
+      "rock": "Rock Star",
+      "astral": "Astral Gold"
+    }
+  },
+  "play": {
+    "title": "Interactive Practice Stage",
+    "subtitle": "Play with mouse, multi-touch on phone/tablet, 15 PC keys, or turn on the microphone to play your real Shamann 14″ with mallets.",
+    "lastTone": "Last played note",
+    "noneYet": "Tap a tongue",
+    "metronome": "Metronome",
+    "bpm": "BPM",
+    "micLive": "Physical Drum Listener",
+    "micListening": "Listening to your real drum… Strike any tongue with a mallet.",
+    "micOffHint": "Enable the microphone for live hit detection and tuning check on your physical drum.",
+    "micDetected": "Detected",
+    "micInTune": "In tune",
+    "keyboardLegendTitle": "PC Keyboard (L/R alternating)",
+    "keyboardLegendDesc": "Left side: Z A S D F W E • Center 3.: Space • Right side: M L K J H O I",
+    "quickArpeggio": "Test C Major Arpeggio",
+    "openLearn": "Browse Songs"
+  },
+  "learn": {
+    "catalogTitle": "Song Catalog",
+    "searchPlaceholder": "Search song or artist…",
+    "allCategories": "All",
+    "categories": {
+      "hry": "Games",
+      "filmy": "Movies",
+      "rock": "Rock",
+      "klasika": "Classical",
+      "user": "Mine"
+    },
+    "difficultyAll": "All levels",
+    "difficulty1": "★ Easy",
+    "difficulty2": "★★ Medium",
+    "difficulty3": "★★★ Challenge",
+    "modes": {
+      "arcade": "Arcade",
+      "practice": "Practice",
+      "demo": "Demo",
+      "conductor": "Conductor"
+    },
+    "controls": {
+      "start": "Start",
+      "pause": "Pause",
+      "restart": "Restart",
+      "speed": "Speed",
+      "loopAll": "Loop",
+      "abLoop": "A–B Loop",
+      "abClear": "Clear A–B",
+      "abHint": "Click note A and note B on the note strip.",
+      "metronome": "Metronome",
+      "micAssist": "Play Real Drum (Mic)",
+      "nextStep": "Next note →",
+      "mastered": "Mastered"
+    },
+    "hud": {
+      "nowHit": "Hit now",
+      "nextHit": "Up next",
+      "score": "Score",
+      "combo": "Combo",
+      "accuracy": "Accuracy",
+      "progress": "Step",
+      "getReady": "Mallets ready!",
+      "go": "GO!",
+      "waitHint": "Waiting for the right tongue…",
+      "unverifiedBadge": "Unverified against original"
+    },
+    "grades": {
+      "perfect": "PERFECT!",
+      "great": "GREAT!",
+      "good": "GOOD",
+      "miss": "MISS"
+    },
+    "result": {
+      "title": "Song Complete!",
+      "newRecord": "NEW RECORD!",
+      "xpEarned": "+{{xp}} XP",
+      "playAgain": "Play Again",
+      "nextSong": "Next Song →",
+      "perfect": "Perfect",
+      "great": "Great",
+      "good": "Good",
+      "miss": "Miss",
+      "maxCombo": "Max Combo"
+    },
+    "tipTitle": "Playing Tip",
+    "noteStripTitle": "Note strip (click to jump or set A–B loop)",
+    "videoTitle": "Video Guide & Chapters",
+    "openYoutube": "Open on YouTube ↗",
+    "noSongsMatch": "No songs match your filters."
+  },
+  "guide": {
+    "title": "Guide & Warmups for Shamann 14″",
+    "subtitle": "Everything for your first 5 minutes with the physical drum or on screen, plus quick XP missions.",
+    "warmupsTitle": "1-Click 3-Minute Warmups",
+    "launchWarmup": "Launch Warmup →",
+    "missionsTitle": "Academy Missions (XP Challenges)",
+    "missionDone": "Completed",
+    "missionClaim": "Open",
+    "lessons": {
+      "l1Title": "1. How to place the drum for full resonance",
+      "l1Body": "A steel tongue drum acts as an acoustic chamber — sound leaves through the bottom port. Rest it on your lap or rubber feet on a table, never on a soft blanket. Hold the mallet loosely, strike the upper third of the tongue, and let it bounce right back.",
+      "l2Title": "2. Reading numbers, dots, and hands (3. to 3°)",
+      "l2Body": "Numbers follow the C major scale (1 = C). A bottom dot (3. to 7.) marks low bass notes, plain numbers (1–7) are the middle octave, and a top ring (1°–3°) marks high notes. Left mallet plays the left half, right plays the right, and center 3. feels natural with the left.",
+      "l3Title": "3. Mallets vs. quiet finger playing",
+      "l3Body": "Rubber mallets produce a bright, long metallic sustain. In the evening, tap cleanly with your index or middle fingertip and lift immediately so the tongue rings freely.",
+      "l4Title": "4. Real-time microphone tracking",
+      "l4Body": "Prop your phone or tablet beside your Shamann 14″ and enable the microphone in Practice or Arcade mode. The app detects E3–E5 pitches and guides you hands-free."
+    },
+    "missions": {
+      "scale": {
+        "title": "Alternating L & R Mallets",
+        "desc": "Finish Warmup 1 climbing up and down the C major scale."
+      },
+      "bass": {
+        "title": "Center Bass 3. vs. Right Hand",
+        "desc": "Finish Warmup 2 anchoring on the center E3 tongue."
+      },
+      "chord": {
+        "title": "Cinematic Arpeggio",
+        "desc": "Finish Warmup 3 letting the A minor chord ring like a harp."
+      },
+      "first3star": {
+        "title": "First 3 Gold Stars",
+        "desc": "Score 90% or higher on any song in Learn mode."
+      },
+      "micCheck": {
+        "title": "Real Drum Connection",
+        "desc": "Enable the microphone and trigger a note on your physical drum."
+      },
+      "createSong": {
+        "title": "Song Creator",
+        "desc": "Create or import your first custom song in My Songs."
+      }
+    },
+    "youtubeTitle": "Curated Video Tutorials",
+    "yt1": "How to hold mallets and make tongues ring",
+    "yt2": "Finger playing & damping techniques",
+    "yt3": "More songs for 15-note C major drums"
+  },
+  "create": {
+    "title": "My Songs & AI Import",
+    "subtitle": "Tap a melody on the drum, record via microphone, paste numeric/letter notation, or import an AI-generated song JSON.",
+    "savedTitle": "Saved Custom Songs",
+    "savedEmpty": "No custom songs yet. Create one below or paste a song JSON.",
+    "newSong": "+ New Song",
+    "playInLearn": "Play in Learn",
+    "edit": "Edit",
+    "delete": "Delete",
+    "micRecord": "Record from Mic",
+    "micStop": "Stop Recording",
+    "previewPlay": "Preview",
+    "previewStop": "Stop",
+    "undo": "Undo",
+    "redo": "Redo",
+    "clearNotes": "Clear Notes",
+    "durationLabel": "Next / selected note length (beats)",
+    "deleteSelectedNote": "Delete selected note",
+    "metaTitle": "Song title",
+    "metaArtist": "Artist / source",
+    "metaCategory": "Category",
+    "metaDifficulty": "Difficulty",
+    "metaKey": "Key",
+    "metaBpm": "Tempo (BPM)",
+    "metaTip": "Playing tip",
+    "saveBtn": "Save Song",
+    "downloadJson": "Download JSON",
+    "savedNotice": "Song saved to My Songs.",
+    "validationError": "Enter a title and at least 1 note.",
+    "tabs": {
+      "editor": "Editor & Recorder",
+      "textImport": "Paste Text Notation",
+      "aiImport": "AI Generator (JSON)"
+    },
+    "textImportDesc": "Paste numbered notation (e.g. 1 2 3 5 - 3 1°) or letters (C4 D4 E4 G4). Automatically transposed to the 15 C major tongues.",
+    "textImportPlaceholder": "1 3 5 1° 7 5 3 1",
+    "textImportApply": "Insert into Editor",
+    "textImportDetected": "Parsed {{count}} notes ({{exact}} exact, {{shift}})",
+    "aiPromptTitle": "Easy Song Creation with AI",
+    "aiPromptDesc": "1) Copy the system prompt, 2) paste into Gemini/Claude with your song request, 3) paste the JSON below — validated live against the Shamann 14″ schema.",
+    "copyAiPrompt": "Copy AI Prompt",
+    "aiPromptCopied": "AI prompt copied to clipboard!",
+    "aiJsonPlaceholder": "{ \"slug\": \"my-song\", \"title\": \"...\", ... }",
+    "aiValidateAndSave": "Validate & Save Song",
+    "aiValidOk": "JSON is 100% valid ({{count}} notes) and ready to save.",
+    "aiInvalid": "JSON validation error:"
+  },
+  "profile": {
+    "title": "Player Profile & Progress",
+    "subtitle": "Track your XP, ranks, daily tasks, and gold stars. Everything stays safely on your device with no email or real name required.",
+    "activeProfile": "Active Profile",
+    "switchProfile": "Switch or Create Profile",
+    "newProfilePlaceholder": "Nickname (e.g. Guest)",
+    "createProfileBtn": "Create Profile",
+    "accentColor": "Neon Accent",
+    "drumOrnament": "Drum Ornament",
+    "rank": "Rank",
+    "xpProgress": "{{current}} / {{next}} XP to next rank",
+    "maxRank": "Top rank reached!",
+    "streakDays": "Day Streak",
+    "totalStars": "Gold Stars",
+    "songsMastered": "Songs Mastered",
+    "totalHits": "Total Hits",
+    "dailySparkTitle": "Daily Spark (5-Minute Quests)",
+    "cloudTitle": "Cloud Sync (Cloudflare D1)",
+    "cloudChecking": "Checking account server availability…",
+    "cloudDisabled": "Server accounts are currently off — all progress is safely saved locally on this device (export a JSON backup anytime in Settings).",
+    "cloudReady": "Account server is ready (nickname-only login, no email)."
+  },
+  "ranks": {
+    "rhythmSeeker": "Rhythm Seeker",
+    "steelStriker": "Steel Striker",
+    "echoWeaver": "Echo Weaver",
+    "grooveMonk": "Groove Monk",
+    "resonanceMaster": "Resonance Master",
+    "drumLegend": "Drum Legend"
+  },
+  "gamification": {
+    "dailyTasks": {
+      "play": "Strike 25 notes in free play (PLAY)",
+      "practice": "Practice 1 song in Practice or Conductor mode",
+      "arcade": "Finish 1 song in Arcade mode"
+    }
+  },
+  "settings": {
+    "title": "Studio Settings",
+    "subtitle": "Audio, spatial reverb, microphone pitch detection, appearance, and backups",
+    "shortBtn": "Settings",
+    "tabs": {
+      "audio": "Audio & Drum",
+      "mic": "Microphone",
+      "ui": "Theme & Language",
+      "data": "Data & Backup"
+    },
+    "audio": {
+      "volume": "Master Volume",
+      "timbre": "Acoustic Strike Profile",
+      "reverbTitle": "Spatial Reverb (True-Bypass Space Reverb)",
+      "reverbEnable": "Enable Spatial Reverb",
+      "reverbMix": "Reverb Mix",
+      "concertPitch": "Reference Tuning",
+      "drumLayoutTitle": "Shamann 14″ Layout",
+      "mirror": "Mirror L / R sides",
+      "labelMode": "Tongue Labels",
+      "testSound": "Play Test Arpeggio",
+      "customSamplesTitle": "Custom Recordings of Your Shamann 14″",
+      "customSamplesDesc": "Optionally load .wav/.ogg/.mp3 recordings for individual tongues — stored offline and played instead of the modal model.",
+      "customSamplesUpload": "Load audio for tongue",
+      "customSamplesClear": "Clear custom samples",
+      "customSamplesSaved": "Real sample saved for tongue {{token}}.",
+      "customSamplesFailed": "Could not decode the selected audio file.",
+      "customSamplesCleared": "Custom samples cleared (Shamann 14″ modal model active).",
+      "panicTitle": "Emergency Silence (PANIC)",
+      "panicDesc": "Immediately silences all ringing tones.",
+      "panicBtn": "Silence All",
+      "panicDone": "Audio silenced."
+    },
+    "mic": {
+      "deviceLabel": "Microphone Input",
+      "systemDefault": "System Default Microphone",
+      "refresh": "Refresh List",
+      "status": "Microphone Status",
+      "toggleOn": "Enable Mic",
+      "toggleOff": "Disable Mic",
+      "level": "Live Input Level",
+      "noiseGate": "Noise Gate (Sensitivity)",
+      "noiseGateHint": "Lower = picks up soft finger taps; higher = rejects room noise.",
+      "tolerance": "Pitch Tolerance (± cents)",
+      "latency": "Arcade Latency Compensation",
+      "statusValues": {
+        "idle": "Off",
+        "starting": "Connecting…",
+        "active": "Active (listening 140–720 Hz)",
+        "denied": "Microphone permission denied",
+        "unsupported": "Browser does not support microphone",
+        "error": "Audio initialization error"
+      }
+    },
+    "ui": {
+      "language": "Interface Language",
+      "showTooltips": "Show hover tooltips",
+      "showKeyHints": "Show PC keyboard hints",
+      "accent": "Accent Color",
+      "ornament": "Drum Ornament"
+    },
+    "data": {
+      "backupTitle": "Backup & Restore",
+      "backupDesc": "Export your profile, stars, XP, and custom songs to a single JSON file.",
+      "exportBtn": "Export JSON Backup",
+      "importBtn": "Import JSON Backup",
+      "exported": "Backup downloaded.",
+      "imported": "Backup restored successfully!",
+      "importInvalid": "File is not a valid BORKK'S TONGUE DRUM STUDIO backup.",
+      "resetTitle": "Restore Defaults",
+      "resetBtn": "Reset Settings",
+      "resetDone": "Settings reset to defaults."
+    }
+  },
+  "help": {
+    "title": "BORKK'S TONGUE DRUM STUDIO Help",
+    "subtitle": "Quick guide for the current module and screen/acoustic controls",
+    "shortBtn": "Help",
+    "currentSection": "Current section",
+    "allModules": "All 5 Studio Modules",
+    "shortcutsTitle": "Playing all 15 tongues on PC keyboard",
+    "shortcutsText": "Left hand: Z (4.), A (6.), S (1), D (3), F (5), W (7), E (2°). Thumb / Center: Space (3.). Right hand: M (5.), L (7.), K (2), J (4), H (6), O (1°), I (3°). Open Settings with Ctrl + ,.",
+    "micGuideTitle": "Playing your real drum with a microphone",
+    "micGuideText": "Set your phone or laptop next to your Shamann 14″ and click Mic in the header. The app tracks pure E3–E5 tones in Play, Practice (Wait Mode), and Arcade.",
+    "sections": {
+      "play": {
+        "short": "Free play on the 15-note drum, acoustic profiles, and live tuner.",
+        "summary": "Practice stage with realistic steel tongue drum acoustics. Play by touch, mouse, keyboard, or test your real drum via microphone.",
+        "step1": "Tap any tongue or press A S D F / H J K L and Space.",
+        "step2": "Switch strike profiles (Mallets / Fingers / Handpan) and optional True-Bypass Space Reverb.",
+        "step3": "Turn on the microphone to see live detection of every tongue you hit with mallets."
+      },
+      "learn": {
+        "short": "20 songs, rhythm Arcade, Practice with A–B loop, and Demo.",
+        "summary": "Pick a song from the catalog and learn in a fun way — chase combos and 3 gold stars in Arcade, or take it easy step-by-step in Practice.",
+        "step1": "In Arcade, watch the shrinking neon ring on each target tongue and strike on the beat.",
+        "step2": "In Practice, the song waits for your hit — slow down to 60% and set an A–B loop on tricky bars.",
+        "step3": "Use Demo to hear the full melody or Conductor for a silent visual guide beside your real drum."
+      },
+      "guide": {
+        "short": "First 5 minutes with Shamann 14″, 3 warmups, and XP missions.",
+        "summary": "Concise guide to drum placement, mallet bounce technique, and reading octave dots 3.–3°.",
+        "step1": "Launch any 3-minute warmup in one click straight into Learn mode.",
+        "step2": "Complete short academy missions to earn bonus XP.",
+        "step3": "Watch curated YouTube technique tutorials."
+      },
+      "create": {
+        "short": "Mic/screen recorder, text notation import, and AI generator.",
+        "summary": "Compose your own melodies or add new songs from text notation or the AI JSON prompt.",
+        "step1": "Tap notes directly on the drum or record them with mallets through the microphone.",
+        "step2": "In Paste Text Notation, drop numbered or letter notes — they auto-transpose to C major.",
+        "step3": "In AI Generator, copy the ready prompt and paste the resulting JSON for instant validation."
+      },
+      "profile": {
+        "short": "Profiles, neon accents, XP, ranks, Streak, and Daily Spark.",
+        "summary": "Track your progress, switch profiles (default Borkk), and customize the studio look.",
+        "step1": "Choose your neon accent color and drum ornament.",
+        "step2": "Complete 3 daily quests (Daily Spark) to build your daily Streak.",
+        "step3": "All data stays safely local with no email or real name."
+      }
+    }
+  },
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "notesCount": "{{count}} notes"
+  }
+}

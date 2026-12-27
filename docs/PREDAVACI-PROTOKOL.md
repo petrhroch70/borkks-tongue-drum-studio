@@ -1,55 +1,31 @@
-# Předávací protokol: Tongue Drum Studio
+# Předávací protokol: BORKK'S TONGUE DRUM STUDIO (v2)
 
-- **Repozitář:** `petrhroch70/tonguedrum-berthroch`
-- **Datum předání:** 22. 12. 2026
-- **Předává / přebírá:** Claude / tým agentů Google Gemini
+- **Repozitář:** `petrhroch70/borkks-tongue-drum-studio` (původní základ: `petrhroch70/tonguedrum-berthroch`)
+- **Větev redesignu:** `borkks-tongue-drum-studio` (ostrá větev: `main`)
+- **Datum aktualizace:** 27. 12. 2026
 - **Riziko:** nízké
 
 ## 1. Účel a stav
 
-Tongue Drum Studio na https://tonguedrum.berthroch.cz: výuka na ocelový buben Shamann 14″, 15 tónů C dur, E3–E5. Používá ji Petrův syn, je to dárek. **V provozu, rozpracované.** Commit `cab4efc` (18. 12. 2026). Kostra vznikla v Gemini, potom ji přepracoval Claude.
+**BORKK'S TONGUE DRUM STUDIO** (`https://tonguedrum.berthroch.cz`): nová generace výukového a herního studia pro ocelový tongue drum **Shamann 14″ 15 Notes C-Major Silver** (15 tónů C dur, E3–E5, 440 Hz; volitelně 432 Hz). Vizuálně i architektonicky sjednoceno se sesterským projektem **BORKK'S BANGER STUDIO**.
 
-## 2. Ověřeno při předání (22. 12. 2026, místní kopie, stav po opravách)
+## 2. Architektura (v2)
 
-| Kontrola | Výsledek |
-|---|---|
-| `npm run validate`, `npm run build`, `npm run typecheck` | v pořádku, 20 skladeb, 21 stránek |
-| `npm test` | prošlo (potřebuje Python balíček `mido`) |
-| `npm run test:ucty` | 9 testů serveru účtů prošlo |
-| Prohlížeč, dvě zařízení proti místní databázi | registrace, chybné heslo, přihlášení, sloučení postupu, odebrání skladby, odhlášení v pořádku |
+- **Frontend:** Vite 6 + React 19 + TypeScript (strict) + Tailwind CSS v4 + Zustand + i18next (**100 % CZ / EN** s automatickým testem parity `localesParity.test.ts`) + Lucide ikony. Výstup do `dist/` pro Cloudflare Pages, SPA routování `/skladba/:slug` přes `public/_redirects`.
+- **Čisté jádro `src/core/` (bez Reactu):**
+  - `src/core/audio/TongueDrumEngine.ts` + `CustomSampleBank.ts`: 8-složkový fyzikální modální model ocelového jazyka Shamann 14″ (Euler-Bernoulli 2,756×, oktávový swell, Helmholtzova dutina kotle, ráz paličky, sympatická rezonance ostatních jazýčků, body EQ, 3 profily *Paličky / Prsty / Handpan*), volitelný import vlastních reálných 15tónových nahrávek (`.wav`/`.ogg`/`.mp3`) v IndexedDB, **True-Bypass Space Reverb** (časné odrazy + pokoj/sál/chrám) a **povinný tvrdý limiter `−1 dB`**.
+  - `src/core/pitch/MicPitchEngine.ts`: NSDF (McLeod) mikrofonní pitch-detekce v rozsahu `140–720 Hz` s výběrem vstupního mikrofonu, šumovou bránou, tolerancí v centech, oktávovou ochranou a kompenzací latence pro hru paličkami na reálný buben.
+  - `src/core/learn/LearnEngine.ts`: 4 režimy výuky (**Arkáda** s odpočtem `3-2-1-GO`, approach prstenci na jazýčcích, komby a 0–3 zlatými hvězdami; **Trénink** s Wait Mode, zpomalením 40–120 % a A–B smyčkou; **Ukázka**; **Dirigent**) nad `src/lib/timeline.mjs` (`tempoMap`).
+  - `src/core/gamification/gamificationEngine.ts`: XP, 6 hodností, Streak, Daily Spark (3 denní úkoly), 6 akademických misí.
+  - `src/core/runtime/DrumStudioRuntime.ts` a `src/core/storage/StorageAdapter.ts`: centrální fasáda a lokální úložiště s automatickou migrací dat z v1 (`td_mastered`, `td_user_songs`).
+- **Zachovaný obsah a backend:**
+  - 20 skladeb v `src/data/songs/01-*.json` až `20-*.json` beze změny not (validátor `scripts/validate-songs.mjs`, převodník `tools/song_converter.py`, sdílené moduly v `src/lib/`).
+  - Volitelné Cloudflare Pages Functions (`functions/api/*`), D1 `tonguedrum` (`wrangler.toml`, `migrations/0001_ucty.sql`), 9 e2e testů (`npm run test:ucty`). Offline SW (`public/sw.js`) nikdy necachuje `/api/*`.
+- **Soukromí:** Aplikaci používá dítě — žádný e-mail ani skutečné jméno; výchozí profil **Borkk** a veškerý postup zůstávají bezpečně v zařízení.
 
-## 3. Architektura
+## 3. Otevřené body
 
-- Astro 5, Node 22, TypeScript. Cloudflare Pages: `npm run build`, výstup `dist`. Vazby nastavuje `wrangler.toml`.
-- Účty: `functions/api/*`, D1 `tonguedrum`, `migrations/0001_ucty.sql`, klient `src/scripts/account.ts`. Popis v `README.md`, část Účty hráčů.
-- `src/data/songs/NN-slug.json`: 20 skladeb. Schéma `src/lib/songSchema.mjs`.
-- Zvuk `src/lib/audio.ts` (vlastní syntezátor), rozpoznání tónu z mikrofonu `pitch.ts`, přehrávač `player.ts` a `timeline.mjs`, import zápisu `notationImport.ts`, editor `src/scripts/recorder.ts`.
-- `tools/song_converter.py`: MIDI → JSON. `AI_SONG_PROMPT.md`: šablona pro návrh skladeb.
-- Postup hráče a vlastní skladby jsou v `localStorage`, s účtem i na serveru. Slučuje je `src/lib/progressMerge.mjs`.
-
-## 4. Pravidla obsahu
-
-1. Všech 20 skladeb má stav `needs_review`: Noty nejsou ověřené proti originálu.
-2. **Noty nepiš z paměti.** Podkladem je dodané MIDI nebo MusicXML. Bez něj stav `source_needed`.
-3. Každá odchylka (půltón, rozsah, zjednodušení) se zapisuje do `deviations` a schvaluje ji Petr poslechem.
-4. Aplikace neshromažďuje e-mail ani skutečné jméno.
-
-## 5. Opraveno při předání
-
-1. Kontrola na GitHubu padala, protože chyběl Python balíček `mido`.
-2. `.wrangler/` odebráno z gitu. Přitom se z něj podařilo obnovit ztracený server účtů; klient, schéma a testy jsou dopsané znovu.
-3. Pomalé hašování hesla přesunuto do prohlížeče kvůli limitu 10 ms CPU na bezplatném plánu.
-4. Offline režim nikdy neukládá odpovědi `/api/`.
-5. Kontrola typů prochází (chyběl `src/env.d.ts`).
-
-## 6. Otevřené body
-
-- **Zapnutí účtů na ostrém webu:** založit tabulky a vytvořit pozvánku (postup v `README.md`). Do té doby se tlačítko Přihlásit neukazuje. Jen se souhlasem Petra.
-- **Věrné skladby:** Petr má čtyři specifikace (SONG_SPEC, přehrávání MIDI, PROTOKOL_PREDANI_CLAUDE, katalogová specifikace). V repozitáři nejsou, vyžádej si je. Pilot: Sweden, potom další po schválení poslechem.
-- Zkouška mikrofonu na skutečném bubnu.
-- Web je veřejný a uvádí známé skladby: Zeptej se Petra na právní stránku.
-- Sesterský projekt pro MIDI klávesy je jen záměr.
-
-## 7. První úkol pro Gemini
-
-Spustit všechny testy a místně vyzkoušet registraci. Potom připravit zapnutí účtů ke schválení.
+- **Zapnutí účtů na ostrém webu:** založit tabulky v D1 a vytvořit pozvánku (jen se souhlasem Petra).
+- **Věrné skladby:** stávajících 20 skladeb má nadále stav `needs_review`; doplnění ověřených MIDI/MusicXML podkladů (pilot *Sweden*) podle nahrané specifikace `SONG_SPEC.md` probíhá výhradně z dodaných podkladů a po poslechu Petra.
+- **Vlastní 15tónové samply fyzického kusu:** v `⚙ Nastavení → Zvuk & Buben` lze kdykoliv nahrát skutečné `.wav`/`.ogg` údery konkrétního kusu Shamann 14″.
+- Zkouška mikrofonu na skutečném bubnu a právní posouzení veřejného katalogu známých skladeb.
