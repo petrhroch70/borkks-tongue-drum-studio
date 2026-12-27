@@ -6,5 +6,6 @@ reference-gemini.html
 .wrangler/
 .cloudflare/
 src-tauri/target/
+release/
 __pycache__/
 *.pyc
