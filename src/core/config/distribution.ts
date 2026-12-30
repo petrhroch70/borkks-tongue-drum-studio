@@ -3,7 +3,7 @@
  */
 export const WEB_APP_URL: string =
   (import.meta.env.VITE_WEB_APP_URL as string | undefined)?.trim() ||
-  'https://tonguedrum.berthroch.cz';
+  'https://btds.berthroch.cz';
 
 export const WINDOWS_EXE_DOWNLOAD_URL: string =
   (import.meta.env.VITE_WINDOWS_DOWNLOAD_URL as string | undefined)?.trim() ||
