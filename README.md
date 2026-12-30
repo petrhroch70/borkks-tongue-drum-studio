@@ -1,6 +1,6 @@
 # BORKK'S TONGUE DRUM STUDIO
 
-[![Live Web PWA](https://img.shields.io/badge/web-tonguedrum.berthroch.cz-22d3ee?style=flat-square)](https://tonguedrum.berthroch.cz/)
+[![Live Web PWA](https://img.shields.io/badge/web-btds.berthroch.cz-22d3ee?style=flat-square)](https://btds.berthroch.cz/)
 [![CI](https://img.shields.io/github/actions/workflow/status/petrhroch70/borkks-tongue-drum-studio/validate-songs.yml?branch=main&label=CI&style=flat-square)](https://github.com/petrhroch70/borkks-tongue-drum-studio/actions/workflows/validate-songs.yml)
 [![Release](https://img.shields.io/github/v/release/petrhroch70/borkks-tongue-drum-studio?label=Windows%20.exe&color=10b981&style=flat-square)](https://github.com/petrhroch70/borkks-tongue-drum-studio/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-a855f7?style=flat-square)](LICENSE)
@@ -13,7 +13,7 @@ Interaktivní výukové a herní studio pro **15tónový ocelový tongue drum Sh
 
 ## Rychlý start / Ke stažení
 
-- **Web (PWA, funguje i offline):** [https://tonguedrum.berthroch.cz/](https://tonguedrum.berthroch.cz/)
+- **Web (PWA, funguje i offline):** [https://btds.berthroch.cz/](https://btds.berthroch.cz/) *(záložní alias: [tonguedrum.berthroch.cz](https://tonguedrum.berthroch.cz/))*
 - **Windows desktop instalátor (`.exe` / `.msi`):** [GitHub Releases (Latest)](https://github.com/petrhroch70/borkks-tongue-drum-studio/releases/latest)
 
 ---

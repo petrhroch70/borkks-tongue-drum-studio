@@ -1,4 +1,4 @@
-name: Deploy Web App to Cloudflare (tonguedrum.berthroch.cz)
+name: Deploy Web App to Cloudflare (btds.berthroch.cz)
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
           npm run test:unit
           npm run build
 
-      - name: Deploy Static Assets + Custom Domain (tonguedrum.berthroch.cz) via cf CLI
+      - name: Deploy Static Assets + Custom Domains (btds.berthroch.cz) via cf CLI
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

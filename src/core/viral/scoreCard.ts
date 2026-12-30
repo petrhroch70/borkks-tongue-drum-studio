@@ -96,7 +96,7 @@ export function downloadScoreCardPng(opts: ScoreCardOptions): boolean {
 
   ctx.fillStyle = accentHex;
   ctx.textAlign = 'right';
-  ctx.fillText('tonguedrum.berthroch.cz', 1002, 522);
+  ctx.fillText('btds.berthroch.cz', 1002, 522);
 
   const url = canvas.toDataURL('image/png');
   const a = document.createElement('a');

@@ -13,6 +13,6 @@ Stručně popiš, co se stalo.
 3. Výsledek: …
 
 ## Prostředí
-- **Verze:** (např. web `tonguedrum.berthroch.cz` nebo Windows `.exe` `v2.0.0`)
+- **Verze:** (např. web `btds.berthroch.cz` nebo Windows `.exe` `v3.0.0`)
 - **Zařízení / prohlížeč:** (např. Windows 11 / Chrome / Android / iOS Safari)
 - **Mikrofon:** ano / ne

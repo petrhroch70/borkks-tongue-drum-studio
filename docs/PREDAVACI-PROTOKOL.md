@@ -7,11 +7,11 @@
 
 ## 1. Účel a stav
 
-**BORKK'S TONGUE DRUM STUDIO** (`https://tonguedrum.berthroch.cz`): nová generace výukového a herního studia pro ocelový tongue drum **Shamann 14″ 15 Notes C-Major Silver** (15 tónů C dur, E3–E5, 440 Hz; volitelně 432 Hz). Vizuálně i architektonicky sjednoceno se sesterským projektem **BORKK'S BANGER STUDIO**.
+**BORKK'S TONGUE DRUM STUDIO** (`https://btds.berthroch.cz`, záložní alias `https://tonguedrum.berthroch.cz`): nová generace výukového a herního studia pro ocelový tongue drum **Shamann 14″ 15 Notes C-Major Silver** (15 tónů C dur, E3–E5, 440 Hz; volitelně 432 Hz). Vizuálně i architektonicky sjednoceno se sesterským projektem **BORKK'S BANGER STUDIO**.
 
 ## 2. Architektura (v3)
 
-- **Frontend & nasazení:** Vite 6 + React 19 + TypeScript (strict) + Tailwind CSS v4 + Zustand + i18next (**100 % CZ / EN** s automatickým testem parity `localesParity.test.ts`) + Lucide ikony. Nasazeno na **`https://tonguedrum.berthroch.cz/`** přes Cloudflare (`cloudflare.config.ts`, `cf deploy ./dist`, `notFoundHandling: 'single-page-application'`).
+- **Frontend & nasazení:** Vite 6 + React 19 + TypeScript (strict) + Tailwind CSS v4 + Zustand + i18next (**100 % CZ / EN** s automatickým testem parity `localesParity.test.ts`) + Lucide ikony. Nasazeno na **`https://btds.berthroch.cz/`** (a alias `https://tonguedrum.berthroch.cz/`) přes Cloudflare (`cloudflare.config.ts`, `cf deploy ./dist`, `notFoundHandling: 'single-page-application'`).
 - **Desktop Windows (`.exe` / `.msi`):** Tauri v2 (`src-tauri/`) s automatickým buildem a publikací do GitHub Releases přes `.github/workflows/build-windows.yml` (spouští se ručně nebo tagem `v*`). Původní záloha v1 zůstává na `https://tonguedrum-berthroch.pages.dev`.
 - **Čisté jádro `src/core/` (bez Reactu):**
   - `src/core/audio/TongueDrumEngine.ts`, `CustomSampleBank.ts`, `AmbientBackingEngine.ts`, `GrooveLooper.ts`: 8-složkový fyzikální modální model ocelového jazyka Shamann 14″ + perkusivní slap okraje (`playShellSlap`), volitelné 15tónové vlastní samply v IndexedDB, **True-Bypass Space Reverb**, **4 offline ambientní podklady** (*Déšť + Pad*, *Vesmír*, *Šamanský*, *Lo-Fi*), **3vrstvý Groove Looper s 1-klik exportem `.wav`** a **povinný tvrdý limiter `−1 dB`**.

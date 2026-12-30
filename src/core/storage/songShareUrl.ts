@@ -76,6 +76,6 @@ export function buildSongShareUrl(song: Song): string {
   const origin =
     typeof window !== 'undefined' && window.location.origin.startsWith('http')
       ? window.location.origin
-      : 'https://tonguedrum.berthroch.cz';
+      : 'https://btds.berthroch.cz';
   return `${origin}/?song=${encodeSongToShareParam(song)}`;
 }

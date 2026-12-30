@@ -1,6 +1,6 @@
 # Tongue Drum Studio: Pokyny pro agenty
 
-**Stav:** v provozu, rozpracované. **Kde běží:** https://tonguedrum.berthroch.cz. **Ostrá větev:** `main`.
+**Stav:** v provozu, rozpracované. **Kde běží:** https://btds.berthroch.cz (alias: https://tonguedrum.berthroch.cz). **Ostrá větev:** `main`.
 
 ## Čti v tomto pořadí
 
